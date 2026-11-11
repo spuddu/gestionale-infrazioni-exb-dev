@@ -4021,12 +4021,21 @@ export default function Widget(props: Props) {
 
     refreshAlerts({ includeBackground: true })
 
-    // Due cadenze distinte:
-    // - attività correnti: lettura leggera e frequente;
-    // - layer delle pratiche: riconciliazione più costosa e non sovrapposta.
-    const lightPollMs = 5000
-    const backgroundPollMs = 30000
+    // Un solo polling periodico, configurabile da Experience Builder.
+    // Include sia le attività correnti sia la riconciliazione delle nuove
+    // rilevazioni: evitare due timer concorrenti da 5 e 30 secondi.
+    const configuredPollSeconds = Number(cfg.alertsPollSeconds ?? 120)
+    const pollMs = (
+      Number.isFinite(configuredPollSeconds)
+        ? Math.min(600, Math.max(30, configuredPollSeconds))
+        : 120
+    ) * 1000
     let pendingBackgroundTimer: number | null = null
+    let lastScheduledRefreshAt = Date.now() // Il caricamento iniziale è già stato avviato.
+
+    const canPollInForeground = (): boolean => {
+      try { return document.visibilityState !== 'hidden' } catch { return true }
+    }
 
     const requestLightRefresh = () => {
       refreshAlerts()
@@ -4044,8 +4053,12 @@ export default function Widget(props: Props) {
       }, 750)
     }
 
-    const lightPollId = window.setInterval(requestLightRefresh, lightPollMs)
-    const backgroundPollId = window.setInterval(requestBackgroundRefresh, backgroundPollMs)
+    const requestScheduledRefresh = () => {
+      if (!canPollInForeground()) return
+      lastScheduledRefreshAt = Date.now()
+      requestBackgroundRefresh()
+    }
+    const pollId = window.setInterval(requestScheduledRefresh, pollMs)
 
     const onChanged = (evt?: Event) => {
       const detail: any = (evt as CustomEvent | undefined)?.detail
@@ -4100,8 +4113,12 @@ export default function Widget(props: Props) {
     ]
 
     const refreshAfterReturn = () => {
-      const backgroundDue = Date.now() - alertsLastBackgroundStartRef.current >= backgroundPollMs
-      refreshAlerts({ includeBackground: backgroundDue })
+      if (!canPollInForeground()) return
+      // focus e visibilitychange possono arrivare insieme: evitare due
+      // interrogazioni consecutive. Se la scheda è stata nascosta abbastanza
+      // a lungo, il rientro recupera subito le attività in sospeso.
+      if (Date.now() - lastScheduledRefreshAt < pollMs) return
+      requestScheduledRefresh()
     }
 
     const onFocus = () => refreshAfterReturn()
@@ -4116,8 +4133,7 @@ export default function Widget(props: Props) {
     try { document.addEventListener('visibilitychange', onVisibility) } catch { }
 
     return () => {
-      window.clearInterval(lightPollId)
-      window.clearInterval(backgroundPollId)
+      window.clearInterval(pollId)
       if (pendingBackgroundTimer != null) window.clearTimeout(pendingBackgroundTimer)
       refreshEvents.forEach(evt => window.removeEventListener(evt, onChanged as EventListener))
       window.removeEventListener('focus', onFocus)
@@ -4125,6 +4141,7 @@ export default function Widget(props: Props) {
     }
   }, [
     cfg.alertsEnabled,
+    cfg.alertsPollSeconds,
     user?.username,
     refreshAlerts,
     registerTakeChargeResolution,

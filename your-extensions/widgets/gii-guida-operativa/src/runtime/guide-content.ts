@@ -10,7 +10,7 @@ export type GuideBlock =
 export interface GuideChapter { id: string; order: number; title: string; roles: GuideRole[]; blocks: GuideBlock[] }
 export interface GuideQuickLink { label: string; description: string; targetChapterId: string }
 
-export const GUIDE_VERSION = '22 ottobre 2026'
+export const GUIDE_VERSION = '11 novembre 2026'
 
 export const GUIDE_CHAPTERS: GuideChapter[] = [
   {
@@ -31,7 +31,15 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Le istruzioni operative contrassegnate dalla freccia possono essere aperte con un clic: al loro interno sono descritti i passaggi di dettaglio e, quando è utile, è riportata una schermata di riferimento."
+        "text": "Ogni capitolo riporta in testa, accanto alla scritta «Ruoli interessati», i ruoli ai quali si rivolge; i capitoli che riguardano tutti gli utenti riportano l’indicazione «Tutti i ruoli». Le procedure sono composte da passaggi numerati: facendo clic su un passaggio contrassegnato dalla freccia si apre la sezione «Come si fa», che descrive in dettaglio quale comando utilizzare, dove si trova e quale risultato produce e, quando è utile, riporta una schermata di riferimento."
+      },
+      {
+        "type": "paragraph",
+        "text": "Nella colonna di sinistra, sotto il titolo «Indice guida», si trovano gli strumenti per spostarsi nella guida. Nel campo «Cerca nella guida…» è possibile scrivere una o più parole per trovare i capitoli e i paragrafi che le contengono. Il menu a tendina dei ruoli consente di mostrare soltanto i capitoli che riguardano un determinato ruolo: la voce «Il mio ruolo» seleziona il ruolo dell’utente collegato e il pulsante Tutti ripristina l’elenco completo. Il pulsante Indice mostra l’elenco dei capitoli, mentre il pulsante «Come faccio a…» mostra l’indice rapido delle attività più frequenti, descritto nel Cap. 26."
+      },
+      {
+        "type": "paragraph",
+        "text": "In alto a destra, i pulsanti A−, A e A+ riducono, ripristinano e aumentano la dimensione del testo della guida. Quando si fa scorrere un capitolo verso il basso, in alto a destra compare il pulsante «Inizio ↑», che riporta all’inizio del capitolo; in fondo al capitolo, i pulsanti con il nome del capitolo precedente e di quello successivo consentono di proseguire la lettura."
       },
       {
         "type": "paragraph",
@@ -49,7 +57,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Nel gestionale le attività disponibili e le pratiche visualizzate dipendono dal ruolo assegnato all’utente."
+        "text": "Nel gestionale le attività che l’utente può svolgere e le pratiche che può vedere dipendono dal ruolo che gli è stato assegnato dall’Amministratore del sistema."
       },
       {
         "type": "heading2",
@@ -81,7 +89,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Direttore tecnico",
-            "È il direttore competente per la pratica nella fase tecnica. Approva l’istruttoria tecnica trasmettendola al Responsabile dell’istruttoria amministrativa e può richiedere integrazioni oppure, nei casi previsti, respingere la pratica."
+            "Approva l’istruttoria tecnica e la trasmette al Responsabile dell’istruttoria amministrativa, dando avvio alla fase amministrativa. Può richiedere integrazioni oppure, nei casi previsti, respingere la pratica."
           ],
           [
             "Istruttore amministrativo",
@@ -93,11 +101,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Direttore amministrativo",
-            "È il direttore competente per la fase amministrativa. Conclude il procedimento amministrativo con l’adozione del provvedimento dirigenziale e sottoscrive la notifica dell’Atto di accertamento."
+            "Firma digitalmente la determinazione dirigenziale, con la quale si conclude l’istruttoria amministrativa, e l’Atto di accertamento da notificare al trasgressore. Nel gestionale accede alle pratiche in sola consultazione."
           ],
           [
             "Amministratore del sistema",
-            "Dispone della visualizzazione completa di tutte le pratiche e delle funzioni di amministrazione del gestionale."
+            "Vede tutte le pratiche, dispone delle funzioni di amministrazione del gestionale e gestisce gli utenti e i loro ruoli (Cap. 23)."
           ]
         ]
       },
@@ -225,7 +233,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Accesso alle schermate di istruttoria",
-        "text": "Le schermate utilizzate per svolgere l’istruttoria tecnica e l’istruttoria amministrativa non compaiono come voci autonome nel menu. Si accede a queste schermate aprendo una pratica dall’Elenco pratiche; le schermate disponibili dipendono dal ruolo dell’utente e dalla fase in cui si trova la pratica."
+        "text": "Le schermate in cui si svolgono l’istruttoria tecnica e l’istruttoria amministrativa non compaiono come voci del menu. Per aprirle, selezionare la pratica nell’Elenco pratiche e utilizzare il pulsante con l’icona della matita, in basso a destra nell’area Azioni: si apre la lavorazione tecnica o la lavorazione amministrativa, secondo il proprio ruolo. Se la pratica non è nella disponibilità del proprio ruolo, la schermata si apre in sola consultazione; se la pratica deve ancora essere presa in carico, il pulsante non è attivo finché non la si prende in carico."
       }
     ]
   },
@@ -239,7 +247,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Per passare da una vista all’altra tra quelle disponibili per il proprio ruolo, utilizzare le card presenti nella Home oppure il menu laterale presente nelle altre viste.\n\nPer individuare rapidamente le attività da svolgere, utilizzare l’Elenco pratiche, che separa le pratiche che richiedono un intervento dell’utente da quelle che si trovano in lavorazione presso altri ruoli."
+        "text": "Per passare da una vista all’altra, utilizzare le card della Home oppure il menu laterale, presente sulla sinistra in tutte le altre viste.\n\nPer individuare le attività da svolgere, aprire l’Elenco pratiche e selezionare la scheda In attesa mia, che raccoglie le pratiche che richiedono un intervento dell’utente."
       },
       {
         "type": "heading2",
@@ -248,7 +256,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "La Home mostra le viste disponibili per il proprio ruolo. Facendo clic su una card si accede direttamente alla vista corrispondente del gestionale."
+        "text": "La Home mostra una card per ciascuna vista disponibile per il proprio ruolo; facendo clic su una card si apre la vista corrispondente. Nell’intestazione, in alto a destra, sono indicati il nome dell’utente collegato («Benvenuto, …») e, sotto, il ruolo con cui opera; se all’utente sono assegnati più ruoli, accanto al ruolo compare il simbolo +, che apre l’elenco delle Assegnazioni operative. A sinistra del nome si trova la campanella degli allarmi, descritta nel paragrafo 2.4."
       },
       {
         "type": "figure",
@@ -258,6 +266,30 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         "type": "heading2",
         "id": "cap-2-orientarsi-home-elenco-pratiche-dettaglio-e-allarmi-2-2-elenco-pratiche-le-tre-viste-operative",
         "text": "2.2 Elenco pratiche: le tre viste operative"
+      },
+      {
+        "type": "paragraph",
+        "text": "L’Elenco pratiche è la vista da cui si accede alle pratiche e dalla quale si avvia ogni attività sulla singola pratica. L’elenco riporta soltanto le pratiche che l’utente è autorizzato a vedere in base al proprio ruolo e al proprio ambito di competenza (Area e Settore), secondo le regole descritte nel Cap. 1.3. Ad esempio, il Capo Settore vede le pratiche del proprio Settore, mentre l’Istruttore tecnico vede le pratiche che gli sono state assegnate e quelle che ha creato."
+      },
+      {
+        "type": "paragraph",
+        "text": "La vista è divisa in tre parti:"
+      },
+      {
+        "type": "bullet",
+        "text": "A sinistra si trova la tabella delle pratiche. In alto sono presenti le tre schede In attesa mia, In attesa di altri e Tutte le pratiche, descritte nella tabella seguente; accanto al nome di ciascuna scheda è indicato il numero di pratiche che contiene. Sotto le schede si trova la fascia dei filtri (Tipo, Numero, Origine, Area, Settore, Dal, Al e Stato), che si apre e si chiude con il pulsante Filtri. Ogni riga della tabella corrisponde a una pratica e ne riporta il numero di rilevazione, l’origine, il numero del rapporto tecnico e dell’atto, la data di rilevazione, lo stato e l’ultimo passaggio dell’iter, cioè chi lo ha eseguito e a chi la pratica è stata trasmessa."
+      },
+      {
+        "type": "bullet",
+        "text": "A destra si trova il Dettaglio della pratica selezionata, cioè della pratica su cui si è fatto clic nella tabella. Il Dettaglio riporta i Dati generali della pratica e, nelle schede sottostanti, il trasgressore, le violazioni, i luoghi e i dati tecnici, la mappa, la Nota spese, gli allegati e l’Iter. Il Dettaglio serve alla sola consultazione ed è descritto nel paragrafo 2.3."
+      },
+      {
+        "type": "bullet",
+        "text": "In basso si trova l’area Azioni, che contiene i comandi per lavorare la pratica selezionata. A sinistra compare il pulsante Prendi in carico, quando la pratica deve ancora essere presa in carico, oppure il pulsante Gestisci istruttoria, con il quale si assegna, si trasmette, si rimanda o si respinge la pratica. A destra si trova il pulsante con l’icona della matita, che apre la schermata di lavorazione della pratica. I comandi disponibili dipendono dal proprio ruolo e dalla fase in cui si trova la pratica."
+      },
+      {
+        "type": "figure",
+        "text": "Figura – Elenco pratiche con schede e pannello filtri"
       },
       {
         "type": "table",
@@ -286,12 +318,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Il tipo della pratica è indicato come “Rilevazione” finché non è stato attribuito il numero ufficiale del rapporto tecnico; dopo l’attribuzione del numero il tipo diventa “Rapporto tecnico”. Tra le informazioni principali dell’elenco figurano Fase istruttoria, Stato pratica, Eseguito da, Trasmesso a e Ultimo aggiornamento."
+        "text": "Nella tabella, la colonna Il mio stato indica la posizione della pratica rispetto all’utente collegato, ad esempio Da prendere in carico, In carico o Trasmesso. La colonna Fase istruttoria indica se la pratica si trova nella fase tecnica o in quella amministrativa. La colonna Stato pratica riporta l’ultimo passaggio registrato nell’Iter, ad esempio RILEVAZIONE TRASMESSA, ISTRUITA, VERIFICATA, VALIDATA o APPROVATA. Le colonne Eseguito da e Trasmesso a indicano chi ha eseguito l’ultimo passaggio e a chi la pratica è stata trasmessa, con il relativo ruolo; la colonna Ultimo agg. riporta la data e l’ora dell’ultimo aggiornamento."
       },
       {
         "type": "callout",
-        "title": "Stato pratica e Iter",
-        "text": "Lo Stato pratica indica a che punto si trova la pratica, con le seguenti etichette: Da prendere in carico, In carico, Rimandato, Trasmesso, Istruttoria assegnata e Respinto. L’Amministratore del sistema può vedere anche lo stato Archiviata. Lo Stato pratica non va confuso con i singoli eventi registrati nell’Iter."
+        "title": "La colonna Il mio stato",
+        "text": "La colonna Il mio stato può assumere i seguenti valori: Da prendere in carico, quando la pratica è stata assegnata o trasmessa all’utente, che deve prenderla in carico prima di poterla lavorare; In carico, quando l’utente l’ha presa in carico e può lavorarla; Istruttoria assegnata, quando il Capo Settore o il Responsabile dell’istruttoria amministrativa ha assegnato la pratica a un istruttore; Trasmesso, quando l’utente ha completato il proprio passaggio e la pratica si trova presso un altro ruolo; Rimandato, quando la pratica è stata rimandata per integrazione; Respinto, quando la pratica è stata respinta. Il filtro Stato utilizza gli stessi valori. Le pratiche archiviate sono visibili soltanto all’Amministratore del sistema e riportano, nella colonna Stato pratica, il valore ARCHIVIATA."
       },
       {
         "type": "heading3",
@@ -307,7 +339,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Quando occorre restringere l’elenco, aprire il pannello Filtri e impostare uno o più dei criteri disponibili.",
+        "text": "Quando occorre restringere l’elenco, premere il pulsante Filtri per aprire la fascia dei filtri e impostare uno o più criteri.",
         "label": "Filtrare le pratiche"
       },
       {
@@ -464,7 +496,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "La pratica passa da un ruolo al successivo secondo l’iter previsto. Se durante una verifica è necessario correggere o integrare dati o documenti, la pratica viene rinviata al ruolo competente per la correzione. Completata l’integrazione, la pratica viene nuovamente trasmessa attraverso i passaggi previsti fino al ruolo che aveva richiesto l’integrazione; da quel momento la pratica prosegue secondo il normale iter."
+        "text": "Ogni pratica attraversa una sequenza fissa di passaggi: ciascun ruolo svolge la propria attività e trasmette la pratica al ruolo successivo. Se durante una verifica emerge la necessità di correggere o integrare dati o documenti, la pratica viene rimandata al ruolo competente. Completata la correzione, la pratica ripercorre i passaggi previsti fino al ruolo che aveva richiesto l’integrazione, il quale riprende la propria verifica; da quel momento la pratica prosegue secondo l’iter ordinario."
       },
       {
         "type": "table",
@@ -577,7 +609,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Le trasmissioni, le verifiche e le richieste di integrazione si effettuano tramite le Azioni disponibili per la pratica. I ruoli che devono esprimere una valutazione utilizzano il pannello Gestisci istruttoria, che consente di scegliere l’esito previsto e, quando necessario, di indicare la motivazione o gli aspetti da integrare. I comandi da utilizzare in ciascun passaggio sono descritti nei capitoli dedicati ai singoli ruoli."
+        "text": "I passaggi descritti nelle tabelle si eseguono dall’Elenco pratiche: selezionata la pratica, si utilizza il pulsante Gestisci istruttoria nell’area Azioni. Fa eccezione l’Istruttore amministrativo, che esprime l’esito e trasmette il fascicolo con i comandi della scheda Iter approvativo della lavorazione amministrativa (Cap. 11). Nel pannello che si apre, il menu a tendina Azione (per il Responsabile dell’istruttoria tecnica e il Direttore tecnico, Esito verifica) elenca soltanto gli esiti consentiti al proprio ruolo in quel passaggio; quando l’esito lo richiede, il pannello chiede di indicare la motivazione o gli aspetti da integrare. I comandi da utilizzare in ciascun passaggio sono descritti nei capitoli dedicati ai singoli ruoli."
       },
       {
         "type": "paragraph",
@@ -620,7 +652,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la nuova rilevazione ricevuta.",
+        "text": "Aprire la rilevazione ricevuta.",
         "label": "Aprire la rilevazione ricevuta"
       },
       {
@@ -643,7 +675,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Verificare che la pratica esca da In attesa mia e passi a In attesa di altri.",
+        "text": "Verificare che la pratica sia passata dalla scheda In attesa mia alla scheda In attesa di altri.",
         "label": "Verificare l’avvenuta assegnazione"
       },
       {
@@ -663,11 +695,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "La funzione Nuova pratica è utilizzata dall’Istruttore tecnico. L’Istruttore tecnico che crea la pratica viene associato automaticamente come istruttore e la pratica risulta già in carico a lui, senza bisogno di una successiva presa in carico."
+        "text": "L’Istruttore tecnico crea la pratica direttamente nel gestionale con la vista Nuova pratica. L’Istruttore tecnico che crea la pratica ne diventa automaticamente l’istruttore e la pratica è già in carico a lui: non deve quindi essere presa in carico né assegnata dal Capo Settore."
       },
       {
         "type": "paragraph",
-        "text": "Se l’Istruttore tecnico è assegnato a più Settori, prima di iniziare la compilazione deve selezionare il Settore al quale appartiene la nuova pratica. Se è assegnato a un solo Settore, la scelta non viene richiesta."
+        "text": "Se l’Istruttore tecnico è assegnato a più Settori, aprendo la vista Nuova pratica il gestionale mostra un pulsante per ciascun Settore, con l’indicazione «Area … · Settore …»: premere il pulsante del Settore al quale appartiene la nuova pratica. Se l’Istruttore tecnico è assegnato a un solo Settore, la scelta non viene richiesta e si apre direttamente la scheda della nuova pratica."
       },
       {
         "type": "heading3",
@@ -720,7 +752,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 9,
-        "text": "Salvare le modifiche."
+        "text": "Confermare le modifiche con il pulsante Aggiorna."
       },
       {
         "type": "step",
@@ -749,11 +781,15 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "L’Istruttore tecnico è il ruolo che compila la pratica nella fase tecnica. Può lavorare una pratica quando questa gli è stata assegnata e risulta in carico a lui. Se riceve una richiesta di integrazione, può apportare le correzioni richieste dopo aver preso nuovamente in carico la pratica; non può invece aprire a sua volta una richiesta di integrazione."
+        "text": "L’Istruttore tecnico compila la pratica nella fase tecnica. Può lavorare una pratica soltanto quando gli è stata assegnata dal Capo Settore, o quando l’ha creata lui stesso, e dopo averla presa in carico. Se la pratica gli viene rimandata per integrazione, deve prenderla nuovamente in carico prima di apportare le correzioni richieste; non può invece rimandare a sua volta la pratica ad altri ruoli."
       },
       {
         "type": "paragraph",
-        "text": "La compilazione della Nota spese è descritta nel Cap. 18. La gestione degli Allegati e dell’Anteprima fascicolo e la consultazione dell’Iter sono descritte nel Cap. 24."
+        "text": "Questo capitolo descrive i controlli che il gestionale applica al salvataggio, la trasmissione dell’istruttoria al Capo Settore, l’archiviazione di una pratica creata per errore e la segnalazione di una rilevazione di competenza di un altro Settore. La compilazione delle singole schede è descritta nel Cap. 4.2; la Nota spese nel Cap. 18; gli Allegati, l’Anteprima fascicolo e l’Iter nel Cap. 24."
+      },
+      {
+        "type": "paragraph",
+        "text": "Quando si preme il pulsante Salva, il gestionale controlla i dati inseriti. Se uno dei controlli elencati di seguito non è rispettato, il salvataggio viene bloccato e un messaggio indica il dato da correggere."
       },
       {
         "type": "heading2",
@@ -832,7 +868,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Tornare alle Azioni e utilizzare il comando di trasmissione. Il gestionale propone un solo comando, il cui nome dipende dal caso: Trasmetti nuova rilevazione, per una pratica creata direttamente dall’Istruttore tecnico; Trasmetti istruttoria, per una rilevazione proveniente dal Tecnico rilevatore e assegnata dal Capo Settore. Se la pratica è stata rimandata per integrazione, il comando è invece Trasmetti esito integrazione (Cap. 9).",
+        "text": "Chiudere la lavorazione tecnica e, nell’Elenco pratiche, utilizzare il pulsante Gestisci istruttoria per trasmettere la pratica al Capo Settore.",
         "label": "Trasmettere l’istruttoria tecnica"
       },
       {
@@ -853,18 +889,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "L’Istruttore tecnico può utilizzare l’azione Elimina soltanto per una pratica che ha creato direttamente e che non ha mai trasmesso ai livelli successivi dell’istruttoria."
+        "text": "Se l’Istruttore tecnico ha creato una pratica per errore, ad esempio in un Settore sbagliato o in doppio, può archiviarla con la voce Elimina del pannello Gestisci istruttoria. La voce è disponibile soltanto per le pratiche create dallo stesso Istruttore tecnico e mai lavorate dal Capo Settore, dal Responsabile dell’istruttoria tecnica o dal Direttore tecnico."
       },
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la pratica interessata e verificare che si trovi ancora nella fase iniziale di competenza dell’Istruttore tecnico.",
+        "text": "Selezionare la pratica nell’Elenco pratiche e verificare che possa essere archiviata.",
         "label": "Verificare che la pratica sia archiviabile"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Aprire le Azioni e scegliere Elimina.",
+        "text": "Premere il pulsante Gestisci istruttoria e selezionare la voce Elimina.",
         "label": "Archiviare la pratica"
       },
       {
@@ -885,7 +921,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "L’Istruttore tecnico lavora soltanto nel Settore della pratica e non può spostare la pratica in un altro Settore. Se ritiene che una rilevazione proveniente dal Tecnico rilevatore sia di competenza di un altro Settore, lo segnala al proprio Capo Settore, che decide se trasferirla."
+        "text": "L’Istruttore tecnico non può spostare una pratica in un altro Settore, né spostando il punto in mappa né in altro modo. Se ritiene che una rilevazione proveniente dal Tecnico rilevatore sia di competenza di un altro Settore, lo segnala al proprio Capo Settore, che decide se trasferirla."
       },
       {
         "type": "bullet",
@@ -893,7 +929,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "bullet",
-        "text": "Nelle Azioni il nome dell’azione riporta il Settore della pratica, ad esempio “Settore Distretto 2 Serramanna non competente”."
+        "text": "Nel menu Azione del pannello Gestisci istruttoria la voce riporta il nome del Settore della pratica, ad esempio «Settore Distretto 2 Serramanna non competente»."
       },
       {
         "type": "heading3",
@@ -903,7 +939,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Utilizzare il comando Gestisci istruttoria nell’area Azioni e scegliere l’azione “… non competente”.",
+        "text": "Premere il pulsante Gestisci istruttoria e selezionare la voce «… non competente».",
         "label": "Scegliere Settore non competente"
       },
       {
@@ -941,7 +977,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Capo Settore può ricevere l’allarme “Nuova rilevazione ricevuta” in due casi diversi: una rilevazione proveniente dal Tecnico rilevatore, ancora da assegnare, oppure una nuova pratica già creata e istruita da un Istruttore tecnico. Per stabilire come procedere occorre verificare se alla pratica è già associato un Istruttore tecnico."
+        "text": "Il Capo Settore riceve l’allarme «Nuova rilevazione ricevuta» in due casi: quando il Tecnico rilevatore invia una rilevazione, che deve essere assegnata a un Istruttore tecnico (Cap. 4.1), e quando un Istruttore tecnico trasmette una pratica che ha creato e istruito lui stesso, che deve invece essere verificata. Riceve invece l’allarme «Nuova istruttoria ricevuta» quando un Istruttore tecnico gli trasmette l’istruttoria di una rilevazione che gli era stata assegnata. Questo capitolo descrive la verifica dell’istruttoria e il trasferimento di una rilevazione a un altro Settore."
       },
       {
         "type": "heading2",
@@ -959,12 +995,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           [
             "Rilevazione proveniente dal Tecnico rilevatore",
             "Alla pratica non è ancora assegnato un Istruttore tecnico.",
-            "Prendere in carico e assegnare un Istruttore tecnico."
+            "Prendere in carico la rilevazione e assegnarla a un Istruttore tecnico, come descritto nel Cap. 4.1."
           ],
           [
             "Nuova pratica creata dall’Istruttore tecnico",
             "L’Istruttore tecnico che ha creato la pratica è già associato alla pratica.",
-            "Prendere in carico la pratica e procedere direttamente alla verifica, senza assegnarla nuovamente."
+            "Prendere in carico la pratica e verificarla secondo la procedura che segue."
           ]
         ]
       },
@@ -988,7 +1024,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Scegliere l’esito della verifica."
+        "text": "Aprire il pannello Gestisci istruttoria e scegliere l’esito della verifica."
       },
       {
         "type": "step",
@@ -1005,7 +1041,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 6,
-        "text": "Nei casi previsti, il Capo Settore può anche respingere la pratica.",
+        "text": "Se la violazione non sussiste o l’accertamento non può proseguire, respingere la pratica.",
         "label": "Respingere la pratica"
       },
       {
@@ -1024,11 +1060,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Quando l’Istruttore tecnico segnala che la rilevazione è di competenza di un altro Settore, con la procedura descritta nel Cap. 5.3, il Capo Settore riceve l’allarme “Istruttoria trasmessa – Settore non competente”. Nel pannello Gestisci istruttoria sono riportati il Settore indicato dall’Istruttore tecnico e la relativa motivazione."
+        "text": "Quando l’Istruttore tecnico segnala che la rilevazione è di competenza di un altro Settore, con la procedura descritta nel Cap. 5.3, il Capo Settore riceve l’allarme «Istruttoria trasmessa – Settore non competente». Aprendo il pannello Gestisci istruttoria trova, in testa al pannello, il Settore indicato dall’Istruttore tecnico e la sua motivazione."
       },
       {
         "type": "bullet",
-        "text": "In questo caso il Capo Settore non può approvare né respingere la pratica: può soltanto trasferire la rilevazione al Settore indicato oppure rimandarla all’Istruttore tecnico."
+        "text": "In questo caso il menu a tendina Azione propone soltanto due voci: il trasferimento della rilevazione al Settore indicato e il rimando all’Istruttore tecnico. Il Capo Settore non può né approvare né respingere la pratica."
       },
       {
         "type": "heading3",
@@ -1050,13 +1086,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Se la segnalazione è fondata, scegliere l’azione “Trasferisci al Settore …”, inserire le eventuali Ulteriori annotazioni e confermare.",
+        "text": "Se la segnalazione è fondata, trasferire la rilevazione al Settore indicato.",
         "label": "Trasferire la rilevazione"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Se la segnalazione non è fondata, rimandare la pratica all’Istruttore tecnico indicando la motivazione.",
+        "text": "Se la segnalazione non è fondata, rimandare la pratica all’Istruttore tecnico.",
         "label": "Rimandare all’Istruttore tecnico"
       },
       {
@@ -1081,7 +1117,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Responsabile dell’istruttoria tecnica riceve la pratica dopo la verifica del Capo Settore. Nella lavorazione tecnica valorizza i dati di Occorrenza e Grado di gravità, quando previsti per il tipo di infrazione; tutte le altre sezioni tecniche restano in sola lettura."
+        "text": "Il Responsabile dell’istruttoria tecnica riceve la pratica dopo la verifica del Capo Settore, con l’allarme «Nuova istruttoria ricevuta». Esamina l’istruttoria e, quando sono previsti per il tipo di infrazione, valorizza nella lavorazione tecnica i dati di Occorrenza e Gravità; tutti gli altri dati della lavorazione tecnica sono per lui in sola lettura. Conclusa la verifica, trasmette la pratica al Direttore tecnico oppure la rimanda all’Istruttore tecnico per integrazione; non può respingerla."
       },
       {
         "type": "heading3",
@@ -1097,13 +1133,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Consultare il fascicolo tecnico e l’Iter per verificare il percorso già svolto dalla pratica.",
+        "text": "Esaminare l’istruttoria nel Dettaglio pratica selezionata e nel fascicolo.",
         "label": "Verificare fascicolo e Iter"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Quando previsti per il tipo di infrazione, aprire la lavorazione tecnica, valorizzare Occorrenza e Grado di gravità e premere il pulsante Salva.",
+        "text": "Quando sono previsti per il tipo di infrazione, valorizzare Occorrenza e Gravità nella lavorazione tecnica e premere il pulsante Salva.",
         "label": "Valorizzare Occorrenza e Grado di gravità"
       },
       {
@@ -1121,7 +1157,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 6,
-        "text": "Se sono necessarie integrazioni, rimandare la pratica all’Istruttore tecnico indicando la motivazione. Il Responsabile dell’istruttoria tecnica non può respingere la pratica: il respingimento è riservato al Direttore tecnico.",
+        "text": "Se sono necessarie correzioni, rimandare la pratica all’Istruttore tecnico.",
         "label": "Richiedere un’integrazione"
       },
       {
@@ -1142,7 +1178,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Direttore tecnico conclude la fase tecnica. Non modifica i dati dell’istruttoria tecnica: consulta la pratica e poi la approva, richiede un’integrazione oppure, nei casi previsti, la respinge."
+        "text": "Il Direttore tecnico conclude la fase tecnica. Riceve la pratica dal Responsabile dell’istruttoria tecnica, con l’allarme «Nuova istruttoria ricevuta», e non ne modifica i dati: dopo averla esaminata, la approva e la trasmette al Responsabile dell’istruttoria amministrativa, la rimanda per integrazione oppure la respinge."
       },
       {
         "type": "heading3",
@@ -1158,7 +1194,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Controllare il fascicolo, la Nota spese, gli allegati e l’Iter.",
+        "text": "Esaminare l’istruttoria tecnica nel Dettaglio pratica selezionata e nel fascicolo.",
         "label": "Verificare il fascicolo tecnico"
       },
       {
@@ -1176,13 +1212,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Per richiedere un’integrazione, aprire il menu a tendina Esito verifica, selezionare Da integrare/rettificare e indicare gli aspetti da correggere. Se la richiesta riguarda esclusivamente Occorrenza o Grado di gravità, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica; in tutti gli altri casi viene trasmessa all’Istruttore tecnico.",
+        "text": "Se sono necessarie correzioni, rimandare la pratica per integrazione indicando gli aspetti da correggere.",
         "label": "Richiedere un’integrazione"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "Nei casi previsti dall’iter il Direttore tecnico può respingere l’istruttoria tecnica. Con il respingimento la pratica non prosegue verso la fase amministrativa.",
+        "text": "Se la violazione non sussiste o l’accertamento non può proseguire, respingere l’istruttoria tecnica.",
         "label": "Respingere l’istruttoria tecnica"
       },
       {
@@ -1207,7 +1243,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Con una richiesta di integrazione la pratica torna a un ruolo precedente per le correzioni necessarie. Dopo la correzione, l’esito viene trasmesso attraverso i ruoli previsti fino a raggiungere il ruolo che aveva richiesto l’integrazione. I ruoli intermedi trasmettono l’esito al passaggio successivo; la normale verifica, validazione o approvazione riprende quando la pratica torna al ruolo che aveva richiesto l’integrazione."
+        "text": "Quando il Capo Settore, il Responsabile dell’istruttoria tecnica, il Direttore tecnico o il Responsabile dell’istruttoria amministrativa rimanda la pratica per integrazione, la pratica torna al ruolo che deve eseguire le correzioni. Eseguite le correzioni, quel ruolo trasmette l’esito dell’integrazione al ruolo successivo; ogni ruolo intermedio lo trasmette a sua volta, finché l’esito non raggiunge il ruolo che aveva richiesto l’integrazione, il quale riprende la propria verifica. La tabella riporta, per ciascun richiedente, il percorso seguito dall’esito."
       },
       {
         "type": "table",
@@ -1270,19 +1306,19 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 4,
-        "text": "Aprire la lavorazione consentita al proprio ruolo, correggere soltanto i dati indicati nella richiesta e salvare.",
+        "text": "Se si deve eseguire la correzione, aprire la lavorazione tecnica, correggere i dati indicati nella richiesta e salvare.",
         "label": "Eseguire le correzioni richieste"
       },
       {
         "type": "step",
         "number": 5,
-        "text": "Tornare al pannello Gestisci istruttoria e trasmettere l’esito. Se la richiesta era stata formulata da un ruolo successivo, nei passaggi che precedono il ritorno della pratica a quel ruolo l’Iter registra l’evento “Esito integrazione trasmesso”.",
+        "text": "Trasmettere l’esito dell’integrazione con il pulsante Gestisci istruttoria.",
         "label": "Trasmettere l’esito dell’integrazione"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "Controllare che la pratica sia passata al ruolo successivo previsto.",
+        "text": "Controllare che la pratica sia passata al ruolo successivo.",
         "label": "Verificare il passaggio della pratica"
       },
       {
@@ -1309,7 +1345,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Dopo l’approvazione del Direttore tecnico, la pratica entra nella fase amministrativa. Il Responsabile dell’istruttoria amministrativa la prende in carico e la assegna a un Istruttore amministrativo."
+        "text": "Con l’approvazione del Direttore tecnico la pratica entra nella fase amministrativa e passa al Responsabile dell’istruttoria amministrativa, che riceve l’allarme «Nuova istruttoria ricevuta». Il Responsabile dell’istruttoria amministrativa prende in carico la pratica, ne esamina il fascicolo tecnico e la assegna a un Istruttore amministrativo, che svolgerà l’istruttoria amministrativa."
       },
       {
         "type": "heading3",
@@ -1319,7 +1355,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la nuova istruttoria amministrativa."
+        "text": "Aprire la pratica ricevuta."
       },
       {
         "type": "step",
@@ -1330,7 +1366,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Consultare il fascicolo tecnico e l’Iter per verificare che la fase tecnica sia stata approvata.",
+        "text": "Esaminare il fascicolo tecnico nel Dettaglio pratica selezionata.",
         "label": "Verificare il fascicolo tecnico"
       },
       {
@@ -1341,13 +1377,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Confermare l’Istruttore amministrativo selezionato.",
+        "text": "Premere il pulsante Conferma.",
         "label": "Confermare l’assegnazione"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "Verificare che la pratica sia passata all’Istruttore amministrativo assegnato.",
+        "text": "Verificare che la pratica sia passata dalla scheda In attesa mia alla scheda In attesa di altri.",
         "label": "Verificare l’avvenuta assegnazione"
       },
       {
@@ -1368,11 +1404,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "L’Istruttore amministrativo lavora esclusivamente le pratiche che gli sono state assegnate. Può modificare i dati amministrativi quando la pratica risulta In carico a lui, nelle sezioni e nelle fasi in cui la modifica è consentita. Le sezioni Trasgressore, Contestazioni, Riapertura e Dati generali sono invece consultabili in sola lettura. Dopo la trasmissione al Responsabile dell’istruttoria amministrativa la scheda diventa in sola lettura; se la pratica viene rimandata, prima di poterla modificare occorre prenderla nuovamente in carico."
+        "text": "L’Istruttore amministrativo lavora soltanto le pratiche che gli sono state assegnate dal Responsabile dell’istruttoria amministrativa, e soltanto dopo averle prese in carico. Lavora nella lavorazione amministrativa, che si apre dall’Elenco pratiche con il pulsante con l’icona della matita nell’area Azioni. Le schede Trasgressore, Contestazioni, Riapertura e Dati generali sono per lui in sola lettura: se i dati del trasgressore o le contestazioni devono essere corretti, occorre una non conformità (passaggio 5). Dopo la trasmissione del fascicolo al Responsabile dell’istruttoria amministrativa, la lavorazione diventa in sola lettura; se la pratica gli viene restituita, l’Istruttore amministrativo deve prenderla nuovamente in carico prima di modificarla."
       },
       {
         "type": "paragraph",
-        "text": "Le attività qui soltanto introdotte sono descritte nei capitoli dedicati: la determinazione nel Cap. 13, l’Atto di accertamento nel Cap. 14, le modalità di pagamento e gli avvisi pagoPA nel Cap. 15, la notifica e lo stato del pagamento nel Cap. 16, il ricorso, il CdA, la riapertura e la definizione nel Cap. 17, gli Allegati, il fascicolo e l’Iter nel Cap. 24."
+        "text": "Questo capitolo descrive l’esito dell’istruttoria amministrativa e la trasmissione del fascicolo al Responsabile. Le attività successive sono descritte nei capitoli dedicati: la determinazione nel Cap. 13, l’Atto di accertamento nel Cap. 14, le modalità di pagamento e gli avvisi pagoPA nel Cap. 15, la notifica e lo stato del pagamento nel Cap. 16, il ricorso, il CdA, la riapertura e la definizione nel Cap. 17, gli Allegati, il fascicolo e l’Iter nel Cap. 24."
       },
       {
         "type": "heading2",
@@ -1382,7 +1418,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Attenzione",
-        "text": "Gli importi riportati nella scheda Contestazioni (Sanzione dovuta, Rimborso spese/risarcimento danni, Risarcimento attrezzatura e Totale da pagare) sono calcolati dal gestionale a partire dai dati della pratica e dai parametri sanzionatori configurati. L’Istruttore amministrativo compila soltanto i dati amministrativi che l’interfaccia consente di modificare e non deve correggere manualmente i valori calcolati."
+        "text": "Gli importi riportati nella sezione Importi totali della scheda Contestazioni (Sanzione dovuta, Rimborso spese/risarcimento danni, Risarcimento attrezzatura, Spese di notifica e Totale da pagare) sono calcolati dal gestionale a partire dai dati della pratica e dai parametri sanzionatori configurati, e non possono essere modificati a mano. Se un importo non è corretto, occorre correggere il dato da cui deriva, con una non conformità (passaggio 5)."
       },
       {
         "type": "heading3",
@@ -1398,42 +1434,42 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Controllare Trasgressore, Contestazioni, allegati e Iter e completare soltanto i dati che risultano modificabili nella fase corrente.",
+        "text": "Aprire la lavorazione amministrativa ed esaminare Trasgressore, Contestazioni, Allegati e Iter approvativo.",
         "label": "Verificare e completare i dati amministrativi"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Valutare l’istruttoria amministrativa."
+        "text": "Aprire il pannello Gestisci istruttoria della lavorazione amministrativa."
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Scegliere l’esito Conforme se il fascicolo può proseguire con la predisposizione dei documenti amministrativi; scegliere l’esito Non conforme se è necessaria un’integrazione, che viene gestita tramite il Responsabile dell’istruttoria amministrativa.",
+        "text": "Scegliere nel menu a tendina Esito la voce Conforme, se la pratica può proseguire, oppure Non conforme, se occorrono correzioni.",
         "label": "Scegliere Conforme o Non conforme"
       },
       {
         "type": "step",
         "number": 5,
-        "text": "In caso di esito Non conforme, compilare la motivazione richiesta e confermare il rimando al Responsabile dell’istruttoria amministrativa.",
+        "text": "In caso di esito Non conforme, indicare gli aspetti da correggere e la motivazione e confermare il rimando al Responsabile dell’istruttoria amministrativa.",
         "label": "Motivare la non conformità"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "In caso di esito Conforme, confermare: il gestionale registra l’esito dell’Istruttore amministrativo, genera o aggiorna automaticamente la Proposta di contestazione e avvia la fase di predisposizione della bozza di determinazione. La pratica non viene ancora trasmessa al Responsabile dell’istruttoria amministrativa.",
+        "text": "In caso di esito Conforme, il gestionale registra l’esito e genera la Proposta di contestazione; la pratica resta all’Istruttore amministrativo per la predisposizione della bozza di determinazione.",
         "label": "Confermare l’esito conforme"
       },
       {
         "type": "step",
         "number": 7,
-        "text": "Proseguire con la generazione della bozza e, soltanto quando il fascicolo è completo, utilizzare il comando Trasmetti fascicolo al Responsabile.",
+        "text": "Predisporre la bozza di determinazione e trasmettere il fascicolo al Responsabile dell’istruttoria amministrativa.",
         "label": "Predisporre e trasmettere il fascicolo"
       },
       {
         "type": "callout",
         "title": "Cosa accade dopo",
-        "text": "La pratica passa al Responsabile dell’istruttoria amministrativa soltanto con la trasmissione esplicita del fascicolo, tramite il comando Trasmetti fascicolo al Responsabile; l’esito Conforme dell’Istruttore amministrativo, da solo, non è sufficiente."
+        "text": "Il Responsabile dell’istruttoria amministrativa riceve la pratica soltanto quando l’Istruttore amministrativo preme il pulsante Trasmetti fascicolo al Responsabile; l’esito Conforme, da solo, non trasmette la pratica."
       }
     ]
   },
@@ -1450,7 +1486,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Responsabile dell’istruttoria amministrativa riceve il fascicolo predisposto dall’Istruttore amministrativo e decide se validarlo o se richiedere correzioni. Se le correzioni riguardano aspetti amministrativi, la pratica torna all’Istruttore amministrativo. Se riguardano aspetti tecnici, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica e, completati i passaggi tecnici necessari, torna al Responsabile dell’istruttoria amministrativa, che riprende la propria verifica."
+        "text": "Il Responsabile dell’istruttoria amministrativa riceve, con l’allarme «Nuovo fascicolo ricevuto», il fascicolo predisposto dall’Istruttore amministrativo, e decide se validarlo o se richiedere correzioni. Se le correzioni riguardano aspetti amministrativi, la pratica torna all’Istruttore amministrativo. Se riguardano aspetti tecnici, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica e, completati i passaggi tecnici necessari, torna al Responsabile dell’istruttoria amministrativa, che riprende la propria verifica."
       },
       {
         "type": "heading3",
@@ -1466,7 +1502,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Consultare l’Iter approvativo, il fascicolo e gli allegati; verificare l’esito espresso dall’Istruttore amministrativo e la documentazione predisposta.",
+        "text": "Aprire la lavorazione amministrativa ed esaminare l’Iter approvativo, il fascicolo e gli allegati.",
         "label": "Verificare il fascicolo amministrativo"
       },
       {
@@ -1478,19 +1514,19 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 4,
-        "text": "Se il fascicolo è conforme, scegliere l’esito Conforme e confermare la validazione: la pratica torna all’Istruttore amministrativo assegnato per gli adempimenti successivi.",
+        "text": "Se il fascicolo è corretto, validarlo con l’esito Conforme.",
         "label": "Validare il fascicolo"
       },
       {
         "type": "step",
         "number": 5,
-        "text": "Se il fascicolo non è conforme, scegliere l’esito Non conforme e indicare, nelle sezioni proposte dal pannello, gli aspetti che richiedono un’integrazione o una rettifica.",
+        "text": "Se il fascicolo deve essere corretto, scegliere l’esito Non conforme e indicare gli aspetti da integrare o rettificare.",
         "label": "Richiedere un’integrazione"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "Confermare. Il gestionale individua automaticamente il destinatario: l’Istruttore amministrativo per gli aspetti amministrativi, il Responsabile dell’istruttoria tecnica per gli aspetti tecnici.",
+        "text": "Premere il pulsante Conferma: il destinatario viene individuato automaticamente in base agli aspetti spuntati.",
         "label": "Confermare il rimando"
       },
       {
@@ -1510,7 +1546,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Se l’Istruttore amministrativo ha espresso l’esito Non conforme, indicandone la motivazione, la pratica viene trasmessa al Responsabile dell’istruttoria amministrativa, che esamina la non conformità segnalata e trasmette l’esito all’Istruttore amministrativo. L’Istruttore amministrativo prende nuovamente in carico la pratica e ripete la propria valutazione. L’assegnazione all’Istruttore amministrativo resta invariata."
+        "text": "Quando l’Istruttore amministrativo esprime l’esito Non conforme (Cap. 11, passaggio 5), la pratica passa al Responsabile dell’istruttoria amministrativa. Il Responsabile prende in carico la pratica, esamina la non conformità segnalata e restituisce la pratica all’Istruttore amministrativo con la voce «Trasmetti esito integrazione» del menu a tendina Azione del pannello Gestisci istruttoria, descrivendo l’esito nel campo di testo. L’Istruttore amministrativo prende di nuovo in carico la pratica ed esprime un nuovo esito. La pratica resta assegnata allo stesso Istruttore amministrativo."
       },
       {
         "type": "heading2",
@@ -1519,7 +1555,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Quando il Responsabile dell’istruttoria amministrativa segnala un problema tecnico, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica. Se la correzione può essere effettuata direttamente dal Responsabile dell’istruttoria tecnica, questi completa l’integrazione; negli altri casi la pratica segue i passaggi tecnici necessari. Dopo la correzione, l’esito passa dal Responsabile dell’istruttoria tecnica al Direttore tecnico e torna quindi al Responsabile dell’istruttoria amministrativa, che riprende la propria verifica. L’esito non viene trasmesso automaticamente all’Istruttore amministrativo."
+        "text": "Quando il Responsabile dell’istruttoria amministrativa spunta aspetti tecnici, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica. Se la correzione riguarda Occorrenza o Gravità, la esegue direttamente; negli altri casi rimanda la pratica all’Istruttore tecnico, e la correzione ripercorre i passaggi tecnici descritti nel Cap. 9. Completata la correzione, il Responsabile dell’istruttoria tecnica trasmette l’esito al Direttore tecnico, che a sua volta lo trasmette al Responsabile dell’istruttoria amministrativa, sempre con la voce «Trasmetti esito integrazione». Il Responsabile dell’istruttoria amministrativa riprende quindi la propria verifica; l’esito non viene trasmesso automaticamente all’Istruttore amministrativo."
       }
     ]
   },
@@ -1536,7 +1572,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "La determinazione viene predisposta in più passaggi. Il gestionale genera i documenti, verifica le versioni caricate e registra gli estremi. Alcune operazioni avvengono invece fuori dal gestionale: la conversione dei documenti da Word a PDF, la protocollazione e la firma. I documenti ottenuti da queste operazioni vengono poi caricati nel gestionale."
+        "text": "La determinazione viene predisposta dall’Istruttore amministrativo in più passaggi. Il gestionale genera i documenti Word, verifica i PDF caricati e registra gli estremi di protocollo e della determinazione. Alcune operazioni si svolgono invece fuori dal gestionale: la conversione dei documenti da Word a PDF, la protocollazione e l’adozione della determinazione da parte del Direttore; i documenti che ne risultano vengono poi caricati nel gestionale."
+      },
+      {
+        "type": "callout",
+        "title": "La barra Azioni dei documenti",
+        "text": "Le operazioni sui documenti si eseguono con la barra Azioni della scheda Iter approvativo, per la determinazione, e della scheda Notifica, per l’Atto di accertamento. Oltre al pulsante Gestisci istruttoria, la barra contiene quattro pulsanti a icona: la matita su un foglio genera o rigenera il documento Word; la freccia verso l’alto carica un PDF; l’aeroplanino di carta trasmette la pratica al Responsabile dell’istruttoria amministrativa; la busta prepara l’e-mail per il protocollo o per il Direttore. Il nome dell’operazione eseguita da ciascun pulsante cambia secondo la fase e compare portando il puntatore del mouse sul pulsante; il pulsante dell’operazione da eseguire è segnalato da un indicatore animato. Le e-mail vengono preparate come file .eml, che il gestionale scarica sul computer: aprire il file con il programma di posta elettronica, controllarlo e inviarlo."
       },
       {
         "type": "heading2",
@@ -1551,30 +1592,30 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Proposta di contestazione e determinazione",
-        "text": "Con l’esito Conforme il gestionale genera o aggiorna automaticamente la Proposta di contestazione e la inserisce nel fascicolo come bozza. L’Istruttore amministrativo non deve predisporre manualmente questo documento; deve invece predisporre la bozza di determinazione."
+        "text": "Con l’esito Conforme il gestionale genera, o aggiorna se già presente, la Proposta di contestazione e la inserisce nel fascicolo come bozza. L’Istruttore amministrativo non predispone questo documento: predispone invece la bozza di determinazione."
       },
       {
         "type": "step",
         "number": 1,
-        "text": "Dopo aver espresso l’esito Conforme, verificare che la Proposta di contestazione sia stata generata o aggiornata e che la determinazione si trovi nella fase di bozza.",
+        "text": "Dopo aver espresso l’esito Conforme, controllare nella scheda Iter approvativo la Proposta di contestazione generata dal gestionale.",
         "label": "Verificare la Proposta di contestazione e la bozza"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Utilizzare il comando Genera bozza per creare il documento Word della determinazione. Se i dati della pratica cambiano e il gestionale segnala che la bozza deve essere rigenerata, utilizzare il comando Rigenera bozza.",
+        "text": "Generare il documento Word della bozza di determinazione con il pulsante Genera bozza.",
         "label": "Generare la bozza di determinazione"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Aprire il documento Word con il programma utilizzato in ufficio, completare o modificare il testo dove previsto e convertirlo in PDF.",
+        "text": "Aprire il documento Word con il programma utilizzato in ufficio e salvarlo in formato PDF.",
         "label": "Completare e convertire la bozza in PDF"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Caricare il PDF della bozza di determinazione, ottenuto dalla conversione del documento Word generato dal gestionale. Il PDF può essere caricato soltanto dopo aver generato il documento Word.",
+        "text": "Caricare il PDF della bozza di determinazione con il pulsante Carica bozza PDF.",
         "label": "Caricare il PDF della bozza"
       },
       {
@@ -1586,7 +1627,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 6,
-        "text": "Utilizzare il comando Trasmetti fascicolo al Responsabile.",
+        "text": "Trasmettere il fascicolo al Responsabile dell’istruttoria amministrativa.",
         "label": "Trasmettere il fascicolo al Responsabile"
       },
       {
@@ -1601,7 +1642,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Se il Responsabile dell’istruttoria amministrativa valida il fascicolo, la pratica torna all’Istruttore amministrativo e la Proposta di contestazione viene rigenerata nella versione approvata, senza la filigrana di bozza. Se invece il Responsabile dell’istruttoria amministrativa rimanda il fascicolo, l’Istruttore amministrativo deve prendere nuovamente in carico la pratica, correggere i dati, esprimere nuovamente l’esito e rigenerare la documentazione necessaria."
+        "text": "Se il Responsabile dell’istruttoria amministrativa valida il fascicolo, la pratica torna all’Istruttore amministrativo, che riceve l’allarme «Fascicolo ricevuto», e la Proposta di contestazione viene rigenerata nella versione approvata, senza la filigrana di bozza. Se invece il Responsabile dell’istruttoria amministrativa esprime l’esito Non conforme, l’Istruttore amministrativo deve prendere nuovamente in carico la pratica, eseguire le correzioni richieste, esprimere di nuovo l’esito e rigenerare la bozza di determinazione."
       },
       {
         "type": "heading2",
@@ -1616,19 +1657,19 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Dopo la validazione del Responsabile dell’istruttoria amministrativa, utilizzare il comando Trasmetti fascicolo al protocollo. Il gestionale prepara il messaggio e memorizza l’elenco esatto dei documenti che compongono il fascicolo trasmesso.",
+        "text": "Dopo la validazione del Responsabile dell’istruttoria amministrativa, preparare l’e-mail per il protocollo con il pulsante Trasmetti fascicolo al protocollo.",
         "label": "Trasmettere il fascicolo al protocollo"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Eseguire la protocollazione con il sistema di protocollo previsto dall’Ente.",
+        "text": "Attendere la protocollazione del fascicolo, che avviene fuori dal gestionale.",
         "label": "Protocollare il fascicolo"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Quando i PDF protocollati sono disponibili, selezionarli tutti insieme, come richiesto dal gestionale.",
+        "text": "Caricare insieme tutti i PDF protocollati con il pulsante Carica fascicolo protocollato.",
         "label": "Caricare i PDF protocollati"
       },
       {
@@ -1640,7 +1681,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Attenzione",
-        "text": "Quando la procedura richiede il caricamento dell’intero fascicolo, i documenti non devono essere caricati uno alla volta: tutti i documenti richiesti devono essere caricati insieme."
+        "text": "I PDF restituiti dal protocollo devono essere selezionati e caricati tutti insieme, in un’unica operazione: il gestionale non accetta il caricamento di un documento alla volta."
       },
       {
         "type": "heading2",
@@ -1655,25 +1696,25 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Dopo aver salvato gli estremi di protocollo, utilizzare il comando Genera/Aggiorna determinazione per ottenere il documento Word aggiornato.",
+        "text": "Dopo aver salvato gli estremi di protocollo, aggiornare il documento Word della determinazione con il pulsante Aggiorna determinazione.",
         "label": "Aggiornare la determinazione con il protocollo"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Convertire il documento Word in PDF con il programma utilizzato in ufficio e caricare il PDF definitivo con l’azione prevista.",
+        "text": "Caricare il PDF della determinazione con il pulsante Carica PDF della determinazione e verifica corrispondenza.",
         "label": "Caricare il PDF definitivo della determinazione"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Salvare gli estremi della determinazione acquisiti dal documento.",
+        "text": "Preparare l’e-mail per il Direttore con il pulsante Prepara e-mail al Direttore.",
         "label": "Salvare gli estremi della determinazione"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Utilizzare il comando Prepara e-mail al Direttore per predisporre la trasmissione ai destinatari configurati nella Rubrica. La gestione dei destinatari è descritta nel Cap. 22.1.",
+        "text": "Dopo l’adozione, caricare il PDF della determinazione adottata e salvare gli estremi acquisiti.",
         "label": "Preparare l’e-mail al Direttore amministrativo"
       },
       {
@@ -1684,7 +1725,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Sostituzione del PDF della determinazione",
-        "text": "Il PDF ufficiale della determinazione archiviato nella pratica può essere sostituito finché l’Atto di accertamento non ha superato i limiti previsti. La sostituzione non riapre l’istruttoria. Se la determinazione risulta adottata ma il PDF non è presente, è possibile ripristinarlo, purché il documento corrisponda agli estremi già registrati."
+        "text": "Se il PDF della determinazione adottata archiviato nella pratica è errato, l’Istruttore amministrativo può sostituirlo con il pulsante a freccia verso l’alto, che in questo caso porta il nome «Sostituisci PDF determinazione», finché l’Atto di accertamento non è stato protocollato. Se il PDF manca, lo stesso pulsante porta il nome «Ripristina PDF determinazione». In entrambi i casi l’istruttoria non viene riaperta."
       }
     ]
   },
@@ -1701,7 +1742,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "L’Atto di accertamento si prepara dopo l’adozione della determinazione. Prima di generare la bozza dell’Atto devono essere inseriti i dati di pagamento e di notifica necessari a comporre correttamente il documento."
+        "text": "L’Atto di accertamento si prepara nella scheda Notifica della lavorazione amministrativa, dopo l’adozione della determinazione. I documenti dell’Atto si generano, si caricano e si trasmettono con i pulsanti a icona della barra Azioni della scheda Notifica, descritti nel Cap. 13. Prima di generare la bozza dell’Atto occorre inserire i dati di pagamento e di notifica."
       },
       {
         "type": "heading2",
@@ -1722,7 +1763,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "bullet",
-        "text": "La determinazione deve trovarsi nello stato che consente di avviare la preparazione dell’Atto."
+        "text": "La determinazione deve essere stata adottata e registrata (Cap. 13.4)."
       },
       {
         "type": "paragraph",
@@ -1736,7 +1777,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la sezione Notifica e compilare, nell’ordine consentito dall’interfaccia, Modalità di pagamento, Tipo di notifica e Spese di notifica.",
+        "text": "Aprire la scheda Notifica e compilare Modalità di pagamento, Tipo di notifica e Spese di notifica.",
         "label": "Compilare i dati per l’Atto e la notifica"
       },
       {
@@ -1748,13 +1789,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Utilizzare il comando Genera bozza Word dell’Atto.",
+        "text": "Generare il documento Word della bozza dell’Atto con il pulsante Genera bozza Word dell’Atto.",
         "label": "Generare la bozza Word dell’Atto"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Aprire il documento Word con il programma utilizzato in ufficio, convertirlo in PDF e utilizzare il comando Carica la bozza PDF dell’Atto di accertamento.",
+        "text": "Caricare il PDF con il pulsante Carica la bozza PDF dell’Atto di accertamento.",
         "label": "Caricare la bozza PDF dell’Atto"
       },
       {
@@ -1766,7 +1807,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 6,
-        "text": "Utilizzare il comando Trasmetti Atto per la verifica.",
+        "text": "Trasmettere l’Atto al Responsabile dell’istruttoria amministrativa con il pulsante Trasmetti Atto per la verifica.",
         "label": "Trasmettere l’Atto per la verifica"
       },
       {
@@ -1805,13 +1846,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 4,
-        "text": "Se l’Atto è conforme, approvarlo: la pratica torna all’Istruttore amministrativo e l’Iter registra l’evento “Atto di accertamento approvato”.",
+        "text": "Se l’Atto è corretto, approvarlo con l’esito Conforme.",
         "label": "Approvare l’Atto"
       },
       {
         "type": "step",
         "number": 5,
-        "text": "Se l’Atto non è conforme, rimandarlo all’Istruttore amministrativo per l’integrazione amministrativa, indicando la motivazione.",
+        "text": "Se l’Atto deve essere corretto, esprimere l’esito Non conforme.",
         "label": "Rimandare l’Atto per correzione"
       },
       {
@@ -1832,19 +1873,19 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Dopo l’approvazione del Responsabile dell’istruttoria amministrativa, utilizzare il comando Genera Atto senza filigrana; se necessario, utilizzare il comando Rigenera Atto senza filigrana.",
+        "text": "Dopo l’approvazione del Responsabile dell’istruttoria amministrativa, generare l’Atto senza filigrana con il pulsante Genera Atto senza filigrana.",
         "label": "Generare l’Atto senza filigrana"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Convertire il documento Word in PDF e caricare il PDF senza filigrana. Il gestionale verifica che il documento corrisponda ai contenuti approvati dal Responsabile dell’istruttoria amministrativa e lo identifica come la versione da sottoporre alla firma.",
+        "text": "Caricare il PDF dell’Atto senza filigrana con il pulsante Carica PDF senza filigrana.",
         "label": "Caricare il PDF senza filigrana"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Utilizzare il comando Prepara e-mail dell’Atto di accertamento al Direttore.",
+        "text": "Preparare l’e-mail per il Direttore con il pulsante Prepara e-mail dell’Atto di accertamento al Direttore.",
         "label": "Preparare l’e-mail al Direttore amministrativo"
       },
       {
@@ -1856,13 +1897,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Utilizzare il comando Trasmetti l’Atto firmato al protocollo.",
+        "text": "Preparare l’e-mail per il protocollo con il pulsante Trasmetti l’Atto firmato al protocollo.",
         "label": "Trasmettere l’Atto al protocollo"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "Quando i documenti protocollati sono disponibili, caricare tutti insieme i PDF richiesti.",
+        "text": "Quando i documenti protocollati sono disponibili, caricarli tutti insieme con il pulsante Carica insieme i PDF restituiti dal protocollo.",
         "label": "Caricare i documenti protocollati"
       },
       {
@@ -1874,7 +1915,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Attenzione",
-        "text": "La firma e la protocollazione avvengono fuori dal gestionale. Una volta completate, le versioni firmate e protocollate devono essere caricate nel gestionale."
+        "text": "La firma digitale e la protocollazione avvengono fuori dal gestionale; i documenti firmati e protocollati devono poi essere caricati nel gestionale, come descritto nei passaggi 4 e 6."
       }
     ]
   },
@@ -1890,7 +1931,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "La preparazione del pagamento dipende dal totale dovuto e dallo stato dell’Atto. Finché l’Atto non è bloccato dai passaggi successivi, l’Istruttore amministrativo può predisporre il piano di pagamento e i relativi documenti."
+        "text": "Il piano di pagamento si predispone nella scheda Pagamento della lavorazione amministrativa, prima della generazione dell’Atto di accertamento. Il piano può essere modificato finché le fasi successive dell’Atto non lo bloccano; se la pratica non prevede alcun importo da pagare, la scheda lo segnala e il piano non è richiesto."
       },
       {
         "type": "heading2",
@@ -1899,7 +1940,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Le modalità di pagamento disponibili sono pagoPA, bonifico, modalità mista e altro. Le posizioni da compilare dipendono dalla modalità scelta. Se il totale dovuto è pari a zero, il piano di pagamento non è richiesto."
+        "text": "Nel menu a tendina Modalità pagamento si può scegliere tra pagoPA, Bonifico bancario, Pagamento misto e Altro. Con pagoPA il piano viene ricostruito dagli avvisi caricati (paragrafo 15.3); con le altre modalità il piano si imposta indicando il numero delle rate (paragrafo 15.2)."
       },
       {
         "type": "heading2",
@@ -1938,7 +1979,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Quando l’interfaccia lo richiede, caricare il documento collegato alla posizione, ad esempio l’avviso pagoPA o il bollettino.",
+        "text": "Se la posizione prevede un documento di pagamento, caricarlo con il pulsante Carica bollettino della riga.",
         "label": "Allegare il documento di pagamento"
       },
       {
@@ -2054,7 +2095,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "paragraph",
-        "text": "Le registrazioni nelle sezioni Protocollo e notifica e l’aggiornamento dello stato del pagamento sono effettuati dall’Istruttore amministrativo. Il Responsabile dell’istruttoria amministrativa può consultare questi dati, ma non può modificarli nella scheda amministrativa."
+        "text": "L’esito della notifica e lo stato del pagamento si registrano nella lavorazione amministrativa e sono di competenza dell’Istruttore amministrativo. Il Responsabile dell’istruttoria amministrativa può consultare questi dati, ma non modificarli."
       },
       {
         "type": "heading2",
@@ -2063,7 +2104,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "lead",
-        "text": "La sezione Protocollo e notifica può essere compilata soltanto dopo che l’Atto firmato è stato restituito dal protocollo con numero e data di protocollo completi."
+        "text": "La sezione Protocollo e notifica della scheda Notifica può essere compilata soltanto dopo che l’Atto firmato è stato restituito dal protocollo e i relativi estremi sono stati salvati (Cap. 14.3)."
       },
       {
         "type": "heading3",
@@ -2107,7 +2148,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Stato del pagamento e incasso",
-        "text": "Dopo il perfezionamento della notifica, il pannello Pagamento mostra in sola lettura il piano e il totale e consente di aggiornare lo stato del pagamento e le note. La registrazione dell’importo effettivamente incassato, della data e dei riferimenti avviene invece nella scheda Definizione, sezione Incasso."
+        "text": "Dopo il perfezionamento della notifica, la scheda Pagamento mostra in sola lettura il piano e il totale e consente di aggiornare soltanto il campo Stato pagamento e le note. L’importo effettivamente incassato, la data e i riferimenti si registrano invece nella scheda Definizione, sezione Incasso (Cap. 17.4)."
       },
       {
         "type": "heading2",
@@ -2162,7 +2203,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "paragraph",
-        "text": "Le sezioni Ricorso, CdA e Definizione sono compilate dall’Istruttore amministrativo. Il Responsabile dell’istruttoria amministrativa e il Direttore amministrativo possono soltanto consultarle. La sezione Riapertura segue invece una regola specifica, descritta nel Cap. 17.3."
+        "text": "Le schede Ricorso, CdA e Definizione della lavorazione amministrativa sono compilate dall’Istruttore amministrativo e diventano compilabili soltanto dopo che la notifica è stata registrata con esito Notificata o Compiuta giacenza (Cap. 16.1). Il Responsabile dell’istruttoria amministrativa e il Direttore amministrativo possono soltanto consultarle. La scheda Riapertura è invece compilata dal Responsabile dell’istruttoria amministrativa (paragrafo 17.3)."
       },
       {
         "type": "heading2",
@@ -2305,7 +2346,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Nella sezione Incasso compilare insieme l’importo incassato, la data e i riferimenti. Il gestionale richiede che i tre dati siano compilati insieme e non accetta che ne venga compilato uno solo.",
+        "text": "Nella sezione Incasso compilare insieme i campi Importo incassato, Data incasso ed Estremi incasso.",
         "label": "Registrare l’incasso"
       },
       {
@@ -2317,7 +2358,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 4,
-        "text": "Selezionare la modalità di definizione che corrisponde all’esito effettivo del procedimento, ad esempio Pagata, Archiviata, Annullata, Avviata a riscossione o Definita dopo ricorso.",
+        "text": "Selezionare nel menu a tendina Esito definizione pratica la voce che corrisponde all’esito effettivo del procedimento.",
         "label": "Selezionare la modalità di definizione"
       },
       {
@@ -2367,7 +2408,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Utilizzare il comando Sfoglia prezzario. Il comando è disponibile soltanto dopo il primo salvataggio della pratica e soltanto se è stata selezionata una violazione che prevede la Nota spese; non è utilizzabile quando la pratica è in sola lettura.",
+        "text": "Aprire il prezzario con il pulsante Sfoglia prezzario.",
         "label": "Aprire il prezzario"
       },
       {
@@ -2441,25 +2482,25 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Scegliere il prezzario da consultare e cercare la voce per codice, per descrizione oppure attraverso la struttura gerarchica delle voci.",
+        "text": "Scegliere il prezzario e cercare la voce.",
         "label": "Scegliere il prezzario"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Selezionare una voce e utilizzare il comando Aggiungi. La stessa voce non può essere aggiunta due volte al carrello.",
+        "text": "Selezionare una voce e aggiungerla al carrello con il pulsante Aggiungi.",
         "label": "Aggiungere una voce"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Controllare il numero delle voci presenti nel carrello.",
+        "text": "Controllare le voci presenti nel carrello.",
         "label": "Controllare il carrello"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Per rimuovere una singola voce utilizzare il comando di eliminazione nel carrello; per rimuovere tutte le voci utilizzare il comando Svuota e confermare.",
+        "text": "Rimuovere le voci non necessarie con il pulsante Rimuovi voce oppure svuotare il carrello con il pulsante Svuota elenco.",
         "label": "Rimuovere o svuotare le voci"
       },
       {
@@ -2503,13 +2544,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Selezionare il file ZIP del prezzario regionale. Il file deve contenere i file CSV previsti per l’anagrafica degli articoli e per l’analisi del prezzario.",
+        "text": "Scegliere il tipo di prezzario e selezionare il file ZIP da importare.",
         "label": "Selezionare il file ZIP"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Controllare o compilare i campi Anno e Descrizione; il gestionale può proporre questi valori leggendo il contenuto del file. L’anno deve essere indicato nel formato richiesto dal campo.",
+        "text": "Controllare o compilare i campi Anno e Descrizione import.",
         "label": "Verificare Anno e Descrizione"
       },
       {
@@ -2533,13 +2574,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 7,
-        "text": "Utilizzare il comando di attivazione per rendere attivo il prezzario desiderato. Per ciascun tipo di prezzario il gestionale mantiene attiva una sola importazione.",
+        "text": "Attivare il prezzario con l’interruttore della colonna Azioni.",
         "label": "Attivare il prezzario"
       },
       {
         "type": "step",
         "number": 8,
-        "text": "Per eliminare un prezzario importato, disattivarlo e quindi confermare l’eliminazione.",
+        "text": "Per eliminare un prezzario importato, disattivarlo e premere il pulsante Elimina import.",
         "label": "Eliminare un import"
       },
       {
@@ -2704,12 +2745,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 4,
-        "text": "Salvare le modifiche."
+        "text": "Confermare le modifiche con il pulsante Aggiorna."
       },
       {
         "type": "step",
         "number": 5,
-        "text": "Per eliminare la voce utilizzare il comando Elimina. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.",
+        "text": "Per eliminare la voce premere il pulsante Elimina Nuovo Prezzo. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.",
         "label": "Eliminare il prezzo"
       },
       {
@@ -2741,7 +2782,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Utilizzare il comando Nuovo per creare un parametro oppure il comando Modifica sulla riga di un parametro esistente.",
+        "text": "Premere il pulsante Nuovo parametro oppure, sulla riga di un parametro esistente, il pulsante Modifica parametro.",
         "label": "Creare o modificare un parametro"
       },
       {
@@ -2775,7 +2816,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la vista Consultazione prezzari."
+        "text": "Aprire la sezione Consultazione della vista Gestione prezzari."
       },
       {
         "type": "step",
@@ -2792,7 +2833,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 4,
-        "text": "Selezionare la famiglia, il capitolo o il sottocapitolo per restringere l’elenco; per tornare all’elenco completo utilizzare il comando Tutte le voci.",
+        "text": "Restringere l’elenco con il pannello Navigazione livelli; per tornare all’elenco completo premere Tutte le voci.",
         "label": "Filtrare per classificazione"
       },
       {
@@ -2857,7 +2898,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Consultare i risultati e la particella evidenziata sulla mappa. Prima di eseguire una nuova ricerca, azzerare i criteri impostati.",
+        "text": "Consultare i risultati e la particella evidenziata sulla mappa. Prima di eseguire una nuova ricerca, cancellare i criteri impostati con il pulsante Annulla.",
         "label": "Consultare i risultati"
       },
       {
@@ -2942,7 +2983,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 6,
-        "text": "Prima di eseguire una nuova ricerca, azzerare i criteri precedenti se non devono essere mantenuti.",
+        "text": "Prima di eseguire una nuova ricerca, cancellare i criteri precedenti con il pulsante Annulla.",
         "label": "Azzerare la ricerca"
       },
       {
@@ -3477,7 +3518,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Per aggiungere un allegato utilizzare il comando di aggiunta e selezionare il file; per sostituire o eliminare un allegato esistente utilizzare il relativo comando sulla riga dell’allegato.",
+        "text": "Aggiungere un allegato con il pulsante Aggiungi allegato; sostituire o eliminare un allegato esistente con i pulsanti Sostituisci allegato ed Elimina allegato della sua riga.",
         "label": "Aggiungere, sostituire o eliminare un allegato"
       },
       {
@@ -3763,7 +3804,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Archiviata",
-            "La pratica è stata archiviata con l’azione Elimina. Non compare più negli elenchi ordinari e resta visibile soltanto all’Amministratore del sistema."
+            "La pratica è stata archiviata con la voce Elimina del pannello Gestisci istruttoria. Non compare più negli elenchi ordinari e resta visibile soltanto all’Amministratore del sistema, con il valore ARCHIVIATA nella colonna Stato pratica."
           ]
         ]
       }
@@ -3798,11 +3839,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Come elimino una pratica creata per errore?",
-            "Cap. 5.2 — l’azione Elimina archivia una pratica creata direttamente dall’Istruttore tecnico e non ancora trasmessa ai livelli successivi."
+            "Cap. 5.2 — la voce Elimina del pannello Gestisci istruttoria archivia una pratica creata dall’Istruttore tecnico e non ancora lavorata dal Capo Settore o dai ruoli successivi."
           ],
           [
             "Come segnalo che una rilevazione è di un altro Settore?",
-            "Cap. 5.3 — l’Istruttore tecnico utilizza l’azione “Settore non competente”, indicando il Settore ritenuto competente e la motivazione."
+            "Cap. 5.3 — l’Istruttore tecnico sceglie, nel pannello Gestisci istruttoria, la voce «… non competente», indicando il Settore ritenuto competente e la motivazione."
           ],
           [
             "Come trasferisco una rilevazione a un altro Settore?",
@@ -3822,7 +3863,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Come preparo una Nota spese?",
-            "Cap. 18 — scelta della casistica, selezione delle voci con il Browser prezzario, indicazione delle quantità e salvataggio con Salva."
+            "Cap. 18 — scelta della casistica, selezione delle voci con il pulsante Sfoglia prezzario e la pagina Browser nota spese, indicazione delle quantità e salvataggio con Salva."
           ],
           [
             "Come creo un nuovo prezzo?",
@@ -3923,7 +3964,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           [
             "Capire dove si trova la pratica",
             "Elenco pratiche + Stato pratica/Fase istruttoria",
-            "Controllare i filtri In attesa mia e In attesa di altri."
+            "Controllare le schede In attesa mia e In attesa di altri."
           ],
           [
             "Leggere dati senza cambiarli",
@@ -3997,12 +4038,12 @@ export const GUIDE_QUICK_LINKS: GuideQuickLink[] = [
   },
   {
     "label": "Come elimino una pratica creata per errore?",
-    "description": "Cap. 5.2 — l’azione Elimina archivia una pratica creata direttamente dall’Istruttore tecnico e non ancora trasmessa ai livelli successivi.",
+    "description": "Cap. 5.2 — la voce Elimina del pannello Gestisci istruttoria archivia una pratica creata dall’Istruttore tecnico e non ancora lavorata dal Capo Settore o dai ruoli successivi.",
     "targetChapterId": "cap-5-istruttoria-tecnica-dell-it"
   },
   {
     "label": "Come segnalo che una rilevazione è di un altro Settore?",
-    "description": "Cap. 5.3 — l’Istruttore tecnico utilizza l’azione “Settore non competente”, indicando il Settore ritenuto competente e la motivazione.",
+    "description": "Cap. 5.3 — l’Istruttore tecnico sceglie, nel pannello Gestisci istruttoria, la voce «… non competente», indicando il Settore ritenuto competente e la motivazione.",
     "targetChapterId": "cap-5-istruttoria-tecnica-dell-it"
   },
   {
@@ -4027,7 +4068,7 @@ export const GUIDE_QUICK_LINKS: GuideQuickLink[] = [
   },
   {
     "label": "Come preparo una Nota spese?",
-    "description": "Cap. 18 — scelta della casistica, selezione delle voci con il Browser prezzario, indicazione delle quantità e salvataggio con Salva.",
+    "description": "Cap. 18 — scelta della casistica, selezione delle voci con il pulsante Sfoglia prezzario e la pagina Browser nota spese, indicazione delle quantità e salvataggio con Salva.",
     "targetChapterId": "cap-18-nota-spese"
   },
   {

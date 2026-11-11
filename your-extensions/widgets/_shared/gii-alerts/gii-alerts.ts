@@ -1155,9 +1155,36 @@ async function loadAlertLogMap (rows: Array<Record<string, any>>, signal?: Abort
   return map
 }
 
+// Cache per utente e vista: il polling rapido non deve rileggere la tabella
+// degli allarmi archiviati ogni 5 secondi. Le scritture locali invalidano
+// subito la cache; le modifiche effettuate da altre sessioni vengono recepite
+// alla scadenza del TTL (massimo 2 minuti).
+const GII_ARCHIVED_KEYS_TTL_MS = 2 * 60 * 1000
+const giiArchivedKeysCache = new Map<string, { expiresAt: number, keys: Set<string> }>()
+const giiArchivedKeysVersions = new Map<string, number>()
+
+function archivedKeysCacheKey (archiveTableUrl: string, username: string): string {
+  return JSON.stringify([
+    normalizeLayerUrlForAlerts(archiveTableUrl).toLowerCase(),
+    String(username || '').trim().toLowerCase()
+  ])
+}
+
+function invalidateArchivedGiiAlertKeys (archiveTableUrl: string, username: string): void {
+  const key = archivedKeysCacheKey(archiveTableUrl, username)
+  giiArchivedKeysVersions.set(key, (giiArchivedKeysVersions.get(key) || 0) + 1)
+  giiArchivedKeysCache.delete(key)
+}
+
 export async function loadArchivedGiiAlertKeys (archiveTableUrl: string, username: string, signal?: AbortSignal): Promise<Set<string>> {
   const keys = new Set<string>()
   if (!archiveTableUrl || !String(username || '').trim()) return keys
+
+  const cacheKey = archivedKeysCacheKey(archiveTableUrl, username)
+  const cached = giiArchivedKeysCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) return new Set(cached.keys)
+  const versionAtStart = giiArchivedKeysVersions.get(cacheKey) || 0
+
   const rows = await queryAllRowsRest(archiveTableUrl, {
     where: `username='${escapeSqlString(username)}'`,
     // Per filtrare le attività correnti serve soltanto la chiave: evitare '*'
@@ -1169,6 +1196,19 @@ export async function loadArchivedGiiAlertKeys (archiveTableUrl: string, usernam
     const key = String(attr(r, ['alert_key']) || '').trim()
     if (key) keys.add(key)
   })
+  // Non ripristinare una cache invalidata da un'archiviazione avvenuta
+  // mentre la query REST era ancora in corso.
+  if ((giiArchivedKeysVersions.get(cacheKey) || 0) === versionAtStart) {
+    giiArchivedKeysCache.set(cacheKey, {
+      expiresAt: Date.now() + GII_ARCHIVED_KEYS_TTL_MS,
+      keys: new Set(keys)
+    })
+    // Limite prudenziale alla memoria, in caso di molti account successivi.
+    if (giiArchivedKeysCache.size > 64) {
+      const oldest = giiArchivedKeysCache.keys().next().value
+      if (oldest !== undefined) giiArchivedKeysCache.delete(oldest)
+    }
+  }
   return keys
 }
 
@@ -1596,6 +1636,7 @@ export async function archiveGiiAlert (options: GiiArchiveAlertOptions): Promise
   const res = await table.applyEdits({ addFeatures: [{ attributes: attrs }] })
   const add = res?.addFeatureResults?.[0] || res?.addResults?.[0]
   if (add?.error) throw new Error(add.error.message || JSON.stringify(add.error))
+  invalidateArchivedGiiAlertKeys(options.archiveTableUrl, username)
 }
 
 export function getGiiAlertBellTone (counts: GiiAlertQueryResult['counts']): 'none' | 'red' | 'orange' | 'blue' {

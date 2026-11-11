@@ -135,7 +135,7 @@ export const defaultConfig: Config = {
   alertsArchiveTableUrl: 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ALLARMI_AMMINISTRATIVI_ARCHIVIATI/FeatureServer/0',
   alertsArchiveTableUrlTecnici: 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ALLARMI_TECNICI_ARCHIVIATI/FeatureServer/0',
   alertsWarningDays: 5,
-  alertsPollSeconds: 60,
+  alertsPollSeconds: 120,
   alertsOpenPage: '',
   alertsHomePage: ''
 

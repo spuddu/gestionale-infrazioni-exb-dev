@@ -53,19 +53,18 @@ const exactHelp: Record<string, GuideStepHelp> = {
   },
   'Aprire il pannello filtri quando serve restringere l’elenco e impostare uno o più criteri disponibili.': {
     paragraphs: [
-      'Il pulsante Filtri si trova sopra la tabella, a destra delle schede In attesa mia, In attesa di altri e Tutte le pratiche. Premendolo si apre, immediatamente sotto le schede, il pannello dei criteri di ricerca.',
-      'I criteri possono essere utilizzati singolarmente oppure insieme e vengono applicati alla scheda attualmente selezionata. In fondo al pannello viene indicato quante pratiche sono mostrate rispetto a quelle presenti nella scheda corrente.'
+      'Il pulsante Filtri si trova sopra la tabella, a destra delle schede In attesa mia, In attesa di altri e Tutte le pratiche. Premendolo si apre, immediatamente sotto le schede, la fascia dei filtri; premendolo di nuovo la fascia si chiude, ma i filtri impostati restano attivi.',
+      'I filtri possono essere utilizzati singolarmente oppure insieme e vengono applicati alla scheda selezionata. Sotto la fascia dei filtri è indicato quante pratiche sono mostrate rispetto a quelle presenti nella scheda, ad esempio «Mostrate 9 pratiche su 9 della scheda corrente».'
     ],
     bullets: [
-      'Tipo: aprire il menu a tendina per scegliere il tipo di pratica di interesse, fra rilevazione, rapporto tecnico e atto di accertamento.',
-      'Numero: scrivere con le sole cifre il numero della pratica di interesse. La ricerca avviene sul numero esatto e non su parte di esso.',
+      'Tipo: aprire il menu a tendina e scegliere Rilevazione, Rapporto o Atto per indicare a quale numero si riferisce il valore scritto nel campo Numero: il numero della rilevazione, il numero del rapporto tecnico o il numero dell’Atto di accertamento. Scegliendo Rapporto o Atto senza indicare un numero, l’elenco mostra tutte le pratiche alle quali è già stato attribuito, rispettivamente, il numero del rapporto tecnico o quello dell’Atto di accertamento.',
+      'Numero: scrivere, con le sole cifre, il numero da cercare. La ricerca avviene sul numero esatto e non su parte di esso. Se nel menu Tipo non è stato scelto alcun valore, il numero viene cercato tra i numeri di rilevazione, di rapporto tecnico e di Atto di accertamento.',
       'Origine: aprire il menu a tendina per scegliere se vedere le pratiche nate da una rilevazione del Tecnico rilevatore (TR) o quelle create dall’Istruttore tecnico (IT).',
-      'Area e Settore: restringono l’elenco all’ambito selezionato; cambiando Area il Settore viene reimpostato.',
-      'Dal e Al: limitano la ricerca a un intervallo della data di rilevazione.',
-      'Stato: mostra soltanto le pratiche nello stato selezionato.',
+      'Area e Settore: aprire i menu a tendina per limitare l’elenco alle pratiche di un’Area e di un Settore. Quando si cambia l’Area, il Settore viene reimpostato su Tutti.',
+      'Dal e Al: scrivere le date, oppure sceglierle dal calendario, per limitare l’elenco alle pratiche la cui data di rilevazione è compresa nell’intervallo indicato.',
+      'Stato: aprire il menu a tendina per mostrare soltanto le pratiche che, nella colonna Il mio stato, hanno il valore selezionato.',
       'Pulisci filtri (pulsante con l’icona dell’imbuto barrato): rimuove tutti i criteri impostati.'
-    ],
-    figure: 'Figura – Elenco pratiche con schede e pannello filtri'
+    ]
   },
   'Ordinare le colonne utili; per il lavoro corrente è normalmente utile mantenere visibile l’Ultimo aggiornamento.': {
     paragraphs: [
@@ -81,8 +80,8 @@ const exactHelp: Record<string, GuideStepHelp> = {
   },
   'Selezionare una pratica per visualizzarne i dettagli e le azioni disponibili.': {
     paragraphs: [
-      'Fare clic sulla riga della pratica interessata. Il pannello Dettaglio pratica selezionata, sulla destra, viene aggiornato con le informazioni della pratica e con le relative schede di consultazione.',
-      'Nella parte inferiore dell’elenco si aggiorna anche l’area Azioni, nella quale compaiono soltanto i comandi disponibili per il proprio ruolo e per lo stato corrente della pratica.'
+      'Fare clic sulla riga della pratica interessata: la riga viene evidenziata e il pannello Dettaglio pratica selezionata, sulla destra, mostra i dati della pratica e le relative schede di consultazione.',
+      'Nella parte inferiore della vista si aggiorna anche l’area Azioni, nella quale sono attivi soltanto i comandi disponibili per il proprio ruolo e per lo stato in cui si trova la pratica.'
     ]
   },
   'Archiviare un allarme quando il comando è disponibile.': {
@@ -133,8 +132,8 @@ const exactHelp: Record<string, GuideStepHelp> = {
   },
   'Controllare Trasgressore, Contestazioni, allegati e Iter e completare i soli dati resi modificabili nella fase corrente.': {
     paragraphs: [
-      'Dopo avere aperto la lavorazione amministrativa, utilizzare le schede nella parte superiore della pratica. Trasgressore e Contestazioni consentono di verificare i dati già acquisiti; Allegati e Iter permettono di controllare la documentazione e il percorso della pratica.',
-      'I campi effettivamente modificabili dipendono dalla fase corrente: i dati presentati in sola lettura non devono essere ricercati in altre sezioni per tentare di modificarli.'
+      'Con la pratica selezionata e in carico, premere nell’area Azioni il pulsante con l’icona della matita, «Apri la gestione amministrativa della pratica»: si apre la lavorazione amministrativa, con la barra delle schede nella parte superiore. Nella scheda Trasgressore controllare i dati del soggetto al quale verrà notificato l’Atto; nella scheda Contestazioni controllare, nel Dettaglio contestazioni, le violazioni contestate e, negli Importi totali, gli importi calcolati dal gestionale; nella scheda Allegati controllare la documentazione della pratica.',
+      'I dati in sola lettura non possono essere modificati dall’Istruttore amministrativo in nessuna scheda: se uno di essi non è corretto, esprimere l’esito Non conforme, come descritto al passaggio 5.'
     ],
     figure: 'Figura – Contestazioni nella lavorazione amministrativa'
   },
@@ -147,57 +146,57 @@ const exactHelp: Record<string, GuideStepHelp> = {
   },
   'Controllare l’Anteprima fascicolo e la completezza della documentazione.': {
     paragraphs: [
-      'Aprire la scheda Anteprima fascicolo dalla barra delle schede della pratica. L’anteprima ricompone i documenti selezionati nel fascicolo e permette di verificarne visivamente la presenza e l’ordine prima della trasmissione.',
+      'Aprire la scheda Anteprima fascicolo dalla barra delle schede della lavorazione amministrativa e controllare che il fascicolo contenga tutti i documenti, nell’ordine previsto.',
       'Nel pannello laterale è possibile vedere quali documenti tecnici e amministrativi sono inclusi.'
     ],
     figure: 'Figura – Anteprima fascicolo'
   },
   'Usare Genera bozza per creare il documento Word della determinazione; se i dati cambiano e il sistema segnala che la bozza è da rigenerare, usare Rigenera bozza.': {
     paragraphs: [
-      'Nella scheda Iter approvativo individuare la sezione Determinazione. Utilizzare il comando Genera bozza per predisporre il documento Word sulla base dei dati presenti nella pratica.',
-      'Se, dopo la generazione, vengono modificati dati che incidono sul documento, il gestionale segnala che la bozza non è più aggiornata: in quel caso utilizzare il comando Rigenera bozza prima di proseguire.'
+      'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della matita su un foglio, che porta il nome «Genera bozza»: il gestionale produce il documento Word della determinazione con i dati della pratica e lo scarica sul computer.',
+      'Dopo la prima generazione lo stesso pulsante assume il nome «Rigenera bozza»: utilizzarlo quando il gestionale segnala che la bozza deve essere rigenerata.'
     ],
     figure: 'Figura – Proposta di contestazione e determinazione'
   },
   'Aprire la sezione Notifica e completare, nell’ordine consentito dall’interfaccia, Modalità di pagamento, Tipo di notifica e Spese di notifica.': {
     paragraphs: [
-      'Aprire la scheda Notifica nella lavorazione amministrativa. Nella sezione Preparazione dell’atto e della notifica verificare il totale da pagare e compilare i campi resi disponibili.',
-      'Impostare la Modalità di pagamento, selezionare il Tipo di notifica e indicare le Spese di notifica. Le spese concorrono al totale da pagare e devono essere valorizzate anche quando sono pari a zero.'
+      'Con la pratica selezionata e in carico, aprire la lavorazione amministrativa con il pulsante con l’icona della matita dell’area Azioni e selezionare la scheda Notifica. I dati si compilano nella sezione Preparazione dell’Atto e della notifica.',
+      'Scegliere la Modalità di pagamento (Cap. 15), il Tipo di notifica e indicare le Spese di notifica. Le Spese di notifica concorrono al totale da pagare e devono essere indicate anche quando non sono previste: in questo caso scrivere 0,00.'
     ],
     figure: 'Figura – Notifica e dati di pagamento'
   },
   'Aprire le Azioni e scegliere l’azione “… non competente”.': {
     paragraphs: [
-      'Con la pratica selezionata utilizzare il comando Gestisci istruttoria nell’area Azioni. L’azione riporta il nome del Settore della pratica, ad esempio “Settore Distretto 2 Serramanna non competente”.',
-      'Se l’azione non compare, la rilevazione non è segnalabile: è stata creata da un Istruttore tecnico, ha già il numero del rapporto tecnico oppure nel punto il Tecnico rilevatore non ha dovuto scegliere fra più Settori.'
+      'Con la pratica selezionata nell’Elenco pratiche, premere il pulsante Gestisci istruttoria nell’area Azioni, aprire il menu a tendina Azione e selezionare la voce che riporta il nome del Settore della pratica seguito da «non competente», ad esempio «Settore Distretto 2 Serramanna non competente».',
+      'Se la voce non compare nel menu, la rilevazione non può essere segnalata: è stata creata da un Istruttore tecnico, ha già il numero del rapporto tecnico oppure, nel punto della rilevazione, il Tecnico rilevatore non ha dovuto scegliere fra più Settori.'
     ]
   },
   'Selezionare il Settore ritenuto competente.': {
     paragraphs: [
-      'Nel pannello scegliere il Settore in Settore ritenuto competente. L’elenco propone i soli Settori della stessa Area fra cui il Tecnico rilevatore ha dovuto scegliere; se il Settore alternativo è uno solo, allora è già selezionato.'
+      'Sotto il menu Azione compare il menu a tendina Settore ritenuto competente: aprirlo e selezionare il Settore al quale appartiene la rilevazione. Il menu propone soltanto i Settori della stessa Area fra i quali il Tecnico rilevatore ha dovuto scegliere; se il Settore alternativo è uno solo, allora è già selezionato.'
     ]
   },
   'Inserire la Motivazione e confermare.': {
     paragraphs: [
-      'La Motivazione è obbligatoria: indicare perché la rilevazione è di competenza del Settore indicato, ad esempio a quale distretto, tratto di rete o manufatto si riferisce la violazione.',
-      'Prima di confermare leggere l’avviso: se il Capo Settore trasferirà la rilevazione, i dati inseriti nell’istruttoria andranno persi e saranno ripristinati i valori arrivati dal Tecnico rilevatore.'
+      'Nel campo Motivazione, che è obbligatorio, spiegare perché la rilevazione è di competenza del Settore indicato, ad esempio a quale distretto, tratto di rete o manufatto si riferisce la violazione.',
+      'Il pannello avverte che, se il Capo Settore trasferirà la rilevazione, i dati inseriti nell’istruttoria andranno persi e saranno ripristinati i valori inviati dal Tecnico rilevatore. Premere quindi il pulsante Conferma.'
     ]
   },
   'Valutare la segnalazione: Settore indicato, motivazione e, se utile, posizione del punto nella scheda Mappa del Dettaglio pratica.': {
     paragraphs: [
-      'Aprendo il pannello Gestisci istruttoria, in testa al pannello sono riportati il Settore indicato dall’Istruttore tecnico e la sua motivazione.',
-      'Per verificare la posizione aprire la scheda Mappa nel pannello Dettaglio pratica selezionata. In questo caso le azioni disponibili sono soltanto il trasferimento al Settore indicato e il rimando all’Istruttore tecnico.'
+      'Con la pratica selezionata, premere il pulsante Gestisci istruttoria nell’area Azioni: in testa al pannello sono riportati il Settore indicato dall’Istruttore tecnico e la sua motivazione.',
+      'Per verificare dove si trova il punto della rilevazione, aprire la scheda Mappa nel pannello Dettaglio pratica selezionata.'
     ]
   },
   'Se la segnalazione è fondata, scegliere “Trasferisci al Settore …”, inserire eventuali Ulteriori annotazioni e confermare.': {
     paragraphs: [
-      'Nel pannello Gestisci istruttoria scegliere l’azione Trasferisci, che riporta il nome del Settore indicato dall’Istruttore tecnico. Le Ulteriori annotazioni sono facoltative.',
-      'Prima di confermare leggere l’avviso: con il trasferimento i dati inseriti nell’istruttoria vanno persi e sono ripristinati i valori arrivati dal Tecnico rilevatore. La rilevazione passa, da prendere in carico, al Capo Settore del Settore indicato.'
+      'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce «Trasferisci al …», seguita dal nome del Settore indicato dall’Istruttore tecnico. Nel campo Ulteriori annotazioni è possibile aggiungere, facoltativamente, indicazioni per il Capo Settore di destinazione.',
+      'Il pannello avverte che, con il trasferimento, i dati inseriti nell’istruttoria vanno persi e sono ripristinati i valori inviati dal Tecnico rilevatore. Premere il pulsante Conferma: la rilevazione passa al Capo Settore del Settore indicato, che deve prenderla in carico.'
     ]
   },
   'Se la segnalazione non è fondata, rimandare la pratica all’Istruttore tecnico indicando la motivazione.': {
     paragraphs: [
-      'Nel pannello Gestisci istruttoria scegliere il rimando all’Istruttore tecnico e indicare perché la rilevazione resta di competenza del Settore. L’Istruttore tecnico riprende la pratica e prosegue l’istruttoria.'
+      'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce «Rimanda all’Istruttore tecnico» e compilare il pannello come descritto nel paragrafo 6.1, passaggio 5, spiegando nel campo di testo perché la rilevazione resta di competenza del Settore. Premere quindi il pulsante Conferma. La pratica torna all’Istruttore tecnico, che la prende di nuovo in carico e prosegue l’istruttoria.'
     ]
   }
 }
@@ -211,61 +210,61 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   // Revisione qualitativa 210: casi che non devono ricadere nei fallback generici.
   if (chapter.startsWith('6. verifica del capo settore') && lower.startsWith('se la pratica è corretta, scegliere conforme')) {
     return { paragraphs: [
-      'Nel pannello Gestisci istruttoria selezionare l’esito Conforme e controllare che il destinatario indicato sia il Responsabile dell’istruttoria tecnica.',
-      'Confermare la verifica. Il gestionale registra nell’Iter l’esito del Capo Settore e trasmette la pratica al Responsabile dell’istruttoria tecnica, che la troverà tra le pratiche da prendere in carico.'
+      'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce Conforme. Il pannello indica che l’istruttoria verrà trasmessa al Responsabile dell’istruttoria tecnica; nel campo sottostante è possibile aggiungere, facoltativamente, le proprie annotazioni sull’esito della verifica.',
+      'Premere il pulsante Conferma. La pratica passa al Responsabile dell’istruttoria tecnica, che la trova nella propria scheda In attesa mia, con il valore Da prendere in carico.'
     ] }
   }
   if (chapter.startsWith('7. validazione del responsabile') && lower.startsWith('se l’istruttoria è corretta, scegliere conforme')) {
     return { paragraphs: [
-      'Nel pannello Gestisci istruttoria selezionare l’esito Conforme e controllare che il destinatario indicato sia il Direttore tecnico.',
-      'Confermare la validazione. Il gestionale registra nell’Iter l’esito del Responsabile dell’istruttoria tecnica e trasmette la pratica al Direttore tecnico per l’approvazione.'
+      'Nel menu a tendina Esito verifica del pannello Gestisci istruttoria selezionare la voce Conforme. Il pannello indica che l’istruttoria verrà validata e trasmessa al Direttore tecnico; nel campo sottostante è possibile aggiungere, facoltativamente, le proprie annotazioni sull’esito della verifica.',
+      'Premere il pulsante Conferma. La pratica passa al Direttore tecnico, che la trova nella propria scheda In attesa mia, con il valore Da prendere in carico.'
     ] }
   }
   if (chapter.startsWith('7. validazione del responsabile') && lower.startsWith('se servono integrazioni, rimandare la pratica all’istruttore tecnico')) {
     return { paragraphs: [
-      'Nel pannello Gestisci istruttoria aprire il menu a tendina Esito verifica e selezionare Da integrare/rettificare: è l’esito della verifica del Responsabile dell’istruttoria tecnica con cui la pratica viene rimandata per integrazione. Indicare con precisione la motivazione e verificare che il destinatario sia l’Istruttore tecnico.',
-      'Confermare il rimando. La pratica torna all’Istruttore tecnico con la motivazione registrata nell’Iter; il Responsabile dell’istruttoria tecnica non dispone, in questa fase, del respingimento finale previsto per il Direttore tecnico.'
+      'Nel menu a tendina Esito verifica del pannello Gestisci istruttoria selezionare la voce Da integrare/rettificare. Nella sezione Dati da integrare o rettificare spuntare almeno una delle voci proposte: Trasgressore, Violazione, Descrizione dettagliata della violazione, Altre circostanze rilevanti, Luoghi e dati tecnici, Nota spese, Allegati o Altro. Nel campo di testo sottostante descrivere le correzioni richieste; se si è spuntata la voce Altro, il campo è obbligatorio.',
+      'Premere il pulsante Conferma. La pratica torna all’Istruttore tecnico; dopo la correzione, l’esito dell’integrazione ritorna al Responsabile dell’istruttoria tecnica passando dal Capo Settore, come descritto nel Cap. 9.'
     ] }
   }
   if (chapter.startsWith('8. approvazione del direttore') && lower.startsWith('per l’esito positivo selezionare conforme')) {
     return { paragraphs: [
-      'Nel pannello Gestisci istruttoria selezionare l’esito Conforme e controllare che il destinatario indicato sia il Responsabile dell’istruttoria amministrativa.',
-      'Confermare l’approvazione. Il gestionale registra nell’Iter l’esito del Direttore tecnico, conclude la fase tecnica e trasmette la pratica al Responsabile dell’istruttoria amministrativa.'
+      'Nel menu a tendina Esito verifica del pannello Gestisci istruttoria selezionare la voce Conforme. Il pannello indica che l’istruttoria verrà approvata e trasmessa al Responsabile dell’istruttoria amministrativa per l’avvio della fase amministrativa; nel campo sottostante è possibile aggiungere, facoltativamente, le proprie annotazioni.',
+      'Premere il pulsante Conferma. La fase tecnica si conclude e il Responsabile dell’istruttoria amministrativa trova la pratica nella propria scheda In attesa mia.'
     ] }
   }
   if (chapter.startsWith('8. approvazione del direttore') && lower.startsWith('per una richiesta di integrazione selezionare')) {
     return { paragraphs: [
-      'Nel pannello Gestisci istruttoria aprire il menu a tendina Esito verifica e selezionare Da integrare/rettificare: è l’esito della verifica del Direttore tecnico con cui la pratica viene rimandata per integrazione. Selezionare quindi gli aspetti che devono essere corretti.',
-      'Il destinatario viene individuato automaticamente dal gestionale in base agli aspetti selezionati: se la richiesta riguarda esclusivamente l’Occorrenza, il Grado di gravità o entrambi, la pratica viene rimandata al Responsabile dell’istruttoria tecnica; negli altri casi viene rimandata all’Istruttore tecnico. Prima di confermare, controllare il destinatario indicato e il riepilogo del rimando.'
+      'Nel menu a tendina Esito verifica del pannello Gestisci istruttoria selezionare la voce Da integrare/rettificare. Nella sezione Dati da integrare o rettificare spuntare gli aspetti da correggere. Oltre alle voci disponibili anche per il Capo Settore e il Responsabile dell’istruttoria tecnica, il Direttore tecnico può spuntare Occorrenza e Grado di gravità; queste due voci sono attive soltanto se le violazioni della pratica le prevedono. Nel campo di testo sottostante descrivere le correzioni richieste; se si è spuntata la voce Altro, il campo è obbligatorio.',
+      'Il destinatario viene individuato automaticamente dal gestionale in base agli aspetti spuntati: se sono spuntati soltanto Occorrenza, Grado di gravità o entrambi, la pratica viene rimandata al Responsabile dell’istruttoria tecnica; in tutti gli altri casi viene rimandata all’Istruttore tecnico. Premere quindi il pulsante Conferma.'
     ] }
   }
   if (chapter.startsWith('9. integrazioni tecniche') && lower === 'aprire la pratica rimandata per integrazione.') {
     return { paragraphs: [
-      'Aprire l’allarme relativo alla richiesta di integrazione e utilizzare il comando Apri pratica; in alternativa aprire l’Elenco pratiche, scheda In attesa mia, e selezionare la pratica rimandata.',
-      'Prima di intervenire aprire la scheda Iter e leggere la motivazione del rimando, così da verificare chi ha richiesto l’integrazione e quali aspetti devono essere corretti.'
+      'Fare clic sulla campanella, in alto a destra, e premere il pulsante Apri pratica sull’allarme «Richiesta integrazione ricevuta», se si deve eseguire la correzione, oppure «Esito integrazione ricevuto», se si deve trasmettere un esito ricevuto da un altro ruolo. In alternativa, aprire l’Elenco pratiche, selezionare la scheda In attesa mia e fare clic sulla riga della pratica, che nella colonna Il mio stato riporta il valore Da prendere in carico.',
+      'La richiesta di integrazione si legge nella scheda Iter, come descritto al passaggio 3.'
     ] }
   }
   if (chapter.startsWith('17. ricorso') && lower.startsWith('se la decisione del cda richiede una nuova istruttoria amministrativa')) {
     return { paragraphs: [
-      'Se dall’esito del CdA risulta necessaria una nuova istruttoria amministrativa, completare e salvare anzitutto i dati della decisione nella scheda CdA.',
-      'Passare quindi alla scheda Riapertura. La registrazione dell’ordine di riapertura e l’avvio del nuovo ciclo amministrativo sono descritti nei passaggi immediatamente successivi della sezione dedicata al Responsabile dell’istruttoria amministrativa.'
+      'La riapertura è registrata dal Responsabile dell’istruttoria amministrativa, su indicazione del Direttore amministrativo.',
+      'La procedura è descritta nel paragrafo 17.3.'
     ] }
   }
   if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare prezzari.') {
     return { paragraphs: [
       'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Prezzari.',
-      'La sezione mostra le importazioni già presenti e i comandi per caricare, attivare, disattivare o eliminare un prezzario regionale.'
+      'La sezione contiene i campi per importare un nuovo prezzario e la tabella dei prezzari già importati.'
     ] }
   }
   if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare analisi prezzi.') {
     return { paragraphs: [
       'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Analisi prezzi.',
-      'Utilizzare il comando Nuovo prezzo per aprire il modulo di creazione; nel passaggio successivo verrà scelta la tipologia ELEMENTARE.'
+      'Il nuovo prezzo si crea con il pulsante Nuovo prezzo della sezione.'
     ] }
   }
   if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari, selezionare analisi prezzi e creare un nuovo prezzo.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale, selezionare la sezione Analisi prezzi e utilizzare il comando Nuovo prezzo.',
+      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale, selezionare la sezione Analisi prezzi e premere il pulsante Nuovo prezzo.',
       'Nel modulo che si apre scegliere ANALIZZATA nel campo Tipologia; i dati dell’intestazione vanno salvati prima di inserire le righe dell’analisi.'
     ] }
   }
@@ -290,7 +289,7 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   if (chapter.startsWith('23. gestione utenti') && lower === 'aprire gestione utenti e usare nuovo utente.') {
     return { paragraphs: [
       'Aprire la vista Gestione utenti dalla Home oppure dal menu laterale e utilizzare il comando Nuovo utente.',
-      'Si apre il pannello di ricerca dei membri dell’organizzazione ArcGIS Online: cercare e selezionare la persona prima di compilare la relativa assegnazione gestionale.'
+      'Si apre il pannello Seleziona membro AGOL, che elenca i membri dell’organizzazione ArcGIS Online del Consorzio.'
     ] }
   }
   if (chapter.startsWith('24. allegati') && lower.startsWith('se si tratta di una richiesta di integrazione, leggere la motivazione')) {
@@ -302,89 +301,89 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
 
   if (chapter.startsWith('4. nuova rilevazione') && lower === 'aprire la nuova rilevazione ricevuta.') {
     return { paragraphs: [
-      'Aprire la campanella e utilizzare il comando Apri pratica sull’allarme Nuova rilevazione ricevuta; in alternativa aprire l’Elenco pratiche, scheda In attesa mia, e selezionare la rilevazione.'
+      'Fare clic sulla campanella, in alto a destra, e premere il pulsante Apri pratica sull’allarme «Nuova rilevazione ricevuta»: si apre l’Elenco pratiche con la rilevazione già selezionata. In alternativa, aprire l’Elenco pratiche, selezionare la scheda In attesa mia e fare clic sulla riga della rilevazione, che nella colonna Il mio stato riporta il valore Da prendere in carico.'
     ] }
   }
   if (chapter.startsWith('10. ingresso nella fase amministrativa') && lower === 'aprire la nuova istruttoria amministrativa.') {
     return { paragraphs: [
-      'Aprire la campanella e utilizzare il comando Apri pratica sull’allarme Nuova istruttoria ricevuta; in alternativa aprire l’Elenco pratiche, scheda In attesa mia, e selezionare la pratica appena entrata nella fase amministrativa.'
+      'Fare clic sulla campanella, in alto a destra, e premere il pulsante Apri pratica sull’allarme «Nuova istruttoria ricevuta»: si apre l’Elenco pratiche con la pratica già selezionata. In alternativa, aprire l’Elenco pratiche, selezionare la scheda In attesa mia e fare clic sulla riga della pratica, che nella colonna Fase istruttoria riporta il valore Amministrativa e nella colonna Il mio stato il valore Da prendere in carico.'
     ] }
   }
   if (chapter.startsWith('10. ingresso nella fase amministrativa') && lower === 'confermare l’istruttore amministrativo selezionato.') {
     return { paragraphs: [
-      'Confermare l’assegnazione. Il gestionale registra Istruttoria assegnata e la pratica passa nella scheda In attesa mia dell’Istruttore amministrativo selezionato.'
+      'Premere il pulsante Conferma, che resta disattivato finché non è stato scelto un nominativo. L’assegnazione viene registrata nell’Iter e la pratica passa all’Istruttore amministrativo selezionato.'
     ] }
   }
 
   if (chapter.startsWith('11. istruttoria amministrativa') && lower === 'valutare l’istruttoria amministrativa.') {
     return { paragraphs: [
-      'Nella scheda Iter approvativo aprire il pannello Gestisci istruttoria per esprimere l’esito della verifica svolta dall’Istruttore amministrativo.',
-      'Scegliere l’esito Conforme quando il fascicolo può proseguire alla predisposizione dei documenti amministrativi. Scegliere l’esito Non conforme quando occorre chiedere un’integrazione tramite il Responsabile dell’istruttoria amministrativa; in questo caso compilare la motivazione prima della conferma.'
+      'Nella lavorazione amministrativa aprire la scheda Iter approvativo e premere il pulsante Gestisci istruttoria nella barra Azioni della scheda. Questo pulsante è riservato all’Istruttore amministrativo e non va confuso con il pulsante Gestisci istruttoria dell’area Azioni dell’Elenco pratiche.',
+      'Nel pannello che si apre, il menu a tendina Esito propone le voci Conforme e Non conforme.'
     ] }
   }
 
   if (chapter.startsWith('6. verifica del capo settore') && (lower === 'aprire gestisci istruttoria.' || lower === 'scegliere l’esito della verifica.')) {
     return { paragraphs: [
-      'Con la pratica già presa in carico, utilizzare il comando Gestisci istruttoria nell’area Azioni. Il pannello propone gli esiti previsti per la verifica del Capo Settore.',
-      'Scegliere l’esito Conforme per trasmettere la pratica al Responsabile dell’istruttoria tecnica. Se sono necessarie correzioni, scegliere il rimando all’Istruttore tecnico e compilare la motivazione; quando ricorrono i casi previsti è disponibile anche il respingimento. Prima di confermare controllare esito e destinatario.'
+      'Con la pratica selezionata e presa in carico, premere il pulsante Gestisci istruttoria nell’area Azioni e aprire il menu a tendina Azione. Il menu propone le voci Conforme, «Rimanda all’Istruttore tecnico» e, soltanto finché alla pratica non è stato attribuito il numero del rapporto tecnico, «Respingi rilevazione» o «Respingi istruttoria».',
+      'Selezionare Conforme se l’istruttoria è corretta (passaggio 4), «Rimanda all’Istruttore tecnico» se occorrono correzioni (passaggio 5), oppure la voce di respingimento se la violazione non sussiste o l’accertamento non può proseguire (passaggio 6).'
     ] }
   }
   if (chapter.startsWith('7. validazione del responsabile') && (lower === 'aprire gestisci istruttoria.' || lower === 'scegliere l’esito della validazione tecnica.')) {
     return { paragraphs: [
-      'Con la pratica in carico, utilizzare il comando Gestisci istruttoria nell’area Azioni. Il pannello consente di concludere la validazione oppure di richiedere un’integrazione.',
-      'Selezionare l’esito Conforme per trasmettere al Direttore tecnico. Se occorrono correzioni, indicare il rimando all’Istruttore tecnico e la motivazione. Il Responsabile dell’istruttoria tecnica non dispone del respingimento finale previsto per il Direttore tecnico.'
+      'Per esprimere l’esito, premere il pulsante Gestisci istruttoria nell’area Azioni. Nel pannello che si apre, il menu a tendina Esito verifica propone le voci Conforme, Da integrare/rettificare. Il Responsabile dell’istruttoria tecnica non può respingere la pratica.',
+      'Selezionare Conforme se l’istruttoria è corretta (passaggio 5) oppure Da integrare/rettificare se occorrono correzioni da parte dell’Istruttore tecnico (passaggio 6).'
     ] }
   }
   if (chapter.startsWith('8. approvazione del direttore') && (lower === 'aprire gestisci istruttoria.' || lower === 'scegliere l’esito dell’approvazione tecnica.')) {
     return { paragraphs: [
-      'Con la pratica in carico, utilizzare il comando Gestisci istruttoria nell’area Azioni e scegliere l’esito dell’approvazione tecnica.',
-      'La scelta Conforme trasmette la pratica al Responsabile dell’istruttoria amministrativa. Per una richiesta di integrazione indicare gli aspetti da correggere: se riguardano soltanto l’Occorrenza, il Grado di gravità o entrambi, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica; negli altri casi tecnici viene trasmessa all’Istruttore tecnico. Il respingimento, quando previsto, interrompe l’avanzamento verso la fase amministrativa.'
+      'Per esprimere l’esito, premere il pulsante Gestisci istruttoria nell’area Azioni. Nel pannello che si apre, il menu a tendina Esito verifica propone le voci Conforme, Da integrare/rettificare e Non conforme / respinta.',
+      'Selezionare Conforme per approvare l’istruttoria (passaggio 4), Da integrare/rettificare se occorrono correzioni (passaggio 5) oppure Non conforme / respinta se la violazione non sussiste o l’accertamento non può proseguire (passaggio 6).'
     ] }
   }
   if (chapter.startsWith('10. ingresso nella fase amministrativa') && (lower.startsWith('aprire gestisci istruttoria') || lower.startsWith('assegnare la pratica a un istruttore amministrativo'))) {
     return { paragraphs: [
-      'Dopo la presa in carico e il controllo del fascicolo tecnico, aprire il pannello Gestisci istruttoria e scegliere l’azione di assegnazione.',
-      'Selezionare l’Istruttore amministrativo tra quelli disponibili, verificare il nominativo nel riepilogo e confermare. La pratica viene registrata come Istruttoria assegnata e passa nella scheda In attesa mia dell’Istruttore scelto.'
+      'Con la pratica selezionata e presa in carico, premere il pulsante Gestisci istruttoria nell’area Azioni. Nel pannello che si apre, aprire il menu a tendina Azione e selezionare la voce «Assegna all’Istruttore amministrativo».',
+      'Sotto il menu Azione compare il menu a tendina Istruttore amministrativo, che elenca gli Istruttori amministrativi disponibili: selezionare quello al quale affidare l’istruttoria.'
     ] }
   }
   if (chapter.startsWith('12. verifica del responsabile') && (lower === 'aprire gestisci istruttoria.' || lower === 'scegliere l’esito della verifica amministrativa.')) {
     return { paragraphs: [
-      'Dopo avere controllato Iter approvativo, fascicolo e allegati, aprire il pannello Gestisci istruttoria per esprimere l’esito della verifica amministrativa.',
-      'Conforme valida il fascicolo e lo restituisce all’Istruttore amministrativo assegnato per gli adempimenti successivi. Con Non conforme indicare gli aspetti da integrare: quelli amministrativi riportano la pratica all’Istruttore amministrativo, quelli tecnici al Responsabile dell’istruttoria tecnica.'
+      'Dopo avere consultato, nella lavorazione amministrativa, l’Iter approvativo, il fascicolo e gli allegati, chiuderla con il pulsante Chiudi e tornare all’Elenco pratiche. Con la pratica ancora selezionata, utilizzare il comando Gestisci istruttoria nell’area Azioni dell’Elenco pratiche. Il pulsante Gestisci istruttoria presente nella barra Azioni della lavorazione amministrativa è riservato all’Istruttore amministrativo e non è visibile al Responsabile dell’istruttoria amministrativa.',
+      'Nel pannello Gestisci istruttoria aprire il menu a tendina Azione e selezionare l’esito della verifica. Selezionando l’esito Conforme, il fascicolo viene validato e restituito all’Istruttore amministrativo assegnato per gli adempimenti successivi. Selezionando l’esito Non conforme, occorre indicare quali aspetti devono essere integrati: se si tratta di aspetti amministrativi, la pratica viene restituita all’Istruttore amministrativo; se si tratta di aspetti tecnici, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica. Il destinatario viene individuato automaticamente dal gestionale in base agli aspetti indicati.'
     ] }
   }
   if (chapter.startsWith('14. atto di accertamento') && section.includes('responsabile dell’istruttoria amministrativa') && (lower === 'aprire gestisci istruttoria.' || lower === 'scegliere l’esito della verifica dell’atto.')) {
     return { paragraphs: [
-      'Dopo avere confrontato la bozza dell’Atto con la pratica e con la determinazione approvata, aprire il pannello Gestisci istruttoria.',
-      'Se l’Atto è conforme, approvarlo: la pratica torna all’Istruttore amministrativo e viene registrato Atto di accertamento approvato. Se non è conforme, indicare la motivazione del rimando all’Istruttore amministrativo; in questa fase non si apre una nuova integrazione tecnica.'
+      'Dopo avere confrontato, nella lavorazione amministrativa, la bozza dell’Atto con la pratica e con la determinazione approvata, chiuderla con il pulsante Chiudi e tornare all’Elenco pratiche. Con la pratica ancora selezionata, utilizzare il comando Gestisci istruttoria nell’area Azioni dell’Elenco pratiche. Il pulsante Gestisci istruttoria presente nella barra Azioni della lavorazione amministrativa è riservato all’Istruttore amministrativo e non è visibile al Responsabile dell’istruttoria amministrativa.',
+      'Nel pannello Gestisci istruttoria aprire il menu a tendina Azione e selezionare l’esito della verifica. Selezionando l’esito Conforme, l’Atto viene approvato, la pratica torna all’Istruttore amministrativo e l’Iter registra l’evento “Atto di accertamento approvato”. Selezionando l’esito Non conforme, occorre indicare la motivazione: la pratica viene restituita all’Istruttore amministrativo per la correzione dell’Atto. In questa fase non è possibile aprire una nuova integrazione tecnica.'
     ] }
   }
 
   if (chapter.startsWith('13. determinazione') && section.includes('inviare e riacquisire il fascicolo protocollato')) {
     if (lower.startsWith('quando sono disponibili i pdf protocollati')) {
       return { paragraphs: [
-        'Selezionare insieme tutti i PDF restituiti dal protocollo, senza caricarli uno alla volta. Il gestionale li confronta con la composizione del fascicolo trasmesso: controlla numero dei file, documenti attesi ed estremi di protocollo e verifica che i documenti che devono condividere lo stesso protocollo riportino dati coerenti.',
-        'Se il controllo è superato, le copie protocollate sostituiscono quelle precedenti e gli estremi vengono acquisiti nella pratica. Se compare un’incongruenza, correggere il set di documenti prima di proseguire.'
+        'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della freccia verso l’alto, che porta il nome «Carica fascicolo protocollato», e selezionare insieme tutti i PDF restituiti dal protocollo, senza caricarli uno alla volta. Il gestionale li confronta con il fascicolo trasmesso: controlla il numero dei file, la presenza dei documenti attesi e gli estremi di protocollo.',
+        'Se il controllo è superato, le copie protocollate sostituiscono quelle precedenti e il numero e la data di protocollo vengono riportati nella sezione Protocollazione fascicolo. Se il gestionale segnala un’incongruenza, procurarsi i documenti corretti e ripetere il caricamento.'
       ] }
     }
     if (lower.startsWith('salvare i dati di protocollo')) {
       return { paragraphs: [
-        'Dopo l’acquisizione dei PDF protocollati, controllare che numero e data di protocollo siano presenti e che i documenti mostrati siano quelli appena verificati.',
-        'Utilizzare il pulsante Salva per registrare definitivamente questi estremi nella pratica. Solo dopo il salvataggio proseguire con la determinazione definitiva.'
+        'Nella sezione Protocollazione fascicolo controllare il numero e la data di protocollo letti dai documenti.',
+        'Premere il pulsante Salva per registrarli nella pratica: finché non sono salvati, non è possibile proseguire con la determinazione definitiva.'
       ] }
     }
   }
   if (chapter.startsWith('13. determinazione') && section.includes('completare la determinazione dopo il protocollo')) {
     if (lower.startsWith('convertire esternamente il word in pdf')) {
       return { paragraphs: [
-        'Aprire il documento Word prodotto da Genera/Aggiorna determinazione, convertirlo in PDF con l’applicazione utilizzata per i documenti d’ufficio e tornare nella pratica.',
-        'Utilizzare l’azione di caricamento del PDF definitivo. Il gestionale confronta il documento con quello atteso e, quando il contenuto è coerente, acquisisce automaticamente numero e data della determinazione presenti nel PDF.'
+        'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della freccia verso l’alto, che in questa fase porta il nome «Carica PDF della determinazione e verifica corrispondenza», e selezionare il PDF.',
+        'Il gestionale verifica che il PDF corrisponda al documento Word generato; superato il controllo, il nome del pulsante diventa «PDF della determinazione già caricato e verificato».'
       ] }
     }
     if (lower.startsWith('salvare gli estremi della determinazione')) {
       return { paragraphs: [
-        'Prima di salvare, controllare il numero e la data della determinazione acquisiti dal PDF definitivo. Se non corrispondono al documento, non proseguire e verificare il file caricato.',
-        'Utilizzare il pulsante Salva per registrare gli estremi. Dal numero della determinazione il gestionale ricava il numero dell’Atto di accertamento nel formato previsto.'
+        'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della busta, che in questa fase porta il nome «Prepara e-mail al Direttore». Il gestionale scarica sul computer il file .eml dell’e-mail, indirizzata ai destinatari configurati nella Rubrica (Cap. 22.1), con la determinazione allegata.',
+        'Aprire il file .eml con il programma di posta elettronica, controllarlo e inviarlo. L’adozione della determinazione avviene fuori dal gestionale.'
       ] }
     }
   }
@@ -392,33 +391,33 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   if (chapter.startsWith('14. atto di accertamento') && section.includes('preparare e trasmettere la bozza')) {
     if (lower === 'salvare i dati richiesti.') {
       return { paragraphs: [
-        'Dopo avere completato Modalità di pagamento, Tipo di notifica e Spese di notifica, controllare il riepilogo economico e utilizzare il pulsante Salva.',
-        'Il salvataggio rende disponibili i dati necessari alla generazione della bozza dell’Atto. Se manca un dato obbligatorio, completarlo prima di utilizzare il comando Genera bozza Word dell’Atto.'
+        'Premere il pulsante Salva.',
+        'Finché manca uno di questi dati, il pulsante con l’icona della matita su un foglio resta disattivato e il suo nome indica il dato da completare, ad esempio «Definire prima la modalità di pagamento nella scheda Notifica».'
       ] }
     }
   }
   if (chapter.startsWith('14. atto di accertamento') && section.includes('completare l’atto approvato')) {
     if (lower.startsWith('convertire il word in pdf e caricare il pdf senza filigrana')) {
       return { paragraphs: [
-        'Aprire il documento Word dell’Atto senza filigrana generato dal gestionale, convertirlo in PDF e caricare quel PDF nella stessa sezione.',
-        'Il gestionale verifica che il contenuto corrisponda alla versione approvata dal Responsabile dell’istruttoria amministrativa. Solo il PDF che supera il controllo viene identificato come versione da sottoporre alla firma digitale.'
+        'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della freccia verso l’alto, che in questa fase porta il nome «Carica PDF senza filigrana», e selezionare il PDF.',
+        'Il gestionale verifica che il contenuto corrisponda alla versione approvata dal Responsabile dell’istruttoria amministrativa; superato il controllo, il nome del pulsante diventa «PDF pronto per la firma».'
       ] }
     }
     if (lower.startsWith('quando sono disponibili i documenti protocollati')) {
       return { paragraphs: [
-        'Selezionare insieme i documenti restituiti dal protocollo. Il gestionale controlla che siano presenti tutti i PDF richiesti, che l’Atto mantenga la firma digitale e che gli estremi di protocollo siano leggibili e coerenti.',
-        'Se il controllo non è superato, sostituire il set con i documenti corretti prima di salvare gli estremi.'
+        'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della freccia verso l’alto, che in questa fase porta il nome «Carica insieme i PDF restituiti dal protocollo», e selezionare insieme tutti i PDF. Il gestionale controlla che siano presenti tutti i PDF richiesti, che l’Atto mantenga la firma digitale e che gli estremi di protocollo siano leggibili e coerenti.',
+        'Se il gestionale segnala un’incongruenza, procurarsi i documenti corretti e ripetere il caricamento.'
       ] }
     }
     if (lower.startsWith('salvare gli estremi di protocollo acquisiti')) {
       return { paragraphs: [
-        'Controllare numero e data di protocollo acquisiti e verificare che l’Atto protocollato sia quello firmato digitalmente già validato dal gestionale.',
-        'Utilizzare il pulsante Salva. Il completamento di questo passaggio rende operative le funzioni definitive di notifica descritte nel Cap. 16.'
+        'Controllare il numero e la data di protocollo letti dai documenti.',
+        'Premere il pulsante Salva: da questo momento sono disponibili le funzioni di notifica descritte nel Cap. 16.'
       ] }
     }
     if (lower.startsWith('dopo la firma digitale esterna')) {
       return { paragraphs: [
-        'Dopo avere ricevuto il PDF firmato digitalmente dal Direttore amministrativo, utilizzare il comando Carica il PDF firmato digitalmente dal Direttore e selezionare il documento ricevuto.',
+        'Ricevuto il PDF firmato digitalmente dal Direttore amministrativo, premere nella barra Azioni della scheda Notifica il pulsante con l’icona della freccia verso l’alto, che in questa fase porta il nome «Carica il PDF firmato digitalmente dal Direttore», e selezionare il documento.',
         'Il gestionale controlla l’integrità del contenuto, la presenza della firma digitale e l’identità del firmatario rispetto alla Rubrica. Per la gestione dei firmatari vedere Cap. 22.1. L’Amministratore del sistema può superare soltanto un disallineamento dell’identità, non l’assenza della firma né una modifica del contenuto.'
       ] }
     }
@@ -427,34 +426,34 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   if (chapter.startsWith('15. modalità di pagamento')) {
     if (section.includes('impostare un piano di pagamento manuale') && lower.startsWith('caricare l’eventuale documento collegato')) {
       return { paragraphs: [
-        'Nella riga della posizione interessata utilizzare il comando di caricamento del documento e selezionare il PDF riferito proprio a quella posizione, ad esempio l’avviso o il bollettino corrispondente.',
-        'Dopo il caricamento controllare che il documento risulti associato alla posizione corretta e utilizzare il pulsante Aggiorna sulla posizione prima del salvataggio complessivo della pratica.'
+        'Nella riga della posizione premere il pulsante Carica bollettino, oppure Carica avviso pagoPA per una posizione pagoPA, e selezionare il PDF riferito a quella posizione.',
+        'Il documento caricato può essere scaricato o eliminato con le icone della stessa riga, «Scarica documento» ed «Eliminare il documento». Premere quindi il pulsante Aggiorna della riga.'
       ] }
     }
     if (section.includes('caricare gli avvisi pagopa')) {
       if (lower.startsWith('selezionare insieme tutti i pdf prodotti')) {
         return { paragraphs: [
           'Selezionare in un’unica operazione l’avviso per l’unica soluzione e, quando previste, tutte le rate. Non caricare una parte del piano separatamente.',
-          'Il gestionale legge i QR code e i PDF per ricavare importo, codice avviso/IUV, Ente Creditore e scadenza; controlla inoltre che i codici siano validi e univoci, che l’Ente Creditore sia quello atteso e che unica soluzione e rate siano coerenti con il totale dovuto.'
+          'Il gestionale legge dagli avvisi importo, codice avviso, IUV, Ente Creditore e scadenza, e controlla che i codici siano validi e univoci, che l’Ente Creditore sia quello atteso e che unica soluzione e rate siano coerenti con il totale dovuto.'
         ] }
       }
       if (lower.startsWith('controllare il piano pagopa')) {
         return { paragraphs: [
-          'Nel piano ricostruito verificare l’unica soluzione e, se presenti, tutte le rate: controllare importi, scadenze, codici avviso/IUV e documenti associati.',
+          'Nel piano ricostruito controllare, per l’unica soluzione e per ciascuna rata, i campi Importo dovuto, Scadenza, Codice avviso e IUV e il documento associato.',
           'Il totale delle rate deve corrispondere al totale dovuto, salvo l’eventuale arrotondamento centesimale gestito dal gestionale. Se il piano è incompleto o incoerente, correggere i PDF selezionati prima di salvare.'
         ] }
       }
       if (lower.startsWith('salvare il piano pagopa')) {
         return { paragraphs: [
-          'Quando il piano ricostruito è corretto, utilizzare il pulsante Salva nella pratica. Solo con il salvataggio il nuovo set di avvisi, o la sostituzione di quello precedente, diventa definitivo.',
-          'Dopo il salvataggio controllare lo stato del pagamento: quando tutte le posizioni sono complete deve risultare Generato; in caso contrario resta da completare.'
+          'Quando il piano è corretto, premere il pulsante Salva della lavorazione amministrativa: soltanto con il salvataggio gli avvisi caricati diventano definitivi.',
+          'Dopo il salvataggio, se tutte le posizioni sono complete, lo Stato pagamento diventa Generato.'
         ] }
       }
     }
     if (section.includes('sostituire un piano pagopa') && (lower.startsWith('premere salva') || lower.startsWith('salvare il nuovo piano pagopa'))) {
       return { paragraphs: [
-        'Dopo avere confermato Sostituisci avvisi e controllato il nuovo piano, utilizzare il pulsante Salva per rendere definitiva la sostituzione.',
-        'Finché non viene eseguito il salvataggio, l’operazione resta reversibile: uscendo o annullando prima di Salva viene ripristinato il piano precedente.'
+        'Premere il pulsante Salva della lavorazione amministrativa per rendere definitiva la sostituzione.',
+        'Finché non si salva, l’operazione può essere annullata con il pulsante Annulla.'
       ] }
     }
   }
@@ -462,14 +461,14 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   if (chapter.startsWith('16. protocollo, notifica') && section.includes('registrare la notifica')) {
     if (lower.startsWith('usare carica documentazione esito notifica')) {
       return { paragraphs: [
-        'Dopo avere scelto l’esito, utilizzare il comando Carica documentazione esito notifica e selezionare il PDF protocollato che prova quell’esito, ad esempio relata, ricevuta PEC o avviso di ricevimento.',
-        'Quando il documento contiene estremi leggibili, il gestionale acquisisce numero e data del protocollo e archivia il PDF tra gli Allegati. Controllare gli estremi acquisiti prima del salvataggio.'
+        'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della freccia verso l’alto, che in questa fase porta il nome «Carica documentazione esito notifica», e selezionare il PDF protocollato che prova l’esito, ad esempio la relata, le ricevute PEC o l’avviso di ricevimento.',
+        'Quando il documento contiene estremi leggibili, il gestionale ne legge numero e data di protocollo, li riporta nei campi N. protocollo esito notifica e Data protocollo esito notifica e archivia il PDF tra gli Allegati.'
       ] }
     }
     if (lower.startsWith('salvare l’esito della notifica')) {
       return { paragraphs: [
-        'Verificare l’esito selezionato, il documento caricato e gli eventuali estremi di protocollo acquisiti, quindi utilizzare il pulsante Salva.',
-        'Con Notificata o Compiuta giacenza si rendono disponibili le attività successive su pagamento, ricorso e definizione; con Non notificata o Irreperibile tali attività restano bloccate. Se è stato scelto Altro, completare anche la descrizione richiesta.'
+        'Controllare l’esito scelto e gli estremi letti dal documento e premere il pulsante Salva.',
+        'Con gli esiti Notificata o Compiuta giacenza diventano compilabili le schede Ricorso, CdA e Definizione; con gli esiti Non notificata o Irreperibile restano bloccate. Se è stato scelto Altro, descrivere l’esito nel campo Note notifica.'
       ] }
     }
   }
@@ -477,42 +476,42 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   if (chapter.startsWith('17. ricorso')) {
     if (section.includes('registrare un ricorso') && (lower === 'premere salva.' || lower === 'salvare i dati del ricorso.')) {
       return { paragraphs: [
-        'Dopo avere compilato i dati del ricorso, controllare in particolare data di presentazione, protocollo, presentatore, eventuale sospensione del pagamento e motivazione, quindi utilizzare il pulsante Salva.',
-        'Dopo il salvataggio verificare che la scheda riporti i dati inseriti e l’eventuale indicazione di presentazione tardiva.'
+        'Premere il pulsante Salva della lavorazione amministrativa.',
+        'Un ricorso presentato oltre il termine genera l’allarme «Ricorso presentato oltre il termine» (Cap. 16.3).'
       ] }
     }
     if (section.includes('riaprire e avviare una nuova istruttoria amministrativa')) {
       if (lower.startsWith('salvare la riapertura')) {
         return { paragraphs: [
-          'Dopo avere compilato ordine di riapertura, causa, data, soggetto che l’ha disposto, estremi autorizzativi e motivazione, utilizzare il pulsante Salva nella scheda Riapertura.',
-          'Il salvataggio registra lo storico della riapertura; soltanto dopo questo passaggio aprire il pannello Gestisci istruttoria per avviare la nuova istruttoria amministrativa.'
+          'Premere il pulsante Salva della lavorazione amministrativa.',
+          'Chiudere quindi la lavorazione amministrativa con il pulsante Chiudi.'
         ] }
       }
       if (lower.startsWith('tornare a gestisci istruttoria')) {
         return { paragraphs: [
-          'Dopo avere salvato la Riapertura, tornare all’Elenco pratiche mantenendo selezionata la pratica e aprire il pannello Gestisci istruttoria.',
-          'Scegliere l’azione Avvia nuova istruttoria amministrativa: il pannello richiede l’Istruttore amministrativo cui assegnare il nuovo ciclo, mantenendo consultabile lo storico precedente.'
+          'Nell’Elenco pratiche, con la pratica selezionata, premere il pulsante Gestisci istruttoria nell’area Azioni.',
+          'Aprire il menu a tendina Azione e selezionare la voce «Avvia nuova istruttoria amministrativa». Se i dati della scheda Riapertura non sono completi e salvati, la voce lo segnala e non può essere confermata.'
         ] }
       }
       if (lower.startsWith('selezionare l’istruttore amministrativo che svolgerà')) {
         return { paragraphs: [
-          'Nel pannello di avvio della nuova istruttoria selezionare l’Istruttore amministrativo incaricato tra quelli disponibili e controllare il nominativo prima della conferma.',
-          'Confermando, la pratica viene assegnata al nuovo ciclo amministrativo e deve risultare da prendere in carico per l’Istruttore scelto; lo storico di ricorso, CdA e riapertura resta invariato.'
+          'Nel menu a tendina Istruttore amministrativo, che compare sotto il menu Azione, selezionare l’Istruttore amministrativo che svolgerà la nuova istruttoria.',
+          'Premere il pulsante Conferma: si apre il nuovo ciclo di riapertura e la pratica viene assegnata all’Istruttore amministrativo selezionato. Lo storico del ricorso, del CdA e della riapertura resta invariato.'
         ] }
       }
     }
     if (section.includes('registrare l’incasso e definire la pratica') && lower === 'aprire definizione.') {
       return { paragraphs: [
-        'Nella lavorazione amministrativa aprire la scheda Definizione quando il procedimento è arrivato alla fase conclusiva. La sezione contiene Incasso e modalità di definizione della pratica.',
-        'Compilare insieme i campi Importo incassato, Data e riferimenti: il gestionale non accetta che ne venga compilato soltanto uno. Dopo avere controllato lo stato di pagamento proposto, scegliere la modalità di definizione coerente con l’esito effettivo e salvare.'
+        'Nella lavorazione amministrativa selezionare la scheda Definizione dalla barra delle schede. La scheda contiene le sezioni Incasso e Definizione pratica.',
+        'Si compila prima la sezione Incasso (passaggio 2) e poi la sezione Definizione pratica (passaggio 4).'
       ] }
     }
   }
 
   if (chapter.startsWith('18. nota spese') && (lower.startsWith('premere salva per rendere definitive') || lower === 'salvare la nota spese.')) {
     return { paragraphs: [
-      'Dopo avere confermato le voci dal Browser, impostato le quantità e controllato il riepilogo per categoria, le spese generali e il totale, utilizzare il pulsante Salva nella pratica tecnica.',
-      'Il salvataggio rende definitive le voci e le quantità della Nota spese. Riaprire la sezione per un controllo finale del totale e verificare che non siano rimaste segnalazioni di dati mancanti.'
+      'Premere il pulsante Salva della lavorazione tecnica.',
+      'Il salvataggio rende definitive le voci e le quantità della Nota spese. Una Nota spese iniziata ma non completata deve essere completata oppure eliminata: finché ciò non avviene, il gestionale non consente di proseguire (Cap. 5.1).'
     ] }
   }
 
@@ -520,7 +519,7 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('creare un nuovo prezzo elementare')) {
       if (lower.startsWith('creare un nuovo prezzo e scegliere tipologia')) {
         return { paragraphs: [
-          'Nella vista Analisi prezzi utilizzare il comando Nuovo prezzo. Nel campo Tipologia scegliere ELEMENTARE: in questa modalità il prezzo viene inserito manualmente e le righe di analisi non sono disponibili.',
+          'Nella sezione Analisi prezzi premere il pulsante Nuovo prezzo. Nel menu a tendina Tipologia scegliere ELEMENTARE: il prezzo viene inserito a mano e le righe di analisi non sono disponibili.',
           'Impostare quindi Anno listino e la gerarchia Super capitolo, Capitolo e Sub capitolo. Il Codice voce viene generato dal gestionale e resta in sola lettura.'
         ] }
       }
@@ -540,13 +539,13 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('modificare un nuovo prezzo esistente')) {
       if (lower.startsWith('cercare/selezionare')) {
         return { paragraphs: [
-          'Nella vista Voci interne utilizzare il campo di ricerca per restringere l’elenco dei Nuovi Prezzi e selezionare la riga da modificare.',
+          'Nella sezione Voci interne scrivere nel campo Filtro codice / descrizione il codice o una parte della descrizione e individuare la riga del nuovo prezzo da modificare.',
           'Controllare codice e tipologia prima di intervenire: per un prezzo ELEMENTARE è modificabile anche il prezzo unitario; per un prezzo ANALIZZATO il prezzo resta calcolato dall’analisi.'
         ] }
       }
       if (lower.startsWith('salvare le modifiche')) {
         return { paragraphs: [
-          'Dopo avere aggiornato Descrizione, Unità di misura, stato Attivo, Note e, per i soli ELEMENTARI, il prezzo, utilizzare il pulsante Salva.',
+          'Premere il pulsante Aggiorna del pannello Modifica testata Nuovo Prezzo.',
           'Controllare che la riga mostri i nuovi valori. L’eliminazione è un’operazione separata e viene bloccata se il prezzo è già utilizzato come componente di altre analisi.'
         ] }
       }
@@ -554,20 +553,20 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('creare o modificare un parametro') && (lower.startsWith('salvare.') || lower.startsWith('salvare il parametro'))) {
       return { paragraphs: [
         'Dopo avere compilato i campi previsti per il tipo di parametro, controllare anno, valore, stato Attivo, periodo di validità ed eventuali Note e utilizzare il pulsante Salva.',
-        'Per i Prezzi delle attrezzature verificare anche Tipo di attrezzatura e Valore unitario. Se serve un’estrazione dell’archivio corrente, utilizzare il pulsante Esporta CSV dopo il salvataggio.'
+        'Per scaricare l’elenco dei parametri dell’archivio scelto, premere il pulsante Esporta CSV.'
       ] }
     }
     if (section.includes('consultare una voce di prezzario')) {
       if (lower.startsWith('usare cerca per codice') || lower === 'cercare una voce di prezzario.') {
         return { paragraphs: [
-          'Digitare nel campo Cerca il codice o una parte della descrizione; in alternativa utilizzare i filtri Famiglia, Capitolo e Sottocapitolo oppure l’albero gerarchico della sorgente selezionata.',
-          'I criteri restringono l’elenco corrente. Per tornare a tutte le voci utilizzare il comando Tutte le voci o azzerare i criteri applicati.'
+          'Scrivere nel campo Cerca il codice o una parte della descrizione, della famiglia, del capitolo o del sottocapitolo. Per cancellare la ricerca premere il pulsante Pulisci ricerca.',
+          'L’Elenco voci mostra soltanto le voci che corrispondono alla ricerca.'
         ] }
       }
       if (lower.startsWith('ordinare l’elenco')) {
         return { paragraphs: [
-          'Fare clic sull’intestazione Codice, Descrizione, Unità di misura o Prezzo per cambiare l’ordinamento dell’elenco.',
-          'Utilizzare l’ordinamento insieme ai filtri per individuare più rapidamente la voce da consultare; la selezione della riga apre il relativo dettaglio e, quando disponibile, l’analisi delle componenti.'
+          'Fare clic sull’intestazione di una colonna dell’Elenco voci per ordinare l’elenco secondo quella colonna. Il pulsante Ripristina ordinamento predefinito riporta l’ordine iniziale.',
+          'L’ordinamento si combina con la ricerca e con la Navigazione livelli.'
         ] }
       }
     }
@@ -577,13 +576,13 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('cercare una particella catastale') && (lower === 'usare cerca.' || lower === 'eseguire la ricerca catastale.')) {
       return { paragraphs: [
         'Dopo avere scelto almeno il Comune e gli eventuali livelli successivi Sezione, Foglio e Mappale, utilizzare il pulsante Cerca.',
-        'I risultati vengono elencati e la geometria corrispondente viene evidenziata sulla mappa. Prima di una nuova interrogazione azzerare i criteri che non devono essere mantenuti.'
+        'I risultati vengono elencati e la geometria corrispondente viene evidenziata sulla mappa.'
       ] }
     }
     if (section.includes('cercare un’opera') && (lower.startsWith('usare cerca') || lower === 'eseguire la ricerca delle opere.')) {
       return { paragraphs: [
         'Dopo avere impostato uno o più criteri tra Stato, Tipo e Nome, utilizzare il pulsante Cerca. Le opere che soddisfano i criteri vengono mostrate nell’elenco dei risultati e localizzate sulla mappa.',
-        'Se i criteri non producono il risultato atteso, ridurli o azzerarli e ripetere la ricerca.'
+        'Se i criteri non producono il risultato atteso, ridurli, oppure cancellarli con il pulsante Annulla, e ripetere la ricerca.'
       ] }
     }
     if (section.includes('cercare una pratica sulla mappa') && (lower.startsWith('usare cerca.') || lower === 'eseguire la ricerca delle pratiche.' || lower === 'eseguire la ricerca con cerca.')) {
@@ -613,7 +612,7 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('aggiungere un destinatario e-mail') && (lower === 'salvare.' || lower === 'salvare il destinatario e-mail.')) {
       return { paragraphs: [
         'Prima di salvare controllare Tipo, nominativo o Denominazione, E-mail e Utilizzo. Se il gestionale segnala un omonimo, completare prima la verifica richiesta per riutilizzare la persona esistente o registrare un soggetto distinto.',
-        'Utilizzare il pulsante Salva e verificare che il destinatario compaia nell’elenco. Per gli utilizzi che ammettono un solo destinatario attivo, risolvere l’eventuale duplicazione segnalata dal gestionale.'
+        'Premere il pulsante Salva: il destinatario compare nell’elenco. Per gli utilizzi che ammettono un solo destinatario attivo, il gestionale segnala l’eventuale duplicazione, che deve essere corretta.'
       ] }
     }
     if (section.includes('aggiungere un firmatario') && (lower.startsWith('salvare.') || lower === 'salvare il firmatario.')) {
@@ -1007,9 +1006,179 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Aprire Consultazione prezzari.',
   'Se la pratica è corretta, scegliere l’esito Conforme e confermare la trasmissione al Responsabile dell’istruttoria tecnica.':
     'Se la pratica è corretta, scegliere Conforme e confermare la trasmissione al Responsabile dell’istruttoria tecnica.',
+  'Quando occorre restringere l’elenco, premere il pulsante Filtri per aprire la fascia dei filtri e impostare uno o più criteri.':
+    'Aprire il pannello filtri quando serve restringere l’elenco e impostare uno o più criteri disponibili.',
+  'Aprire la rilevazione ricevuta.':
+    'Aprire la nuova rilevazione ricevuta.',
+  'Verificare che la pratica sia passata dalla scheda In attesa mia alla scheda In attesa di altri.':
+    'Verificare che la pratica esca da In attesa mia e passi a In attesa di altri.',
+  'Chiudere la lavorazione tecnica e, nell’Elenco pratiche, utilizzare il pulsante Gestisci istruttoria per trasmettere la pratica al Capo Settore.':
+    'Tornare alle Azioni e utilizzare il comando di trasmissione. Il gestionale propone un solo comando, il cui nome dipende dal caso: Trasmetti nuova rilevazione, per una pratica creata direttamente dall’Istruttore tecnico; Trasmetti istruttoria, per una rilevazione proveniente dal Tecnico rilevatore e assegnata dal Capo Settore. Se la pratica è stata rimandata per integrazione, il comando è invece Trasmetti esito integrazione (Cap. 9).',
+  'Selezionare la pratica nell’Elenco pratiche e verificare che possa essere archiviata.':
+    'Aprire la pratica interessata e verificare che si trovi ancora nella fase iniziale di competenza dell’Istruttore tecnico.',
+  'Premere il pulsante Gestisci istruttoria e selezionare la voce Elimina.':
+    'Aprire le Azioni e scegliere Elimina.',
+  'Premere il pulsante Gestisci istruttoria e selezionare la voce «… non competente».':
+    'Aprire le Azioni e scegliere l’azione “… non competente”.',
+  'Aprire il pannello Gestisci istruttoria e scegliere l’esito della verifica.':
+    'Scegliere l’esito della verifica.',
+  'Se la violazione non sussiste o l’accertamento non può proseguire, respingere la pratica.':
+    'Nei casi previsti, il Capo Settore può anche respingere la pratica.',
+  'Se la segnalazione è fondata, trasferire la rilevazione al Settore indicato.':
+    'Se la segnalazione è fondata, scegliere “Trasferisci al Settore …”, inserire eventuali Ulteriori annotazioni e confermare.',
+  'Se la segnalazione non è fondata, rimandare la pratica all’Istruttore tecnico.':
+    'Se la segnalazione non è fondata, rimandare la pratica all’Istruttore tecnico indicando la motivazione.',
+  'Esaminare l’istruttoria nel Dettaglio pratica selezionata e nel fascicolo.':
+    'Consultare il fascicolo tecnico e l’Iter per verificare il percorso già svolto dalla pratica.',
+  'Quando sono previsti per il tipo di infrazione, valorizzare Occorrenza e Gravità nella lavorazione tecnica e premere il pulsante Salva.':
+    'Quando previsti per il tipo di infrazione, aprire la lavorazione tecnica, valorizzare Occorrenza e Grado di gravità e premere il pulsante Salva.',
+  'Se sono necessarie correzioni, rimandare la pratica all’Istruttore tecnico.':
+    'Se servono integrazioni, rimandare la pratica all’Istruttore tecnico con motivazione. Il Responsabile dell’istruttoria tecnica non dispone di un respingimento finale analogo a quello del Direttore tecnico.',
+  'Esaminare l’istruttoria tecnica nel Dettaglio pratica selezionata e nel fascicolo.':
+    'Controllare il fascicolo, la Nota spese, gli allegati e l’Iter.',
+  'Se sono necessarie correzioni, rimandare la pratica per integrazione indicando gli aspetti da correggere.':
+    'Per una richiesta di integrazione selezionare l’esito negativo/da integrare e indicare gli aspetti da correggere. Se la richiesta riguarda esclusivamente Occorrenza e/o Grado di gravità, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica; negli altri casi tecnici viene trasmessa all’Istruttore tecnico.',
+  'Se la violazione non sussiste o l’accertamento non può proseguire, respingere l’istruttoria tecnica.':
+    'Nei casi previsti dall’iter il Direttore tecnico può respingere l’istruttoria tecnica. Con il respingimento la pratica non prosegue verso la fase amministrativa.',
+  'Se si deve eseguire la correzione, aprire la lavorazione tecnica, correggere i dati indicati nella richiesta e salvare.':
+    'Aprire la lavorazione consentita al proprio ruolo, correggere soltanto i dati indicati nella richiesta e salvare.',
+  'Trasmettere l’esito dell’integrazione con il pulsante Gestisci istruttoria.':
+    'Tornare a Gestisci istruttoria e trasmettere l’esito. Se la richiesta era stata formulata da un ruolo successivo, nei passaggi che precedono il ritorno della pratica a quel ruolo l’Iter registra l’evento “Esito integrazione trasmesso”.',
+  'Controllare che la pratica sia passata al ruolo successivo.':
+    'Controllare che la pratica sia passata al ruolo successivo previsto.',
+  'Aprire la pratica ricevuta.':
+    'Aprire la nuova istruttoria amministrativa.',
+  'Esaminare il fascicolo tecnico nel Dettaglio pratica selezionata.':
+    'Consultare il fascicolo tecnico e l’Iter per verificare che la fase tecnica sia stata approvata.',
+  'Premere il pulsante Conferma.':
+    'Confermare l’Istruttore amministrativo selezionato.',
+  'Aprire la lavorazione amministrativa ed esaminare Trasgressore, Contestazioni, Allegati e Iter approvativo.':
+    'Controllare Trasgressore, Contestazioni, allegati e Iter e completare i soli dati resi modificabili nella fase corrente.',
+  'Aprire il pannello Gestisci istruttoria della lavorazione amministrativa.':
+    'Valutare l’istruttoria amministrativa.',
+  'Scegliere nel menu a tendina Esito la voce Conforme, se la pratica può proseguire, oppure Non conforme, se occorrono correzioni.':
+    'Scegliere Conforme se il fascicolo può proseguire alla predisposizione degli elaborati amministrativi; scegliere Non conforme se occorre un’integrazione tramite Responsabile dell’istruttoria amministrativa.',
+  'In caso di esito Non conforme, indicare gli aspetti da correggere e la motivazione e confermare il rimando al Responsabile dell’istruttoria amministrativa.':
+    'In caso di Non conforme, compilare la motivazione richiesta e confermare il rimando al Responsabile dell’istruttoria amministrativa.',
+  'In caso di esito Conforme, il gestionale registra l’esito e genera la Proposta di contestazione; la pratica resta all’Istruttore amministrativo per la predisposizione della bozza di determinazione.':
+    'In caso di Conforme, confermare: il sistema registra l’esito dell’Istruttore amministrativo, genera o aggiorna automaticamente la Proposta di contestazione e apre la fase di predisposizione della bozza di determinazione, senza spostare immediatamente la pratica al Responsabile dell’istruttoria amministrativa.',
+  'Predisporre la bozza di determinazione e trasmettere il fascicolo al Responsabile dell’istruttoria amministrativa.':
+    'Proseguire con la generazione della bozza e, soltanto quando il fascicolo è completo, utilizzare il comando Trasmetti fascicolo al Responsabile.',
+  'Aprire la lavorazione amministrativa ed esaminare l’Iter approvativo, il fascicolo e gli allegati.':
+    'Consultare Iter approvativo, fascicolo e allegati; verificare l’esito dell’Istruttore amministrativo e la documentazione predisposta.',
+  'Se il fascicolo è corretto, validarlo con l’esito Conforme.':
+    'Se il fascicolo è conforme, scegliere l’esito Conforme e confermare la validazione: la pratica torna all’Istruttore amministrativo assegnato per gli adempimenti successivi.',
+  'Se il fascicolo deve essere corretto, scegliere l’esito Non conforme e indicare gli aspetti da integrare o rettificare.':
+    'Se non è conforme, scegliere Non conforme. Indicare gli aspetti che richiedono integrazione/rettifica nelle sezioni proposte.',
+  'Premere il pulsante Conferma: il destinatario viene individuato automaticamente in base agli aspetti spuntati.':
+    'Confermare. Il sistema individua automaticamente la destinazione: Istruttore amministrativo per aspetti amministrativi, Responsabile dell’istruttoria tecnica per aspetti tecnici.',
+  'Dopo aver espresso l’esito Conforme, controllare nella scheda Iter approvativo la Proposta di contestazione generata dal gestionale.':
+    'Dopo aver espresso esito Conforme, verificare che la Proposta di contestazione sia stata generata o aggiornata e che la determinazione sia in fase di bozza.',
+  'Generare il documento Word della bozza di determinazione con il pulsante Genera bozza.':
+    'Usare Genera bozza per creare il documento Word della determinazione; se i dati cambiano e il sistema segnala che la bozza è da rigenerare, usare Rigenera bozza.',
+  'Aprire il documento Word con il programma utilizzato in ufficio e salvarlo in formato PDF.':
+    'Aprire il Word esternamente, completare o modificare il testo dove previsto e convertirlo in PDF fuori dal gestionale.',
+  'Caricare il PDF della bozza di determinazione con il pulsante Carica bozza PDF.':
+    'Caricare il PDF della bozza di determinazione, ottenuto dalla conversione del documento Word generato dal gestionale. Il PDF può essere caricato soltanto dopo aver generato il documento Word.',
+  'Trasmettere il fascicolo al Responsabile dell’istruttoria amministrativa.':
+    'Usare Trasmetti fascicolo al Responsabile.',
+  'Dopo la validazione del Responsabile dell’istruttoria amministrativa, preparare l’e-mail per il protocollo con il pulsante Trasmetti fascicolo al protocollo.':
+    'Dopo la validazione del Responsabile dell’istruttoria amministrativa, utilizzare il comando Trasmetti fascicolo al protocollo. Il gestionale prepara il messaggio e memorizza l’elenco esatto dei documenti che compongono il fascicolo trasmesso.',
+  'Attendere la protocollazione del fascicolo, che avviene fuori dal gestionale.':
+    'Eseguire la protocollazione con il sistema di protocollo previsto dall’Ente.',
+  'Caricare insieme tutti i PDF protocollati con il pulsante Carica fascicolo protocollato.':
+    'Quando sono disponibili i PDF protocollati, selezionarli insieme come richiesto dal gestionale.',
+  'Dopo aver salvato gli estremi di protocollo, aggiornare il documento Word della determinazione con il pulsante Aggiorna determinazione.':
+    'Dopo aver salvato gli estremi di protocollo, utilizzare il comando Genera/Aggiorna determinazione per ottenere il documento Word aggiornato.',
+  'Caricare il PDF della determinazione con il pulsante Carica PDF della determinazione e verifica corrispondenza.':
+    'Convertire esternamente il Word in PDF e caricare il PDF definitivo con l’azione prevista.',
+  'Preparare l’e-mail per il Direttore con il pulsante Prepara e-mail al Direttore.':
+    'Salvare gli estremi della determinazione acquisiti dal documento.',
+  'Dopo l’adozione, caricare il PDF della determinazione adottata e salvare gli estremi acquisiti.':
+    'Usare Prepara e-mail al Direttore per predisporre la trasmissione secondo la Rubrica configurata. Per la gestione dei destinatari vedere Cap. 22.1.',
+  'Aprire la scheda Notifica e compilare Modalità di pagamento, Tipo di notifica e Spese di notifica.':
+    'Aprire la sezione Notifica e completare, nell’ordine consentito dall’interfaccia, Modalità di pagamento, Tipo di notifica e Spese di notifica.',
+  'Generare il documento Word della bozza dell’Atto con il pulsante Genera bozza Word dell’Atto.':
+    'Usare Genera bozza Word dell’Atto.',
+  'Caricare il PDF con il pulsante Carica la bozza PDF dell’Atto di accertamento.':
+    'Aprire il Word esternamente, convertirlo in PDF e usare Carica la bozza PDF dell’Atto di accertamento.',
+  'Trasmettere l’Atto al Responsabile dell’istruttoria amministrativa con il pulsante Trasmetti Atto per la verifica.':
+    'Usare Trasmetti Atto per la verifica.',
+  'Se l’Atto è corretto, approvarlo con l’esito Conforme.':
+    'Se conforme, approvare l’Atto: la pratica torna all’Istruttore amministrativo e viene registrato “Atto di accertamento approvato”.',
+  'Se l’Atto deve essere corretto, esprimere l’esito Non conforme.':
+    'Se non conforme, rimandare l’Atto all’Istruttore amministrativo per integrazione amministrativa indicando la motivazione.',
+  'Dopo l’approvazione del Responsabile dell’istruttoria amministrativa, generare l’Atto senza filigrana con il pulsante Genera Atto senza filigrana.':
+    'Dopo l’approvazione del Responsabile dell’istruttoria amministrativa, utilizzare il comando Genera Atto senza filigrana; se necessario, utilizzare il comando Rigenera Atto senza filigrana.',
+  'Caricare il PDF dell’Atto senza filigrana con il pulsante Carica PDF senza filigrana.':
+    'Convertire il Word in PDF e caricare il PDF senza filigrana. Il sistema verifica che corrisponda ai contenuti approvati dal Responsabile dell’istruttoria amministrativa e lo identifica come versione da firmare.',
+  'Preparare l’e-mail per il Direttore con il pulsante Prepara e-mail dell’Atto di accertamento al Direttore.':
+    'Usare Prepara e-mail dell’Atto di accertamento al Direttore.',
+  'Preparare l’e-mail per il protocollo con il pulsante Trasmetti l’Atto firmato al protocollo.':
+    'Usare Trasmetti l’Atto firmato al protocollo.',
+  'Quando i documenti protocollati sono disponibili, caricarli tutti insieme con il pulsante Carica insieme i PDF restituiti dal protocollo.':
+    'Quando sono disponibili i documenti protocollati, caricare insieme i PDF richiesti.',
+  'Se la posizione prevede un documento di pagamento, caricarlo con il pulsante Carica bollettino della riga.':
+    'Caricare l’eventuale documento collegato alla posizione, ad esempio avviso pagoPA o bollettino, quando l’interfaccia lo richiede.',
+  'Selezionare nel menu a tendina Esito definizione pratica la voce che corrisponde all’esito effettivo del procedimento.':
+    'Selezionare la modalità di definizione che corrisponde all’esito effettivo del procedimento, ad esempio Pagata, Archiviata, Annullata, Avviata a riscossione o Definita dopo ricorso.',
+  'Nella sezione Incasso compilare insieme i campi Importo incassato, Data incasso ed Estremi incasso.':
+    'Nella sezione Incasso compilare insieme l’importo incassato, la data e i riferimenti. Il gestionale richiede che i tre dati siano compilati insieme e non accetta che ne venga compilato uno solo.',
+  'Aprire il prezzario con il pulsante Sfoglia prezzario.':
+    'Usare Sfoglia prezzario. Il comando è disponibile dopo il primo salvataggio della pratica e soltanto quando esiste una casistica pertinente; non è utilizzabile in sola lettura.',
+  'Scegliere il prezzario e cercare la voce.':
+    'Scegliere il prezzario/sorgente disponibile e cercare per codice, descrizione o struttura gerarchica.',
+  'Selezionare una voce e aggiungerla al carrello con il pulsante Aggiungi.':
+    'Selezionare una voce e usare Aggiungi. La stessa voce non può essere aggiunta due volte al carrello.',
+  'Controllare le voci presenti nel carrello.':
+    'Controllare il numero delle voci aggiunte.',
+  'Rimuovere le voci non necessarie con il pulsante Rimuovi voce oppure svuotare il carrello con il pulsante Svuota elenco.':
+    'Per rimuovere una singola voce utilizzare il comando di eliminazione nel carrello; per rimuovere tutte le voci utilizzare il comando Svuota e confermare.',
+  'Scegliere il tipo di prezzario e selezionare il file ZIP da importare.':
+    'Selezionare il file ZIP del prezzario regionale. Il file deve contenere i file CSV previsti per l’anagrafica degli articoli e per l’analisi del prezzario.',
+  'Controllare o compilare i campi Anno e Descrizione import.':
+    'Controllare/compilare Anno e Descrizione; il sistema può proporli in base al file. L’anno deve essere nel formato valido previsto.',
+  'Attivare il prezzario con l’interruttore della colonna Azioni.':
+    'Usare il comando di attivazione per rendere attivo il prezzario desiderato. Il sistema mantiene una sola importazione attiva per tipo.',
+  'Per eliminare un prezzario importato, disattivarlo e premere il pulsante Elimina import.':
+    'Per eliminare un import, disattivarlo e quindi confermare l’eliminazione.',
+  'Confermare le modifiche con il pulsante Aggiorna.':
+    'Salvare le modifiche.',
+  'Per eliminare la voce premere il pulsante Elimina Nuovo Prezzo. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.':
+    'Per eliminare la voce usare Elimina; se la voce è già utilizzata come componente di altre analisi, il sistema blocca l’eliminazione.',
+  'Premere il pulsante Nuovo parametro oppure, sulla riga di un parametro esistente, il pulsante Modifica parametro.':
+    'Usare Nuovo per creare un parametro oppure Modifica su una riga esistente.',
+  'Restringere l’elenco con il pannello Navigazione livelli; per tornare all’elenco completo premere Tutte le voci.':
+    'Selezionare famiglia/capitolo/sottocapitolo per restringere l’elenco; usare Tutte le voci per tornare all’insieme completo.',
+  'Aprire la sezione Consultazione della vista Gestione prezzari.':
+    'Aprire Consultazione prezzari.',
+  'Consultare i risultati e la particella evidenziata sulla mappa. Prima di eseguire una nuova ricerca, cancellare i criteri impostati con il pulsante Annulla.':
+    'Consultare i risultati e la geometria evidenziata sulla mappa; azzerare i criteri per una nuova ricerca.',
+  'Prima di eseguire una nuova ricerca, cancellare i criteri precedenti con il pulsante Annulla.':
+    'Azzerare la ricerca prima di una nuova interrogazione se i criteri precedenti non devono essere mantenuti.',
+  'Aggiungere un allegato con il pulsante Aggiungi allegato; sostituire o eliminare un allegato esistente con i pulsanti Sostituisci allegato ed Elimina allegato della sua riga.':
+    'Usare il comando di aggiunta per selezionare il file oppure il comando di sostituzione/eliminazione sulla riga esistente.',
+}
+
+// Aiuti dedicati a passaggi che non devono condividere il testo di altri capitoli.
+const AIUTI_DEDICATI: Record<string, GuideStepHelp> = {
+  'Se la violazione non sussiste o l’accertamento non può proseguire, respingere l’istruttoria tecnica.': {
+    paragraphs: [
+      'Nel menu a tendina Esito verifica del pannello Gestisci istruttoria selezionare la voce Non conforme / respinta.',
+      'Nel menu a tendina Motivazione del respingimento, che è obbligatorio, selezionare una delle voci: Insussistenza dei presupposti della violazione, Accertamento non procedibile, Pratica duplicata oppure Altro; scegliendo Altro occorre spiegare il motivo nel campo di testo sottostante. Premere quindi il pulsante Conferma. Il respingimento chiude la pratica, che non passa alla fase amministrativa.'
+    ]
+  },
+  'Verificare che la pratica sia passata dalla scheda In attesa mia alla scheda In attesa di altri.': {
+    paragraphs: [
+      'Dopo la conferma, la pratica non compare più nella scheda In attesa mia dell’Elenco pratiche ma nella scheda In attesa di altri, con il valore Istruttoria assegnata nella colonna Il mio stato.',
+      'Nella colonna Trasmesso a è indicato il nominativo dell’Istruttore amministrativo al quale la pratica è stata assegnata; lo stesso passaggio è riportato nella scheda Iter del Dettaglio pratica selezionata.'
+    ]
+  },
 }
 
 export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle = ''): GuideStepHelp | null {
+  const dedicato = AIUTI_DEDICATI[text]
+  if (dedicato) return dedicato
   text = PASSAGGI_RISCRITTI[text] || text
   const reviewed = getReviewedStepHelp(text, sectionTitle, chapterTitle)
   if (reviewed) return reviewed
@@ -1028,7 +1197,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('avviare una nuova pratica')) {
       return {
         paragraphs: [
-          'Aprire la vista Nuova pratica dalla Home oppure dal menu laterale. Se l’Istruttore tecnico è assegnato a più Settori, selezionare prima il Settore cui appartiene la pratica da creare; se è assegnato a un solo Settore, la scelta non è richiesta.',
+          'Aprire la vista Nuova pratica con la relativa card della Home oppure con la voce del menu laterale. Se l’Istruttore tecnico è assegnato a più Settori, premere il pulsante «Area … · Settore …» corrispondente al Settore al quale appartiene la pratica; se è assegnato a un solo Settore, la scelta non è richiesta.',
           'La nuova pratica si apre sulla scheda Trasgressore, con i Dati generali già compilati automaticamente dal gestionale.'
         ]
       }
@@ -1036,9 +1205,9 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('controllare nel dettaglio')) {
       return {
         paragraphs: [
-          'Dopo avere selezionato la rilevazione, utilizzare il pannello Dettaglio pratica selezionata sulla destra. Passare tra Trasgressore, Violazione, Luoghi e dati, Mappa, Nota spese, Allegati e Iter per verificare ciò che è già stato acquisito dal Tecnico rilevatore.',
-          'In Luoghi e dati sono già presenti i Dati tecnici rilevati e le eventuali Annotazioni tecniche provenienti dal Survey, insieme ai dati catastali ricavati dal gestionale dalla posizione della rilevazione.',
-          'In questa fase il Capo Settore sta consultando la rilevazione prima dell’assegnazione: non è necessario aprire una lavorazione tecnica per controllare i dati.'
+          'Con la rilevazione selezionata, utilizzare il pannello Dettaglio pratica selezionata, sulla destra dell’Elenco pratiche. Aprire una dopo l’altra le schede Trasgressore, Violazione, Luoghi e dati, Mappa, Nota spese, Allegati e Iter per esaminare quanto acquisito dal Tecnico rilevatore.',
+          'Nella scheda Luoghi e dati sono riportati i Dati tecnici rilevati e le eventuali Annotazioni tecniche inserite dal Tecnico rilevatore nel Survey, insieme ai dati catastali che il gestionale ha ricavato dalla posizione del punto.',
+          'Per questa consultazione non occorre aprire la lavorazione tecnica: il Dettaglio pratica selezionata mostra tutti i dati necessari per decidere a quale Istruttore tecnico assegnare la rilevazione.'
         ]
       }
     }
@@ -1053,18 +1222,18 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('verificare i dati generali')) {
       return {
         paragraphs: [
-          'Nella nuova pratica, che si apre sulla scheda Trasgressore, aprire la scheda Dati generali e controllare i valori compilati automaticamente dal gestionale per Area, Settore, Tecnico rilevatore, Istruttore tecnico e Data rilevazione. I campi sono in sola lettura.',
-          'Se l’Istruttore tecnico è assegnato a più Settori e, controllando i Dati generali, si accorge di aver selezionato quello errato, può utilizzare l’azione Elimina pratica e generarne una nuova nel Settore corretto, purché non l’abbia ancora trasmessa al Capo Settore. Se si accorge dell’errore dopo la trasmissione, la pratica potrà essere eliminata dal Capo Settore.'
+          'Aprire la scheda Dati generali e controllare i valori compilati automaticamente dal gestionale: Area, Settore, Tecnico rilevatore, Istruttore tecnico e Data rilevazione. I campi sono in sola lettura.',
+          'Se il Settore indicato non è quello corretto, la pratica non può essere spostata in un altro Settore: occorre eliminarla e crearne una nuova nel Settore corretto. Finché la pratica non è stata trasmessa al Capo Settore, l’Istruttore tecnico può eliminarla dall’Elenco pratiche, selezionandola e scegliendo la voce Elimina nel menu Azione del pannello Gestisci istruttoria. Dopo la trasmissione, l’eliminazione può essere eseguita soltanto dal Capo Settore.'
         ]
       }
     }
     if (lower.startsWith('compilare i dati del trasgressore')) {
       return {
         paragraphs: [
-          'Nella scheda Trasgressore selezionare per prima cosa la Tipologia soggetto e indicare la qualifica o il rapporto con il fondo. La scelta tra persona fisica e persona giuridica determina i campi da compilare.',
+          'Nella scheda Trasgressore selezionare per prima cosa, nel menu a tendina Tipologia soggetto, se il trasgressore è una persona fisica o una persona giuridica, e indicare la qualifica o il rapporto con il fondo. In base alla tipologia scelta, il gestionale mostra i campi da compilare.',
           'Per la persona fisica inserire nome, cognome e codice fiscale; per la persona giuridica indicare ragione sociale e partita IVA. Completare quindi residenza o sede legale e i recapiti disponibili.',
           'Se il domicilio da utilizzare per le notifiche è diverso dalla residenza o dalla sede legale, indicarlo nella sezione Domicilio per le notifiche. Per una persona giuridica completare anche i dati del rappresentante legale e, quando necessario, il relativo domicilio per le notifiche.',
-          'Prima di proseguire controllare i dati identificativi inseriti. I controlli formali applicati al salvataggio sono riepilogati nel Cap. 5.1.'
+          'I controlli formali che il gestionale applica a questi dati al momento del salvataggio, ad esempio sul codice fiscale e sulla partita IVA, sono riepilogati nel Cap. 5.1.'
         ]
       }
     }
@@ -1129,8 +1298,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('trasmettere la nuova rilevazione al capo settore')) {
       return {
         paragraphs: [
-          'Quando la compilazione è completa e la pratica è stata salvata, tornare all’Elenco pratiche lasciando selezionata la pratica interessata. Nell’area Azioni utilizzare il comando di trasmissione della nuova rilevazione al Capo Settore.',
-          'La trasmissione conclude la lavorazione iniziale dell’Istruttore tecnico e rende la pratica disponibile al Capo Settore per la verifica.'
+          'Quando la compilazione è completa e la pratica è stata salvata, chiudere la lavorazione tecnica e tornare all’Elenco pratiche, dove la pratica resta selezionata. Premere il pulsante Gestisci istruttoria nell’area Azioni, selezionare nel menu a tendina Azione la voce «Trasmetti nuova rilevazione» e premere il pulsante Conferma.',
+          'Con la trasmissione la pratica passa al Capo Settore per la verifica e, nell’Elenco pratiche dell’Istruttore tecnico, si sposta dalla scheda In attesa mia alla scheda In attesa di altri.'
         ]
       }
     }
@@ -1140,24 +1309,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('entrare nella lavorazione tecnica')) {
       return {
         paragraphs: [
-          'Con la pratica selezionata e in carico, utilizzare nell’area Azioni il comando di modifica della pratica. La lavorazione tecnica si apre con le schede disponibili nella parte superiore.',
-          'Passare tra Trasgressore, Violazione, Luoghi e dati, Nota spese e Allegati. Le schede servono a correggere o completare i dati; per una verifica complessiva utilizzare anche Anteprima fascicolo.'
+          'Con la pratica selezionata e in carico, premere nell’area Azioni il pulsante con l’icona della matita, «Apri la gestione tecnica della pratica». Si apre la lavorazione tecnica, con la barra delle schede nella parte superiore.',
+          'Aprire una dopo l’altra le schede Trasgressore, Violazione, Luoghi e dati tecnici, Nota spese e Allegati e completare o correggere i dati. Per un controllo complessivo della pratica utilizzare la scheda Anteprima fascicolo, descritta al passaggio 4.'
         ]
       }
     }
     if (lower.startsWith('correggere i dati e premere salva')) {
       return {
         paragraphs: [
-          'Modificare i dati nella scheda interessata e utilizzare il pulsante Salva prima di lasciare la lavorazione o trasmettere la pratica. Se il salvataggio viene bloccato, leggere il messaggio mostrato dal gestionale e tornare al campo o alla sezione indicata.',
-          'Dopo la correzione ripetere Salva finché non restano controlli bloccanti.'
+          'Dopo avere modificato i dati, premere il pulsante Salva. Finché le modifiche non sono salvate, il pulsante Chiudi resta disattivato: per uscire dalla lavorazione occorre salvare oppure annullare le modifiche con il pulsante Annulla. Se il salvataggio viene bloccato, il messaggio del gestionale indica il dato da correggere e la scheda in cui si trova.',
+          'Corretto il dato, premere di nuovo Salva. I controlli applicati al salvataggio sono elencati nel paragrafo 5.1.'
         ]
       }
     }
     if (lower.startsWith('controllare l’anteprima fascicolo')) {
       return {
         paragraphs: [
-          'Aprire la scheda Anteprima fascicolo dalla barra delle schede. Verificare che i dati riepilogati e i documenti inclusi corrispondano alla pratica che si intende trasmettere.',
-          'Se si individua un dato errato, tornare alla relativa scheda di lavorazione, correggerlo, salvare e riaprire l’anteprima per un nuovo controllo.'
+          'Aprire la scheda Anteprima fascicolo dalla barra delle schede e controllare che i dati riepilogati e i documenti inclusi corrispondano alla pratica che si intende trasmettere.',
+          'Se si individua un dato errato, aprire la scheda che lo contiene, correggerlo, premere Salva e tornare all’Anteprima fascicolo per controllare il risultato.'
         ],
         figure: 'Figura – Anteprima fascicolo'
       }
@@ -1165,16 +1334,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire le azioni e scegliere elimina')) {
       return {
         paragraphs: [
-          'Tornare all’Elenco pratiche lasciando selezionata la pratica interessata. Nell’area Azioni utilizzare il comando Elimina: il comando compare soltanto quando la pratica è stata creata direttamente dallo stesso Istruttore tecnico e non ha ancora superato i limiti previsti per l’archiviazione.',
-          'L’operazione non cancella fisicamente la pratica: apre il pannello in cui deve essere indicata la motivazione dell’archiviazione.'
+          'Con la pratica selezionata, premere il pulsante Gestisci istruttoria nell’area Azioni, aprire il menu a tendina Azione e selezionare la voce Elimina.',
+          'Nonostante il nome, la voce Elimina non cancella la pratica dalla banca dati ma la archivia: nel pannello compare il campo in cui indicare la motivazione dell’archiviazione.'
         ]
       }
     }
     if (lower.startsWith('inserire la nota obbligatoria')) {
       return {
         paragraphs: [
-          'Nel pannello aperto da Elimina compilare la nota che spiega perché la pratica viene archiviata e quindi confermare.',
-          'La pratica viene rimossa dagli elenchi ordinari e l’Iter registra l’Archiviazione; resta consultabile dall’Amministratore del sistema.'
+          'Scrivere nel campo Note il motivo per cui la pratica viene archiviata, ad esempio «Pratica creata nel Settore errato» o «Pratica duplicata». Il campo è obbligatorio: finché non è compilato, la conferma non viene accettata. Premere quindi il pulsante Conferma.',
+          'La pratica scompare dall’Elenco pratiche dell’Istruttore tecnico.'
         ]
       }
     }
@@ -1185,8 +1354,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('consultare dettaglio') || lower.startsWith('consultare il fascicolo') || lower.startsWith('controllare il fascicolo')) {
       return {
         paragraphs: [
-          'Con la pratica selezionata utilizzare il pannello Dettaglio pratica per passare tra le schede e controllare dati, Nota spese, allegati e Iter senza modificarli.',
-          'Se il ruolo dispone di una lavorazione limitata, aprirla soltanto quando occorre intervenire sui campi espressamente abilitati; per il resto la verifica si svolge in consultazione. Per la Nota spese vedere Cap. 18; per Allegati, fascicolo e Iter vedere Cap. 24.'
+          'Con la pratica selezionata nell’Elenco pratiche, aprire una dopo l’altra le schede del pannello Dettaglio pratica selezionata, sulla destra: Trasgressore, Violazione, Luoghi e dati, Mappa, Nota spese, Allegati e Iter. Le schede consentono di esaminare l’istruttoria senza modificarla.',
+          'Per leggere il fascicolo completo è possibile aprire la lavorazione tecnica con il pulsante con l’icona della matita nell’area Azioni e selezionare la scheda Anteprima fascicolo. La lettura della Nota spese è descritta nel Cap. 18; quella degli Allegati, del fascicolo e dell’Iter nel Cap. 24.'
         ]
       }
     }
@@ -1209,16 +1378,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.includes('respingere') || lower.includes('respingimento')) {
       return {
         paragraphs: [
-          'Utilizzare l’esito di respingimento soltanto quando il comando è disponibile nella fase corrente. Aprire il pannello Gestisci istruttoria, selezionare l’esito previsto e compilare la motivazione richiesta prima della conferma.',
-          'Il respingimento interrompe il normale avanzamento della pratica; rileggere quindi con particolare attenzione il riepilogo mostrato dal pannello prima di confermare.'
+          'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce «Respingi rilevazione» oppure «Respingi istruttoria». La voce è disponibile soltanto finché alla pratica non è stato attribuito il numero del rapporto tecnico, cioè fino alla prima verifica con esito Conforme.',
+          'Nel menu a tendina Motivazione del respingimento, che è obbligatorio, selezionare una delle voci: Insussistenza dei presupposti della violazione, Accertamento non procedibile, Pratica duplicata oppure Altro; scegliendo Altro occorre spiegare il motivo nel campo di testo sottostante. Premere quindi il pulsante Conferma. Il respingimento chiude la pratica, che non prosegue più nell’iter.'
         ]
       }
     }
     if (chapter.startsWith('7.') && lower.includes('valorizzare occorrenza e grado di gravità')) {
       return {
         paragraphs: [
-          'Aprire la lavorazione tecnica dalla pratica selezionata. Per il Responsabile dell’istruttoria tecnica le sezioni restano in sola lettura, ad eccezione dei campi Occorrenza e Grado di gravità, che devono essere valorizzati quando sono previsti per il tipo di infrazione.',
-          'Valorizzare questi campi e utilizzare il pulsante Salva prima di tornare al pannello Gestisci istruttoria.'
+          'Con la pratica selezionata e in carico, premere nell’area Azioni il pulsante con l’icona della matita: si apre la lavorazione tecnica. Aprire la scheda Violazione. Il menu a tendina Occorrenza, presente per le violazioni dell’Art. 15, consente di scegliere tra Prima contestazione e Recidiva. Nella sezione Gravità compare un menu a tendina, con i valori da 1 a 4, per ciascun articolo violato che richiede il grado di gravità. I campi ancora da valorizzare sono evidenziati.',
+          'Premere il pulsante Salva e quindi il pulsante Chiudi per tornare all’Elenco pratiche. Tutti gli altri campi della lavorazione tecnica sono in sola lettura: se occorre correggerli, la pratica deve essere rimandata all’Istruttore tecnico (passaggio 6).'
         ]
       }
     }
@@ -1228,24 +1397,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('leggere la motivazione del rimando')) {
       return {
         paragraphs: [
-          'Nel Dettaglio pratica aprire la scheda Iter e individuare l’evento con cui è stata richiesta l’integrazione. Leggere la motivazione e verificare quale ruolo ha originato il rimando.',
-          'Seguire gli eventi successivi dello stesso ciclo per distinguere una normale verifica dai passaggi con cui l’esito dell’integrazione viene trasmesso fino al ruolo che l’aveva richiesta. Per la lettura dettagliata dello storico vedere Cap. 24.3.'
+          'Nel pannello Dettaglio pratica selezionata aprire la scheda Iter e individuare il blocco con cui la pratica è stata rimandata per integrazione: il blocco riporta il ruolo che ha richiesto l’integrazione, gli aspetti da integrare o rettificare e la descrizione delle correzioni richieste.',
+          'Se la pratica ha già attraversato altri ruoli dopo la richiesta, i blocchi successivi riportano i passaggi con cui l’esito dell’integrazione è stato trasmesso. La lettura dell’Iter è descritta nel Cap. 24.3.'
         ]
       }
     }
     if (lower.startsWith('aprire la lavorazione consentita')) {
       return {
         paragraphs: [
-          'Dopo la presa in carico utilizzare la lavorazione disponibile per il proprio ruolo e intervenire solo sui dati richiamati dalla motivazione del rimando.',
-          'Salvare le correzioni prima di tornare all’Elenco pratiche. Se il ruolo deve soltanto trasmettere l’esito dell’integrazione al passaggio successivo e non deve modificare dati, limitarsi ai controlli previsti e proseguire con l’esito.'
+          'Con la pratica selezionata e in carico, premere nell’area Azioni il pulsante con l’icona della matita: si apre la lavorazione tecnica. Aprire le schede indicate nella richiesta e apportare le correzioni: l’Istruttore tecnico può correggere tutti i dati dell’istruttoria; il Responsabile dell’istruttoria tecnica soltanto Occorrenza e Gravità, nella scheda Violazione.',
+          'Premere il pulsante Salva e quindi il pulsante Chiudi per tornare all’Elenco pratiche. Il Capo Settore, il Responsabile dell’istruttoria tecnica e il Direttore tecnico che ricevono l’esito di un’integrazione richiesta da un altro ruolo non devono correggere nulla: possono esaminare le correzioni nel Dettaglio pratica selezionata e passare direttamente al passaggio 5.'
         ]
       }
     }
     if (lower.startsWith('tornare a gestisci istruttoria')) {
       return {
         paragraphs: [
-          'Tornare all’area Azioni della pratica e aprire il pannello Gestisci istruttoria. Utilizzare il comando di trasmissione dell’esito dell’integrazione previsto per il ruolo corrente.',
-          'Nei passaggi intermedi viene registrato Esito integrazione trasmesso; la normale verifica, validazione o approvazione riprende soltanto quando l’esito raggiunge il ruolo che aveva richiesto l’integrazione.'
+          'Con la pratica selezionata nell’Elenco pratiche, premere il pulsante Gestisci istruttoria nell’area Azioni, aprire il menu a tendina Azione e selezionare la voce «Trasmetti esito integrazione». Il pannello indica a quale ruolo verrà trasmesso l’esito. Nel campo Esito integrazione descrivere le correzioni apportate oppure, per i ruoli intermedi, le proprie eventuali annotazioni; premere quindi il pulsante Conferma.',
+          'Ogni trasmissione viene registrata nell’Iter come «Esito integrazione trasmesso». Quando l’esito raggiunge il ruolo che aveva richiesto l’integrazione, questo riprende la propria verifica.'
         ]
       }
     }
@@ -1256,8 +1425,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('consultare il fascicolo tecnico')) {
       return {
         paragraphs: [
-          'Aprire il Dettaglio pratica e consultare le schede tecniche, gli allegati e l’Iter.',
-          'La consultazione serve a valutare il fascicolo tecnico prima di assegnare la pratica all’Istruttore amministrativo; l’assegnazione si esegue poi dal pannello Gestisci istruttoria.'
+          'Con la pratica selezionata nell’Elenco pratiche, aprire una dopo l’altra le schede del pannello Dettaglio pratica selezionata, sulla destra: Trasgressore, Violazione, Luoghi e dati, Mappa, Nota spese, Allegati e Iter.',
+          'L’esame del fascicolo consente di scegliere l’Istruttore amministrativo al quale affidare la pratica.'
         ]
       }
     }
@@ -1275,24 +1444,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('scegliere conforme')) {
       return {
         paragraphs: [
-          'Nel pannello Gestisci istruttoria scegliere l’esito Conforme quando i dati e la documentazione consentono di proseguire. Scegliere l’esito Non conforme quando è necessario chiedere una correzione o un’integrazione.',
-          'La scelta Non conforme richiede la motivazione. La scelta Conforme registra l’esito ma non trasferisce ancora il fascicolo al Responsabile: la pratica resta all’Istruttore amministrativo per la predisposizione della documentazione.'
+          'Selezionare Conforme se i dati del trasgressore, le contestazioni, gli importi e la documentazione consentono di predisporre la determinazione. Selezionare Non conforme se uno di questi elementi deve essere corretto.',
+          'Selezionato l’esito, premere il pulsante Conferma. Con Conforme l’esito viene registrato subito (passaggio 6); con Non conforme si apre il pannello del rimando (passaggio 5).'
         ]
       }
     }
     if (lower.startsWith('in caso di non conforme')) {
       return {
         paragraphs: [
-          'Dopo avere selezionato Non conforme compilare la motivazione nel pannello e descrivere con chiarezza ciò che deve essere corretto o integrato.',
-          'Con la conferma la pratica torna al Responsabile dell’istruttoria amministrativa, che gestirà il successivo percorso di integrazione.'
+          'Nel pannello del rimando, nella sezione Oggetto del rimando, spuntare almeno uno degli aspetti da correggere: Contestazioni, Dati del trasgressore, Allegati o Altro. Nel campo Motivazione del rimando, che è obbligatorio, descrivere con precisione che cosa deve essere corretto o integrato.',
+          'Premere il pulsante Conferma: l’esito Non conforme viene registrato e la pratica passa al Responsabile dell’istruttoria amministrativa, che esamina la non conformità e restituisce la pratica con il relativo esito, come descritto nel paragrafo 12.1.'
         ]
       }
     }
     if (lower.startsWith('in caso di conforme')) {
       return {
         paragraphs: [
-          'Confermare Conforme nel pannello Gestisci istruttoria. Il gestionale registra data ed esito dell’Istruttore amministrativo e genera o aggiorna la Proposta di contestazione.',
-          'La pratica resta in lavorazione all’Istruttore amministrativo: proseguire nella scheda Iter approvativo con la bozza di determinazione e trasmettere il fascicolo solo quando la documentazione è completa.'
+          'Dopo la conferma dell’esito Conforme, la scheda Iter approvativo riporta l’esito e la data in cui è stato espresso e il gestionale genera, o aggiorna se già presente, la Proposta di contestazione.',
+          'L’esito Conforme non trasmette la pratica al Responsabile dell’istruttoria amministrativa: la pratica resta all’Istruttore amministrativo, che prosegue nella scheda Iter approvativo con la bozza di determinazione (passaggio 7).'
         ],
         figure: 'Figura – Iter approvativo amministrativo'
       }
@@ -1303,8 +1472,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('consultare iter approvativo')) {
       return {
         paragraphs: [
-          'Aprire la lavorazione amministrativa in consultazione e consultare la scheda Iter approvativo per leggere l’esito dell’Istruttore amministrativo, la data e gli eventuali cicli di rimando e di rientro. Controllare quindi Anteprima fascicolo e Allegati per verificare i documenti predisposti.',
-          'Il Responsabile dell’istruttoria amministrativa decide l’esito dal pannello Gestisci istruttoria; non deve modificare direttamente i dati della lavorazione dell’Istruttore amministrativo.'
+          'Con la pratica selezionata e presa in carico, premere nell’area Azioni il pulsante con l’icona della matita: si apre la lavorazione amministrativa. Nella scheda Iter approvativo leggere l’esito espresso dall’Istruttore amministrativo, la data e gli eventuali rimandi precedenti; nella scheda Anteprima fascicolo leggere la bozza di determinazione e gli altri documenti predisposti; nella scheda Allegati controllare la documentazione della pratica.',
+          'Il Responsabile dell’istruttoria amministrativa non modifica i dati della lavorazione amministrativa: le correzioni necessarie si richiedono con l’esito Non conforme, descritto al passaggio 5.'
         ],
         figure: 'Figura – Iter approvativo amministrativo'
       }
@@ -1312,8 +1481,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('se non è conforme')) {
       return {
         paragraphs: [
-          'Selezionare l’esito Non conforme nel pannello Gestisci istruttoria. Nel pannello distinguere gli aspetti amministrativi da quelli tecnici e selezionare le motivazioni pertinenti.',
-          'Il gestionale usa la natura delle motivazioni per individuare il destinatario: Istruttore amministrativo per le correzioni amministrative oppure Responsabile dell’istruttoria tecnica per quelle tecniche.'
+          'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce Non conforme. Il pannello presenta due sezioni di caselle da spuntare: Aspetti amministrativi, per le correzioni che spettano all’Istruttore amministrativo, cioè la Bozza di determinazione e, se presenti, gli Allegati amministrativi; Aspetti tecnici, per le correzioni dell’istruttoria tecnica, come Trasgressore, Violazione, Luoghi e dati tecnici, Nota spese o Allegati. Spuntare gli aspetti da correggere.',
+          'Nel campo Motivazione della non conformità, che è obbligatorio, descrivere con precisione le correzioni richieste.'
         ]
       }
     }
@@ -1324,8 +1493,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('dopo aver espresso esito conforme')) {
       return {
         paragraphs: [
-          'Restare nella scheda Iter approvativo dopo la conferma dell’esito Conforme. Nella sezione Determinazione verificare lo stato dei documenti e la presenza della Proposta di contestazione generata automaticamente.',
-          'Se il gestionale segnala che la documentazione deve essere aggiornata, rigenerarla prima di predisporre il PDF della determinazione.'
+          'Nella scheda Iter approvativo della lavorazione amministrativa, la sezione Determinazione riporta lo stato dei documenti; la Proposta di contestazione può essere letta nella scheda Anteprima fascicolo.',
+          'Se l’esito dell’istruttoria è stato modificato dopo la generazione della bozza, il gestionale lo segnala con il messaggio «L’esito dell’istruttoria è cambiato. Rigenerare la bozza Word della determinazione.»'
         ],
         figure: 'Figura – Proposta di contestazione e determinazione'
       }
@@ -1333,24 +1502,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('caricare il pdf della bozza')) {
       return {
         paragraphs: [
-          'Dopo avere prodotto il PDF dal Word generato, tornare alla sezione Determinazione e utilizzare il comando di caricamento della bozza PDF. Selezionare il file corretto e attendere che venga mostrato come documento acquisito.',
-          'Il caricamento è disponibile soltanto dopo la generazione del documento Word; prima della trasmissione controllare il documento nell’Anteprima fascicolo.'
+          'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della freccia verso l’alto, che porta il nome «Carica bozza PDF», e selezionare il PDF appena prodotto. Il pulsante è attivo soltanto dopo la generazione del documento Word.',
+          'Dopo il caricamento il nome del pulsante diventa «Bozza PDF già caricata».'
         ]
       }
     }
     if (lower.startsWith('usare trasmetti fascicolo al responsabile')) {
       return {
         paragraphs: [
-          'Nella sezione Iter approvativo utilizzare il comando Trasmetti fascicolo al Responsabile soltanto dopo avere controllato bozza di determinazione, allegati e Anteprima fascicolo.',
-          'La conferma chiude la lavorazione dell’Istruttore amministrativo per quel passaggio e rende il fascicolo disponibile al Responsabile dell’istruttoria amministrativa per la verifica.'
+          'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona dell’aeroplanino di carta, che porta il nome «Trasmetti fascicolo al Responsabile».',
+          'La pratica passa al Responsabile dell’istruttoria amministrativa per la verifica descritta nel Cap. 12.'
         ]
       }
     }
     if (lower.startsWith('dopo la validazione del responsabile') && lower.includes('protocollo')) {
       return {
         paragraphs: [
-          'Quando la pratica torna all’Istruttore amministrativo dopo la validazione, utilizzare il comando Trasmetti fascicolo al protocollo nella sezione Determinazione. Il gestionale predispone la trasmissione e conserva l’elenco dei documenti inviati.',
-          'La protocollazione viene completata con il sistema esterno previsto dall’Ente. Quando i documenti protocollati sono disponibili, acquisire nel gestionale tutti i PDF richiesti.'
+          'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della busta, che porta il nome «Trasmetti fascicolo al protocollo». Il gestionale scarica sul computer il file .eml dell’e-mail, con i PDF del fascicolo allegati, e conserva l’elenco dei documenti inviati.',
+          'Aprire il file .eml con il programma di posta elettronica, controllarlo e inviarlo all’ufficio protocollo.'
         ]
       }
     }
@@ -1365,8 +1534,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare prepara e-mail al direttore')) {
       return {
         paragraphs: [
-          'Nella sezione Determinazione utilizzare il comando Prepara e-mail al Direttore. Il gestionale utilizza i destinatari configurati nella Rubrica per predisporre la trasmissione della determinazione.',
-          'Prima di procedere verificare che il PDF definitivo e gli estremi della determinazione siano già acquisiti correttamente nella pratica. Per la gestione dei destinatari della Rubrica vedere Cap. 22.1.'
+          'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della freccia verso l’alto, che in questa fase porta il nome «Carica determinazione firmata e acquisisci gli estremi», e selezionare il PDF della determinazione adottata. Il gestionale legge dal documento il numero e la data della determinazione e li riporta nella sezione Esito determinazione.',
+          'Controllare il numero e la data letti dal documento e premere il pulsante Salva: la determinazione viene registrata come adottata e il gestionale ricava dal suo numero il Numero Atto di accertamento.'
         ]
       }
     }
@@ -1376,8 +1545,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare genera bozza word')) {
       return {
         paragraphs: [
-          'Dopo avere salvato i dati di pagamento e notifica, utilizzare il comando Genera bozza Word dell’Atto nella sezione Notifica. Il comando produce il documento con i dati correnti della pratica.',
-          'Aprire quindi il documento Word, convertirlo in PDF e rientrare nella stessa sezione per caricare la bozza PDF da sottoporre alla verifica del Responsabile dell’istruttoria amministrativa.'
+          'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della matita su un foglio, che porta il nome «Genera bozza Word dell’Atto»: il gestionale produce il documento Word dell’Atto con i dati della pratica e lo scarica sul computer. Dopo la prima generazione il nome del pulsante diventa «Rigenera bozza Word dell’Atto».',
+          'Aprire il documento Word con il programma utilizzato in ufficio e salvarlo in formato PDF.'
         ],
         figure: 'Figura – Notifica e dati di pagamento'
       }
@@ -1385,16 +1554,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare trasmetti atto per la verifica')) {
       return {
         paragraphs: [
-          'Dopo avere caricato e controllato la bozza PDF dell’Atto, utilizzare il comando Trasmetti Atto per la verifica. Confermare il passaggio al Responsabile dell’istruttoria amministrativa.',
-          'Da quel momento l’Istruttore amministrativo non può proseguire la modifica dell’Atto finché il Responsabile non conclude la verifica.'
+          'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona dell’aeroplanino di carta, che porta il nome «Trasmetti Atto per la verifica».',
+          'Da quel momento, finché il Responsabile dell’istruttoria amministrativa non conclude la verifica, l’Istruttore amministrativo non può modificare l’Atto.'
         ]
       }
     }
     if (lower.startsWith('dopo l’approvazione del responsabile') && lower.includes('senza filigrana')) {
       return {
         paragraphs: [
-          'Quando l’Atto torna approvato, nella sezione Notifica utilizzare il comando Genera Atto senza filigrana. Se il gestionale segnala che i dati sono cambiati, utilizzare il comando Rigenera Atto senza filigrana.',
-          'Il documento ottenuto è la versione da convertire in PDF e sottoporre alla firma del Direttore.'
+          'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della matita su un foglio, che in questa fase porta il nome «Genera Atto senza filigrana»: il gestionale produce il documento Word dell’Atto senza la filigrana di bozza e lo scarica sul computer. Dopo la prima generazione il nome del pulsante diventa «Rigenera Atto senza filigrana».',
+          'Aprire il documento Word con il programma utilizzato in ufficio e salvarlo in formato PDF: è la versione che verrà firmata dal Direttore.'
         ]
       }
     }
@@ -1420,23 +1589,23 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('indicare numero rate concesse')) {
       return {
         paragraphs: [
-          'Nella sezione Pagamento impostare Numero rate concesse prima di costruire il piano. Inserire 0 per la sola soluzione unica oppure un valore da 2 in su per un piano rateale; il valore 1 non produce un piano rateale valido.',
-          'Dopo avere impostato il numero utilizzare il comando Imposta piano; se il piano esiste già ed è ancora modificabile utilizzare il pulsante Aggiorna piano.'
+          'Nella scheda Pagamento scrivere nel campo Numero rate concesse 0, per il solo pagamento in un’unica soluzione, oppure un valore da 2 in su, per un piano rateale. Il valore 1 non costituisce un piano rateale valido.',
+          'Accanto al campo il gestionale indica le posizioni che verranno create, ad esempio «3 posizioni: unica soluzione + rata 1/2 + rata 2/2».'
         ]
       }
     }
     if (lower.startsWith('per ciascuna posizione compilare')) {
       return {
         paragraphs: [
-          'Aprire la singola posizione del piano e compilare Modalità, Importo dovuto e Scadenza. Quando la modalità scelta richiede ulteriori riferimenti di pagamento, completare anche i campi che diventano disponibili.',
-          'Utilizzare il pulsante Aggiorna sulla stessa posizione e ripetere l’operazione per tutte le righe del piano prima del Salva complessivo della pratica.'
+          'In ciascuna riga del piano compilare i campi Modalità, Importo dovuto e Scadenza e, quando la modalità li prevede, i campi Tipo riferimento e Riferimento.',
+          'Premere il pulsante Aggiorna della stessa riga e ripetere l’operazione per tutte le righe del piano.'
         ]
       }
     }
     if (lower.startsWith('selezionare la modalità pagopa')) {
       return {
         paragraphs: [
-          'Nella sezione Pagamento scegliere pagoPA come modalità e utilizzare il comando Carica avvisi pagoPA. Il selettore consente di scegliere più PDF nella stessa operazione.',
+          'Nella scheda Pagamento, con la modalità pagoPA, premere il pulsante Carica avvisi pagoPA: si apre la finestra di selezione dei file, che consente di scegliere più PDF nella stessa operazione.',
           'Se esiste una sola soluzione selezionare il relativo avviso; se è previsto un piano rateale selezionare insieme l’avviso dell’unica soluzione e tutti gli avvisi delle rate.'
         ]
       }
@@ -1452,8 +1621,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('leggere il riepilogo di sostituzione')) {
       return {
         paragraphs: [
-          'Quando vengono caricati nuovi avvisi su un piano già presente, leggere il pannello di conferma prima di procedere. Il riepilogo indica quante posizioni e quanti documenti esistenti verranno sostituiti.',
-          'Confermare Sostituisci avvisi soltanto se il nuovo set è completo. La sostituzione resta comunque pendente fino al Salva della pratica.'
+          'Si apre il pannello «Sostituire gli avvisi pagoPA», che indica quante posizioni e quanti documenti esistenti verranno sostituiti.',
+          'Se il riepilogo non corrisponde a quanto atteso, chiudere il pannello senza confermare.'
         ]
       }
     }
@@ -1463,8 +1632,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('selezionare l’esito della notifica')) {
       return {
         paragraphs: [
-          'Aprire la scheda Notifica e raggiungere la sezione dedicata all’esito. Aprire l’elenco Esito notifica e scegliere la voce che corrisponde alla documentazione effettivamente ricevuta.',
-          'Dopo la scelta utilizzare il comando Carica documentazione esito notifica per acquisire il PDF protocollato che prova l’esito.'
+          'Nella sezione Protocollo e notifica aprire il menu a tendina Esito notifica e scegliere, tra Notificata, Non notificata, Compiuta giacenza, Irreperibile e Altro, la voce che corrisponde alla documentazione ricevuta.',
+          'Finché non è stato scelto un esito, il pulsante di caricamento della barra Azioni porta il nome «Selezionare prima l’esito della notifica» e resta disattivato.'
         ],
         figure: 'Figura – Notifica e dati di pagamento'
       }
@@ -1483,40 +1652,40 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire la scheda ricorso')) {
       return {
         paragraphs: [
-          'Nella lavorazione amministrativa selezionare Ricorso nella barra delle schede. La scheda diventa pertinente dopo il perfezionamento della notifica.',
-          'Indicare anzitutto se il ricorso o l’istanza è stato presentato; i campi successivi vanno compilati in base al caso effettivo.'
+          'Nella lavorazione amministrativa selezionare la scheda Ricorso dalla barra delle schede. Prima del perfezionamento della notifica, la scheda indica che la compilazione non è ancora disponibile.',
+          'Il primo campo da compilare è il menu a tendina Ricorso presentato.'
         ]
       }
     }
     if (lower.startsWith('indicare se il ricorso')) {
       return {
         paragraphs: [
-          'Se il ricorso è presente, compilare data di presentazione, protocollo, soggetto presentatore e relativi identificativi quando richiesti. Completare inoltre oggetto o motivazione, eventuale sospensione del pagamento e note.',
-          'Prima di salvare confrontare la data inserita con il termine mostrato dal gestionale e verificare l’eventuale indicazione di tardività.'
+          'Nel menu a tendina Ricorso presentato indicare se il ricorso è stato presentato. In caso affermativo compilare i campi Data presentazione ricorso, Protocollo ricorso, Ricorso presentato da, CF/P.IVA ricorrente, Ricorso con sospensione pagamento, Sintesi motivi del ricorso e, se utile, Note ricorso.',
+          'Il gestionale confronta la data di presentazione con il termine per il ricorso e segnala l’eventuale presentazione oltre il termine.'
         ]
       }
     }
     if (lower.startsWith('aprire la scheda cda')) {
       return {
         paragraphs: [
-          'Selezionare CdA nella barra delle schede della lavorazione amministrativa. Utilizzare la sezione per registrare l’esito della decisione e gli estremi dell’atto che la formalizza.',
-          'Se la decisione modifica importo o scadenza, completare anche i campi di rideterminazione prima di salvare.'
+          'Nella lavorazione amministrativa selezionare la scheda CdA dalla barra delle schede.',
+          'La scheda contiene la sezione Esito CdA, nella quale si registrano la decisione e, se previsto, l’importo rideterminato.'
         ]
       }
     }
     if (lower.startsWith('aprire la scheda riapertura')) {
       return {
         paragraphs: [
-          'Nella lavorazione amministrativa selezionare la scheda Riapertura. Compilare i dati dell’ordine di riapertura: causa, data, soggetto che l’ha disposto, estremi autorizzativi e motivazione.',
-          'Salvare questi dati prima di tornare al pannello Gestisci istruttoria: l’avvio di un nuovo ciclo amministrativo richiede che la riapertura sia stata registrata.'
+          'Con la pratica selezionata e presa in carico, aprire la lavorazione amministrativa con il pulsante con l’icona della matita dell’area Azioni e selezionare la scheda Riapertura. Compilare i campi Riapertura amministrativa, Causale riapertura amministrativa, Riapertura disposta il, Riapertura disposta da, Estremi autorizzazione riapertura e Motivo riapertura.',
+          'Il nuovo ciclo amministrativo può essere avviato soltanto dopo il salvataggio di questi dati.'
         ]
       }
     }
     if (lower.startsWith('nella sezione incasso compilare insieme')) {
       return {
         paragraphs: [
-          'Aprire la scheda Definizione e raggiungere la sezione Incasso. Compilare insieme i campi Importo incassato, Data e Dettagli/riferimenti: il gestionale controlla che i tre dati siano coerenti e non consente di compilarne soltanto uno.',
-          'Dopo l’inserimento verificare lo stato di pagamento proposto e completare la modalità finale di definizione della pratica.'
+          'Nella sezione Incasso compilare insieme i campi Importo incassato, Data incasso ed Estremi incasso: il gestionale non accetta che ne venga compilato soltanto uno.',
+          'In base all’importo inserito il gestionale propone lo stato del pagamento, come descritto al passaggio 3.'
         ]
       }
     }
@@ -1525,8 +1694,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('17. ricorso') && lower.startsWith('completare le note e salvare')) {
     return {
       paragraphs: [
-        'Nella scheda Definizione completare le Note quando servono a chiarire l’esito conclusivo della pratica e rileggere i dati di incasso e la modalità di definizione selezionata.',
-        'Utilizzare il pulsante Salva per registrare la definizione. Dopo il salvataggio controllare il riepilogo della scheda prima di uscire dalla pratica.'
+        'Se occorre spiegare la chiusura, compilare il campo Note definizione pratica.',
+        'Premere il pulsante Salva della lavorazione amministrativa per registrare la definizione della pratica.'
       ]
     }
   }
@@ -1535,32 +1704,32 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare sfoglia prezzario')) {
       return {
         paragraphs: [
-          'Dopo avere selezionato la casistica della Nota spese utilizzare il comando Sfoglia prezzario. Il Browser nota spese si apre già riferito alla casistica selezionata.',
-          'Se Sfoglia prezzario non è disponibile, verificare che la pratica sia già stata salvata almeno una volta e che la violazione selezionata preveda effettivamente una Nota spese.'
+          'Nella barra dei comandi della lavorazione tecnica premere il pulsante con l’icona dell’elenco puntato, «Sfoglia prezzario»: si apre la pagina Browser nota spese, riferita alla casistica selezionata.',
+          'Il pulsante è disattivato finché la pratica non è stata salvata almeno una volta e finché non è stata selezionata una violazione che prevede la Nota spese; in quest’ultimo caso il suo nome indica «Seleziona prima una violazione collegabile alla nota spese.»'
         ]
       }
     }
     if (lower.startsWith('nel browser nota spese cercare')) {
       return {
         paragraphs: [
-          'Nel Browser nota spese scegliere la sorgente o il prezzario e utilizzare la ricerca per codice o descrizione oppure la struttura gerarchica disponibile. Selezionare le voci necessarie e premere il pulsante Aggiungi per inserirle nel carrello.',
-          'Controllare il contatore del carrello e, quando la selezione è completa, utilizzare il comando Conferma. Le voci selezionate vengono riportate nella Nota spese.'
+          'Nella pagina Browser nota spese scegliere il prezzario nel menu a tendina Prezzario e cercare la voce scrivendo nel campo Cerca il codice o una parte della descrizione, oppure scorrendo i livelli della classificazione. Per ciascuna voce necessaria premere il pulsante Aggiungi: la voce viene inserita nell’elenco delle voci selezionate (il carrello).',
+          'Quando la selezione è completa, premere il pulsante Conferma, che riporta tra parentesi il numero delle voci selezionate: le voci vengono riportate nella Nota spese della pratica.'
         ]
       }
     }
     if (lower.startsWith('dopo aver confermato le voci nel browser nota spese')) {
       return {
         paragraphs: [
-          'Dopo la conferma, ogni voce selezionata compare nella relativa categoria della Nota spese. Compilare la quantità e gli eventuali dati richiesti dalla casistica; il gestionale calcola il relativo importo.',
-          'Controllare il riepilogo per categoria e il totale complessivo prima di utilizzare il pulsante Salva.'
+          'Dopo la conferma, ogni voce selezionata compare nella scheda Nota spese, nella relativa categoria. Per ciascuna voce indicare la quantità e gli eventuali dati richiesti dalla casistica: il gestionale ne calcola l’importo.',
+          'Il riepilogo per categoria e il totale si controllano al passaggio successivo.'
         ]
       }
     }
     if (lower.startsWith('scegliere il prezzario/sorgente')) {
       return {
         paragraphs: [
-          'Nel Browser nota spese utilizzare il selettore della sorgente per scegliere l’archivio da cui prelevare le voci. È possibile cercare direttamente per codice o descrizione oppure restringere l’elenco navigando la classificazione disponibile.',
-          'La selezione della sorgente determina le voci mostrate nella parte centrale del Browser; il carrello resta il riepilogo delle voci che verranno riportate nella Nota spese.'
+          'Nella pagina Browser nota spese aprire il menu a tendina Prezzario e scegliere il prezzario da cui prelevare le voci. Scrivere nel campo Cerca il codice o una parte della descrizione, oppure utilizzare il pannello Navigazione livelli per scorrere la classificazione delle voci (paragrafo 19.5).',
+          'Le voci trovate sono mostrate nel pannello Elenco voci; l’elenco delle voci selezionate (il carrello) contiene le voci che verranno riportate nella Nota spese.'
         ]
       }
     }
@@ -1570,8 +1739,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('selezionare il file zip')) {
       return {
         paragraphs: [
-          'Nella sezione Prezzari utilizzare il comando di importazione e selezionare dal dispositivo il file ZIP del prezzario regionale. Il pacchetto deve essere quello predisposto per l’importazione, comprensivo dei file necessari ad articoli e analisi.',
-          'Dopo la selezione controllare i dati proposti dal gestionale prima di avviare l’importazione.'
+          'Nel menu a tendina Tipo prezzario scegliere Regionale oppure Interno. Nel campo File zip premere Scegli file e selezionare il file. Per il prezzario regionale occorre caricare lo ZIP originale, contenente i due CSV ufficiali SAR24_anagrafica_articoli_prezzario.csv e SAR24_analisi_prezzario.csv.',
+          'Un file selezionato per errore può essere tolto con la × accanto al nome del file.'
         ]
       }
     }
@@ -1586,7 +1755,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare nuova riga nell’analisi')) {
       return {
         paragraphs: [
-          'Dopo avere salvato l’intestazione del nuovo prezzo ANALIZZATO utilizzare il comando Nuova riga nella sezione dell’analisi. Si apre il pannello per scegliere l’origine e la voce che compone il prezzo.',
+          'Dopo avere salvato la testata del nuovo prezzo ANALIZZATA, premere il pulsante Nuova riga nella sezione Righe di analisi: si apre il pannello in cui scegliere l’origine e la voce che compone il prezzo.',
           'Aggiungere una riga per ogni componente necessaria; quantità e prezzo unitario determinano l’importo della singola riga.'
         ]
       }
@@ -1594,7 +1763,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('cercare la voce sorgente')) {
       return {
         paragraphs: [
-          'Dopo avere scelto l’origine della componente utilizzare il campo di ricerca e digitare i caratteri richiesti. Selezionare la voce corretta tra i risultati e controllare codice, descrizione, unità di misura e prezzo unitario proposti.',
+          'Nel campo Cerca voce sorgente digitare almeno 2 caratteri del codice o della descrizione e selezionare la voce tra i risultati. Il riquadro Voce sorgente selezionata ne mostra codice, descrizione, unità di misura e prezzo unitario; per cambiare voce premere il pulsante Reset voce sorgente.',
           'Solo dopo questa verifica inserire la quantità e salvare la riga dell’analisi.'
         ]
       }
@@ -1602,16 +1771,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('selezionare l’archivio da consultare')) {
       return {
         paragraphs: [
-          'Nella vista dei Parametri utilizzare il selettore dell’archivio per scegliere il gruppo di valori da gestire. L’elenco sottostante viene aggiornato con i parametri dell’archivio selezionato.',
-          'Da qui utilizzare il comando Nuovo per un nuovo parametro oppure il comando Modifica sulla riga esistente.'
+          'Nel menu a tendina Categoria parametro scegliere l’archivio da gestire, ad esempio Parametri nota spese, Prezzi delle attrezzature oppure Sanzioni, riduzioni e cauzione: l’elenco sottostante mostra i parametri dell’archivio scelto.',
+          'Per inserire o modificare un parametro si utilizzano i pulsanti Nuovo parametro e Modifica parametro (passaggio 3).'
         ]
       }
     }
     if (lower.startsWith('selezionare la sorgente disponibile')) {
       return {
         paragraphs: [
-          'In Consultazione prezzari scegliere la sorgente da esaminare. L’elenco e l’albero di classificazione vengono aggiornati sulla sorgente selezionata.',
-          'Utilizzare poi Cerca oppure la navigazione per famiglia, capitolo e sottocapitolo per arrivare alla voce desiderata.'
+          'Aprire il menu a tendina Prezzario e scegliere il prezzario da consultare: l’Elenco voci e la Navigazione livelli si aggiornano di conseguenza.',
+          'Per raggiungere la voce utilizzare il campo Cerca oppure il pannello Navigazione livelli.'
         ]
       }
     }
@@ -1651,7 +1820,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('controllare in attesa mia')) {
       return {
         paragraphs: [
-          'Nella vista Stato operativo della Dashboard utilizzare i riquadri In attesa mia e Ferme oltre 15 giorni per individuare il carico che richiede attenzione. I conteggi riguardano le pratiche visibili al ruolo corrente.',
+          'Nella scheda Stato operativo della Dashboard utilizzare i riquadri In attesa mia e «Ferme da > 15 gg», cioè le pratiche senza aggiornamenti da oltre 15 giorni, per individuare le pratiche che richiedono attenzione. I conteggi riguardano le pratiche visibili al proprio ruolo.',
           'La Dashboard serve a individuare le priorità; per aprire e lavorare la singola pratica tornare poi all’Elenco pratiche.'
         ],
         figure: 'Figura – Dashboard operativa'
@@ -1664,8 +1833,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
           'La tabella e la Sintesi procedimentale vengono aggiornate in base ai filtri impostati; utilizzare il pulsante Pulisci filtri per tornare all’insieme completo.'
         ],
         bullets: [
-          'Tipo: aprire il menu a tendina per scegliere il tipo di pratica di interesse, fra rilevazione, rapporto tecnico e atto di accertamento.',
-          'Numero: scrivere con le sole cifre il numero della pratica di interesse. La ricerca avviene sul numero esatto e non su parte di esso.',
+          'Tipo: aprire il menu a tendina e scegliere Rilevazione, Rapporto o Atto per indicare a quale numero si riferisce il valore scritto nel campo Numero: il numero della rilevazione, il numero del rapporto tecnico o il numero dell’Atto di accertamento. Scegliendo Rapporto o Atto senza indicare un numero, l’elenco mostra tutte le pratiche alle quali è già stato attribuito, rispettivamente, il numero del rapporto tecnico o quello dell’Atto di accertamento.',
+          'Numero: scrivere, con le sole cifre, il numero da cercare. La ricerca avviene sul numero esatto e non su parte di esso. Se nel menu Tipo non è stato scelto alcun valore, il numero viene cercato tra i numeri di rilevazione, di rapporto tecnico e di Atto di accertamento.',
           'Origine: aprire il menu a tendina per scegliere se vedere le pratiche nate da una rilevazione del Tecnico rilevatore (TR) o quelle create dall’Istruttore tecnico (IT).'
         ]
       }
@@ -1720,8 +1889,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('cercare la persona per nome')) {
       return {
         paragraphs: [
-          'Nel pannello Nuovo utente utilizzare la ricerca dei membri ArcGIS Online e digitare nome, cognome, nome utente oppure e-mail. Nei risultati premere il pulsante Seleziona sulla persona corretta.',
-          'Gli utenti già registrati nel gestionale e gli account disabilitati vengono segnalati e non possono essere selezionati come nuovo utente.'
+          'Nel pannello Seleziona membro AGOL scrivere nel campo di ricerca il nome, il cognome, il nome utente oppure l’indirizzo e-mail e premere il pulsante Seleziona sulla riga della persona.',
+          'Per le persone già registrate nel gestionale il pulsante riporta «Già registrato», per gli account disabilitati «Disabilitato»: in entrambi i casi la persona non può essere selezionata come nuovo utente.'
         ]
       }
     }
@@ -1763,7 +1932,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare il comando di aggiunta')) {
       return {
         paragraphs: [
-          'Nella scheda Allegati utilizzare il comando Aggiungi per scegliere un nuovo file dal dispositivo. Per un allegato già presente utilizzare invece i comandi associati alla sua riga per sostituirlo o eliminarlo.',
+          'Nella scheda Allegati premere il pulsante Aggiungi allegato e scegliere il file dal computer. Per un allegato già presente utilizzare, sulla sua riga, il pulsante Sostituisci allegato oppure Elimina allegato.',
           'Prima di sostituire o eliminare un documento verificare di avere selezionato la riga corretta, soprattutto quando sono presenti più allegati con nomi simili.'
         ]
       }
@@ -1771,8 +1940,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire il visualizzatore')) {
       return {
         paragraphs: [
-          'Selezionare l’allegato e aprirlo nel visualizzatore integrato. Utilizzare i comandi disponibili per verificare il contenuto prima di proseguire con altre operazioni.',
-          'Per le immagini sono disponibili i comandi di rotazione; nella lavorazione tecnica la rotazione viene resa definitiva con Salva, mentre nella lavorazione amministrativa seguire le regole indicate dalla sezione corrente.'
+          'Premere, sulla riga dell’allegato, il pulsante Apri o scarica allegato: il documento si apre nel visualizzatore.',
+          'Per le immagini il visualizzatore offre i pulsanti Ruota a sinistra e Ruota a destra; la rotazione diventa definitiva con il pulsante Salva della lavorazione.'
         ]
       }
     }
@@ -1798,8 +1967,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('4. nuova rilevazione') && lower.startsWith('prendere in carico una pratica')) {
     return {
       paragraphs: [
-        'Con la rilevazione selezionata nell’Elenco pratiche, controllare l’area Azioni. Se la pratica è nello stato Da prendere in carico, utilizzare il comando Prendi in carico e confermare.',
-        'Dopo la presa in carico la pratica risulta in carico al Capo Settore e sono disponibili le azioni successive previste per l’assegnazione.'
+        'Con la rilevazione selezionata nell’Elenco pratiche, premere il pulsante Prendi in carico nell’area Azioni, in basso. Il pannello che si apre indica che la rilevazione verrà presa in carico: premere il pulsante Conferma.',
+        'Dopo la conferma, nella colonna Il mio stato la rilevazione riporta il valore In carico e, nell’area Azioni, al posto del pulsante Prendi in carico compare il pulsante Gestisci istruttoria.'
       ]
     }
   }
@@ -1807,8 +1976,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('4. nuova rilevazione') && lower.startsWith('assegnare la pratica a un istruttore tecnico')) {
     return {
       paragraphs: [
-        'Con la pratica selezionata e presa in carico, utilizzare il comando Gestisci istruttoria nell’area Azioni e scegliere l’azione di assegnazione all’Istruttore tecnico.',
-        'Selezionare l’Istruttore tecnico competente tra quelli disponibili per la pratica e confermare. L’assegnazione viene registrata nell’Iter e la pratica passa al destinatario.'
+        'Con la rilevazione ancora selezionata, premere il pulsante Gestisci istruttoria nell’area Azioni. Nel pannello che si apre, aprire il menu a tendina Azione e selezionare la voce «Assegna all’Istruttore tecnico».',
+        'Sotto il menu Azione compare il menu a tendina Istruttore tecnico, che elenca gli Istruttori tecnici del Settore: selezionare quello al quale affidare l’istruttoria e premere il pulsante Conferma, che resta disattivato finché non è stato scelto un nominativo. L’assegnazione viene registrata nell’Iter e la pratica passa all’Istruttore tecnico selezionato.'
       ]
     }
   }
@@ -1816,8 +1985,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('4. nuova rilevazione') && lower.startsWith('verificare che la pratica esca da in attesa mia e passi a in attesa di altri')) {
     return {
       paragraphs: [
-        'Dopo aver confermato l’assegnazione della pratica all’Istruttore tecnico, tornare all’Elenco pratiche. La pratica non deve più comparire nella scheda In attesa mia ma nella scheda In attesa di altri.',
-        'Selezionarla, se necessario, per controllare nel Dettaglio pratica o nelle colonne dell’elenco il destinatario e lo stato aggiornato.'
+        'Dopo la conferma, la pratica non compare più nella scheda In attesa mia dell’Elenco pratiche ma nella scheda In attesa di altri, con il valore Istruttoria assegnata nella colonna Il mio stato.',
+        'Nella colonna Trasmesso a è indicato il nominativo dell’Istruttore tecnico al quale la pratica è stata assegnata; lo stesso passaggio è riportato nella scheda Iter del Dettaglio pratica selezionata.'
       ]
     }
   }
@@ -1825,8 +1994,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (lower.startsWith('verificare che la pratica esca da in attesa mia') || lower.startsWith('verificare il passaggio della pratica') || lower.startsWith('controllare che la pratica sia passata')) {
     return {
       paragraphs: [
-        'Dopo la conferma tornare all’Elenco pratiche. La pratica non deve più comparire nella scheda In attesa mia del ruolo che l’ha appena trasmessa; può essere ritrovata nella scheda In attesa di altri oppure nella scheda Tutte le pratiche.',
-        'Selezionarla e controllare nel Dettaglio pratica o nelle colonne dell’elenco il destinatario e lo stato aggiornato. Se non cambia nulla, utilizzare il pulsante Aggiorna elenco prima di ripetere l’azione.'
+        'Dopo la conferma, la pratica non compare più nella scheda In attesa mia dell’Elenco pratiche ma nella scheda In attesa di altri.',
+        'Nella colonna Trasmesso a è indicato il ruolo al quale è stato trasmesso l’esito. Se l’elenco non risulta aggiornato, premere il pulsante Aggiorna elenco prima di ripetere qualsiasi operazione.'
       ]
     }
   }
@@ -1843,24 +2012,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('5. istruttoria tecnica') && lower.startsWith('tornare alle azioni')) {
     return {
       paragraphs: [
-        'Dopo avere salvato la pratica tornare all’Elenco pratiche e, con la riga ancora selezionata, utilizzare nell’area Azioni il comando di trasmissione. Il gestionale propone un solo comando, il cui nome dipende dal caso: Trasmetti nuova rilevazione, per una pratica creata direttamente dall’Istruttore tecnico; Trasmetti istruttoria, per una rilevazione proveniente dal Tecnico rilevatore e assegnata dal Capo Settore. Se la pratica è stata rimandata per integrazione, il comando è invece Trasmetti esito integrazione (Cap. 9).',
-        'Il pannello di conferma indica il destinatario, che in tutti e tre i casi è il Capo Settore.'
+        'Dopo avere salvato, premere il pulsante Chiudi della lavorazione tecnica: si torna all’Elenco pratiche con la pratica ancora selezionata. Premere il pulsante Gestisci istruttoria nell’area Azioni e aprire il menu a tendina Azione. La voce da selezionare dipende dal caso: «Trasmetti nuova rilevazione», per una pratica creata dall’Istruttore tecnico; «Trasmetti istruttoria», per una rilevazione proveniente dal Tecnico rilevatore e assegnata dal Capo Settore; «Trasmetti esito integrazione», per una pratica rimandata per integrazione (Cap. 9).',
+        'In tutti e tre i casi la pratica viene trasmessa al Capo Settore. Nel campo di testo del pannello è possibile aggiungere indicazioni utili al Capo Settore; nel caso di un esito di integrazione, descrivere le correzioni apportate.'
       ]
     }
   }
   if (chapter.startsWith('5. istruttoria tecnica') && lower.startsWith('confermare la trasmissione')) {
     return {
       paragraphs: [
-        'Nel pannello di conferma controllare che il destinatario sia il Capo Settore e quindi confermare. La pratica esce dalla lavorazione dell’Istruttore tecnico e viene registrato il relativo evento nell’Iter.',
-        'Tornando all’Elenco pratiche, la pratica passa dalla scheda In attesa mia alla scheda In attesa di altri.'
+        'Premere il pulsante Conferma. La trasmissione viene registrata nell’Iter e la pratica non può più essere modificata dall’Istruttore tecnico, salvo che il Capo Settore non gliela rimandi per integrazione.',
+        'Nell’Elenco pratiche la pratica passa dalla scheda In attesa mia alla scheda In attesa di altri, con il valore Trasmesso nella colonna Il mio stato.'
       ]
     }
   }
   if (chapter.startsWith('5. istruttoria tecnica') && lower.startsWith('aprire la pratica interessata e verificare')) {
     return {
       paragraphs: [
-        'Aprire la pratica da Elenco pratiche e controllare nel Dettaglio pratica e nell’Iter che si tratti di una pratica creata direttamente dallo stesso Istruttore tecnico e che non sia già transitata ai livelli superiori.',
-        'Se il comando Elimina non compare nell’area Azioni, la pratica non si trova nelle condizioni che consentono l’archiviazione da parte dell’Istruttore tecnico.'
+        'Fare clic sulla riga della pratica nell’Elenco pratiche e aprire la scheda Iter nel pannello Dettaglio pratica selezionata: la pratica può essere archiviata se è stata creata dallo stesso Istruttore tecnico e non è mai stata lavorata dal Capo Settore o dai ruoli successivi.',
+        'Se nel menu Azione del pannello Gestisci istruttoria la voce Elimina non compare, la pratica non può essere archiviata dall’Istruttore tecnico: per un errore scoperto dopo la trasmissione occorre rivolgersi al Capo Settore.'
       ]
     }
   }
@@ -1868,8 +2037,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('6. verifica del capo settore') && lower.startsWith('se servono correzioni')) {
     return {
       paragraphs: [
-        'Nel pannello Gestisci istruttoria aprire il menu a tendina Azione e selezionare Rimanda all’Istruttore tecnico. Indicare la motivazione in modo che l’Istruttore tecnico sappia quali dati o documenti devono essere corretti.',
-        'Confermare il rimando: la pratica passa all’Istruttore tecnico e l’Iter conserva la motivazione della richiesta.'
+        'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce «Rimanda all’Istruttore tecnico». Nella sezione Dati da integrare o rettificare spuntare almeno una delle voci proposte: Trasgressore, Violazione, Descrizione dettagliata della violazione, Altre circostanze rilevanti, Luoghi e dati tecnici, Nota spese, Allegati o Altro. Nel campo di testo sottostante descrivere le correzioni richieste, in modo che l’Istruttore tecnico sappia esattamente cosa modificare; se si è spuntata la voce Altro, il campo è obbligatorio.',
+        'Premere il pulsante Conferma. La pratica torna all’Istruttore tecnico assegnato e l’Iter conserva le voci spuntate e la descrizione delle correzioni richieste.'
       ]
     }
   }
@@ -1877,8 +2046,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('11. istruttoria amministrativa') && lower.startsWith('proseguire con la generazione della bozza')) {
     return {
       paragraphs: [
-        'Dopo l’esito Conforme restare nella scheda Iter approvativo e predisporre la bozza di determinazione secondo il capitolo 13. Completare anche gli allegati e controllare Anteprima fascicolo.',
-        'Utilizzare il comando Trasmetti fascicolo al Responsabile soltanto quando la bozza PDF e la documentazione necessaria risultano presenti e aggiornate.'
+        'Nella barra Azioni della scheda Iter approvativo si trovano i pulsanti a icona per la bozza di determinazione; il nome di ciascun pulsante compare portandovi sopra il puntatore del mouse. Utilizzare, nell’ordine, il pulsante Genera bozza, che produce la bozza Word della determinazione, e il pulsante Carica bozza PDF, con il quale si carica la bozza convertita in PDF. Il pulsante dell’operazione da eseguire è segnalato da un indicatore animato e un messaggio indica l’operazione da eseguire. La predisposizione della bozza è descritta in dettaglio nel Cap. 13.',
+        'Caricata la bozza PDF, premere il pulsante Trasmetti fascicolo al Responsabile nella stessa barra Azioni: la pratica passa al Responsabile dell’istruttoria amministrativa, che riceve l’allarme «Nuovo fascicolo ricevuto».'
       ],
       figure: 'Figura – Proposta di contestazione e determinazione'
     }
@@ -1887,16 +2056,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('12. verifica del responsabile') && lower.startsWith('se il fascicolo è conforme')) {
     return {
       paragraphs: [
-        'Nel pannello Gestisci istruttoria selezionare l’esito Conforme e verificare il riepilogo dell’azione. La conferma valida l’istruttoria amministrativa e restituisce la pratica all’Istruttore amministrativo assegnato.',
-        'Dopo la conferma controllare che la pratica non sia più nella scheda In attesa mia e che il destinatario sia tornato all’Istruttore amministrativo.'
+        'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce Conforme; nel campo sottostante è possibile aggiungere, facoltativamente, le proprie annotazioni sull’esito della verifica. Premere il pulsante Conferma: l’istruttoria amministrativa viene validata e la pratica torna all’Istruttore amministrativo assegnato, che riceve l’allarme «Fascicolo ricevuto» e prosegue con la determinazione (Cap. 13).',
+        'Nell’Elenco pratiche la pratica passa dalla scheda In attesa mia alla scheda In attesa di altri e la colonna Trasmesso a riporta il nominativo dell’Istruttore amministrativo.'
       ]
     }
   }
   if (chapter.startsWith('12. verifica del responsabile') && lower.startsWith('confermare. il sistema individua automaticamente')) {
     return {
       paragraphs: [
-        'Dopo avere selezionato Non conforme e le motivazioni, rileggere il riepilogo del pannello prima di confermare. Il destinatario viene determinato dalla natura delle motivazioni scelte.',
-        'Se sono presenti aspetti amministrativi la pratica viene indirizzata all’Istruttore amministrativo; per gli aspetti tecnici viene avviato il percorso verso il Responsabile dell’istruttoria tecnica.'
+        'Sotto le caselle il pannello indica, alla voce «Instradamento automatico», il ruolo al quale verrà trasmessa la pratica. Premere il pulsante Conferma.',
+        'Se sono stati spuntati aspetti amministrativi, la pratica torna all’Istruttore amministrativo assegnato. Se sono stati spuntati aspetti tecnici, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica e segue il percorso descritto nel paragrafo 12.2.'
       ]
     }
   }
@@ -1905,16 +2074,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire il word esternamente')) {
       return {
         paragraphs: [
-          'Aprire il file Word generato nella sezione Determinazione con l’applicazione utilizzata dall’ufficio. Apportare soltanto le integrazioni previste e quindi esportare o salvare una copia in PDF.',
-          'Non rinominare o sostituire arbitrariamente il documento se la successiva funzione di caricamento richiede la corrispondenza con la bozza generata dal gestionale.'
+          'Aprire il file Word scaricato dal gestionale con il programma di videoscrittura utilizzato in ufficio, apportare soltanto le integrazioni previste e salvarne una copia in formato PDF.',
+          'Il PDF deve derivare dal documento Word generato dal gestionale: al caricamento, il gestionale ne verifica la corrispondenza.'
         ]
       }
     }
     if (lower.startsWith('eseguire la protocollazione')) {
       return {
         paragraphs: [
-          'Completare la protocollazione con il sistema esterno utilizzato dall’Ente, mantenendo insieme i documenti che il gestionale ha predisposto per il fascicolo.',
-          'Al termine rientrare nella stessa pratica e utilizzare la funzione di acquisizione del fascicolo protocollato, selezionando tutti i PDF richiesti in una sola operazione.'
+          'La protocollazione si svolge con il sistema di protocollo dell’Ente. Al termine, l’ufficio protocollo restituisce i PDF del fascicolo con gli estremi di protocollo.',
+          'Salvare i PDF ricevuti in una cartella del computer, per poterli selezionare tutti insieme al passaggio successivo.'
         ]
       }
     }
@@ -1929,8 +2098,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('dopo aver salvato gli estremi di protocollo')) {
       return {
         paragraphs: [
-          'Nella sezione Determinazione utilizzare il comando Genera/Aggiorna determinazione. Il documento Word viene ricreato includendo gli estremi di protocollo appena salvati.',
-          'Aprire il nuovo Word, convertirlo in PDF e rientrare nel gestionale per caricare la versione definitiva prevista dal passaggio successivo.'
+          'Nella barra Azioni della scheda Iter approvativo premere il pulsante con l’icona della matita su un foglio, che in questa fase porta il nome «Aggiorna determinazione»: il gestionale produce il documento Word della determinazione con gli estremi di protocollo appena salvati e lo scarica sul computer.',
+          'Aprire il documento Word con il programma utilizzato in ufficio e salvarlo in formato PDF.'
         ]
       }
     }
@@ -1940,16 +2109,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire il word esternamente')) {
       return {
         paragraphs: [
-          'Aprire il documento Word dell’Atto generato dal gestionale con l’applicazione utilizzata dall’ufficio e produrre il relativo PDF. Tornare quindi nella sezione Notifica e utilizzare il comando Carica la bozza PDF dell’Atto di accertamento.',
-          'Dopo il caricamento aprire o controllare la versione acquisita prima di trasmetterla al Responsabile dell’istruttoria amministrativa.'
+          'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della freccia verso l’alto, che porta il nome «Carica la bozza PDF dell’Atto di accertamento», e selezionare il PDF.',
+          'Dopo il caricamento il nome del pulsante diventa «Bozza PDF dell’Atto di accertamento già caricata».'
         ]
       }
     }
     if (lower.startsWith('controllare la versione caricata')) {
       return {
         paragraphs: [
-          'Aprire il PDF appena caricato e confrontarlo con i dati della pratica e con la determinazione. Aprire quindi Anteprima fascicolo per verificare che il documento sia presente nel fascicolo nel punto previsto.',
-          'Se viene rilevato un errore, sostituire la bozza prima di utilizzare il comando Trasmetti Atto per la verifica.'
+          'Aprire la scheda Anteprima fascicolo e controllare la bozza dell’Atto, confrontandola con i dati della pratica e con la determinazione.',
+          'Se si rileva un errore, correggere i dati e premere Salva: il gestionale elimina il PDF già caricato, non più coerente con i dati, e occorre generare di nuovo la bozza Word e caricarne il PDF prima di trasmettere l’Atto.'
         ],
         figure: 'Figura – Anteprima fascicolo'
       }
@@ -1957,40 +2126,40 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('controllare la bozza dell’atto')) {
       return {
         paragraphs: [
-          'Aprire il PDF della bozza dell’Atto e confrontare importi, dati del trasgressore, riferimenti della determinazione, modalità di pagamento e dati di notifica con quanto registrato nella pratica.',
-          'Consultare anche le schede Anteprima fascicolo e Allegati per verificare i documenti di supporto prima di aprire il pannello Gestisci istruttoria.'
+          'Con la pratica selezionata e presa in carico, aprire la lavorazione amministrativa con il pulsante con l’icona della matita dell’area Azioni. Nella scheda Anteprima fascicolo leggere la bozza dell’Atto e confrontare importi, dati del trasgressore, riferimenti della determinazione, modalità di pagamento e dati di notifica con quanto registrato nella pratica.',
+          'Nella scheda Allegati controllare i documenti di supporto.'
         ]
       }
     }
     if (lower.startsWith('se conforme, approvare l’atto')) {
       return {
         paragraphs: [
-          'Nel pannello Gestisci istruttoria selezionare l’esito di approvazione e confermare. L’Iter registra Atto di accertamento approvato e la pratica torna all’Istruttore amministrativo.',
-          'Dopo la conferma l’Istruttore amministrativo potrà generare la versione senza filigrana destinata alla firma.'
+          'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce Conforme e premere il pulsante Conferma. L’Atto viene approvato e la pratica torna all’Istruttore amministrativo, che riceve l’allarme «Atto di accertamento ricevuto».',
+          'L’Istruttore amministrativo prosegue con la versione senza filigrana, destinata alla firma (paragrafo 14.3).'
         ]
       }
     }
     if (lower.startsWith('se non conforme, rimandare l’atto')) {
       return {
         paragraphs: [
-          'Nel pannello Gestisci istruttoria scegliere l’esito non conforme e compilare la motivazione della correzione richiesta sull’Atto.',
-          'La conferma rimanda la pratica all’Istruttore amministrativo per l’integrazione amministrativa dell’Atto, senza riaprire l’istruttoria tecnica.'
+          'Nel menu a tendina Azione del pannello Gestisci istruttoria selezionare la voce Non conforme. Nella sezione Aspetti amministrativi spuntare gli aspetti da correggere: Modalità di pagamento, Allegati, se presenti, oppure Altro. Nel campo Motivazione della non conformità, che è obbligatorio, descrivere le correzioni richieste.',
+          'Premere il pulsante Conferma: la pratica torna all’Istruttore amministrativo per la correzione dell’Atto. In questa fase non è possibile rimandare la pratica all’istruttoria tecnica.'
         ]
       }
     }
     if (lower.startsWith('usare prepara e-mail dell’atto')) {
       return {
         paragraphs: [
-          'Dopo avere predisposto la versione senza filigrana utilizzare il comando Prepara e-mail dell’Atto di accertamento al Direttore. Il gestionale prepara la trasmissione utilizzando i contatti configurati nella Rubrica.',
-          'Verificare il documento allegato e il destinatario prima di completare l’invio con gli strumenti dell’Ente.'
+          'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della busta, che porta il nome «Prepara e-mail dell’Atto di accertamento al Direttore». Il gestionale scarica sul computer il file .eml dell’e-mail, indirizzata ai destinatari configurati nella Rubrica (Cap. 22.1), con l’Atto allegato.',
+          'Aprire il file .eml con il programma di posta elettronica, controllare il destinatario e l’allegato e inviarlo. La firma digitale del Direttore avviene fuori dal gestionale.'
         ]
       }
     }
     if (lower.startsWith('usare trasmetti l’atto firmato al protocollo')) {
       return {
         paragraphs: [
-          'Dopo il caricamento e la verifica del PDF firmato utilizzare il comando Trasmetti l’Atto firmato al protocollo. Il gestionale prepara il passaggio e memorizza i documenti che dovranno rientrare protocollati.',
-          'Completare la protocollazione con il sistema esterno e poi rientrare nella stessa sezione per acquisire i PDF richiesti.'
+          'Nella barra Azioni della scheda Notifica premere il pulsante con l’icona della busta, che in questa fase porta il nome «Trasmetti l’Atto firmato al protocollo». Il gestionale scarica sul computer il file .eml dell’e-mail, con i PDF allegati, e conserva l’elenco dei documenti inviati.',
+          'Aprire il file .eml con il programma di posta elettronica e inviarlo all’ufficio protocollo. La protocollazione avviene fuori dal gestionale.'
         ]
       }
     }
@@ -2000,24 +2169,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare imposta piano')) {
       return {
         paragraphs: [
-          'Dopo avere indicato Numero rate concesse utilizzare il comando Imposta piano. Se esiste già un piano ancora modificabile, utilizzare il pulsante Aggiorna piano per ricostruire le posizioni in base al nuovo numero di rate.',
-          'Controllare subito le righe create dal gestionale prima di compilare importi, scadenze e modalità delle singole posizioni.'
+          'Premere il pulsante Imposta piano: il gestionale crea una riga per l’unica soluzione e una per ciascuna rata. Se il piano esiste già, lo stesso pulsante porta il nome Aggiorna piano e ricostruisce le righe in base al nuovo numero di rate.',
+          'Le righe create sono vuote e devono essere compilate come descritto al passaggio 3.'
         ]
       }
     }
     if (lower.startsWith('usare aggiorna sulla posizione')) {
       return {
         paragraphs: [
-          'Dopo avere modificato i campi della singola posizione utilizzare il pulsante Aggiorna sulla stessa riga o scheda. Il riepilogo del piano viene ricalcolato con i nuovi valori.',
-          'Ripetere l’operazione per ogni posizione interessata e utilizzare il pulsante Salva soltanto quando l’intero piano è completo.'
+          'Dopo avere modificato i campi di una riga, premere il pulsante Aggiorna della stessa riga: il riepilogo del piano viene ricalcolato con i nuovi valori.',
+          'Premere il pulsante Salva della lavorazione amministrativa soltanto quando tutte le righe sono complete.'
         ]
       }
     }
     if (lower.startsWith('verificare che il riepilogo segnali')) {
       return {
         paragraphs: [
-          'Controllare nel riepilogo del piano che ogni posizione risulti completa e che la somma degli importi sia coerente con il totale dovuto. Verificare anche le scadenze e gli eventuali documenti associati.',
-          'Solo dopo questi controlli utilizzare il pulsante Salva per registrare il piano nella pratica.'
+          'Controllare che ogni riga sia completa, con le scadenze e i documenti previsti, e che la somma degli importi corrisponda al totale da pagare.',
+          'Premere il pulsante Salva della lavorazione amministrativa per registrare il piano.'
         ]
       }
     }
@@ -2032,24 +2201,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare nuovamente carica avvisi pagopa')) {
       return {
         paragraphs: [
-          'Per sostituire un piano già caricato utilizzare nuovamente Carica avvisi pagoPA e selezionare il nuovo set completo di PDF.',
-          'Non selezionare soltanto il documento modificato: la funzione ricostruisce il piano a partire dall’intero nuovo set e mostra poi il riepilogo di ciò che verrà sostituito.'
+          'Premere di nuovo il pulsante Carica avvisi pagoPA e selezionare insieme tutti i PDF del nuovo gruppo di avvisi.',
+          'Non selezionare soltanto l’avviso modificato: il gestionale ricostruisce il piano dall’intero gruppo di avvisi selezionato.'
         ]
       }
     }
     if (lower.startsWith('confermare sostituisci avvisi')) {
       return {
         paragraphs: [
-          'Nel pannello di riepilogo utilizzare il comando Sostituisci avvisi dopo avere verificato numero delle posizioni e documenti coinvolti.',
-          'La conferma prepara il nuovo piano ma non lo rende ancora definitivo: controllarlo e utilizzare il pulsante Salva per completare la sostituzione.'
+          'Nel pannello «Sostituire gli avvisi pagoPA» premere il pulsante Sostituisci avvisi.',
+          'Il nuovo piano viene mostrato nella scheda Pagamento, ma diventa definitivo soltanto con il pulsante Salva.'
         ]
       }
     }
     if (lower.startsWith('controllare il nuovo piano ricostruito')) {
       return {
         paragraphs: [
-          'Controllare nuovamente importi, scadenze, codici avviso/IUV e distinzione tra unica soluzione e rate nel piano ricostruito.',
-          'Se qualcosa non corrisponde al set caricato, annullare prima del Salva per ripristinare il piano precedente.'
+          'Controllare, per l’unica soluzione e per ciascuna rata, i campi Importo dovuto, Scadenza, Codice avviso e IUV.',
+          'Se qualcosa non corrisponde, premere il pulsante Annulla della lavorazione amministrativa, prima di salvare: viene ripristinato il piano precedente.'
         ]
       }
     }
@@ -2058,8 +2227,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (chapter.startsWith('16. protocollo, notifica') && lower.startsWith('verificare che gli estremi di protocollo')) {
     return {
       paragraphs: [
-        'Aprire la scheda Notifica e controllare gli estremi dell’Atto nella sezione dedicata al protocollo. Numero e data devono essere già presenti e mostrati in sola lettura.',
-        'Se gli estremi non sono presenti, non procedere con l’esito di notifica: completare prima l’acquisizione dell’Atto protocollato secondo il Cap. 14.3.'
+        'Nella lavorazione amministrativa aprire la scheda Notifica e controllare, nella sezione Protocollo e notifica, i campi N. protocollo accertamento e Data protocollo accertamento, che sono in sola lettura.',
+        'Se i campi sono vuoti, occorre prima caricare i documenti restituiti dal protocollo e salvarne gli estremi, come descritto nel Cap. 14.3.'
       ],
       figure: 'Figura – Notifica e dati di pagamento'
     }
@@ -2069,7 +2238,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('verificare l’indicazione del termine')) {
       return {
         paragraphs: [
-          'Nella scheda Ricorso confrontare la data di presentazione inserita con il termine calcolato e con l’eventuale avviso di tardività mostrato dal gestionale.',
+          'Nella scheda Ricorso controllare il termine indicato dal gestionale e l’eventuale segnalazione di presentazione oltre il termine.',
           'Se i dati non corrispondono alla documentazione acquisita, correggere la data o gli estremi prima del Salva.'
         ]
       }
@@ -2077,24 +2246,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('registrare l’esito e gli estremi')) {
       return {
         paragraphs: [
-          'Nella scheda CdA selezionare l’esito della decisione e compilare gli estremi dell’atto che la formalizza. Utilizzare i campi disponibili per data, riferimento e note secondo il caso.',
-          'Se la decisione modifica l’importo o la scadenza, completare anche i campi di rideterminazione prima di salvare.'
+          'Nella sezione Esito CdA scegliere nel menu a tendina Esito ricorso CdA la decisione adottata e compilare i campi Data esito CdA, Numero delibera CdA, Data delibera CdA ed Estremi atto/determina comunicata al Responsabile dell’istruttoria amministrativa.',
+          'Se la decisione modifica l’importo o la scadenza, procedere come indicato al passaggio 3.'
         ]
       }
     }
     if (lower.startsWith('se l’esito ridetermina')) {
       return {
         paragraphs: [
-          'Compilare i campi del nuovo importo, della nuova scadenza o di entrambi soltanto quando la decisione del CdA li modifica effettivamente. Utilizzare le note per riportare le informazioni necessarie a comprendere la rideterminazione.',
-          'Controllare i valori prima del Salva perché saranno utilizzati nei successivi adempimenti della pratica.'
+          'Compilare i campi Importo rideterminato dal CdA e Scadenza pagamento rideterminato soltanto quando la decisione li modifica, e spiegare la rideterminazione nel campo Note pagamento rideterminato.',
+          'I valori rideterminati sono utilizzati negli adempimenti successivi e generano, in prossimità della nuova scadenza, l’allarme «Scadenza rideterminata in scadenza» (Cap. 16.3).'
         ]
       }
     }
     if (lower.startsWith('registrare l’operatore/data')) {
       return {
         paragraphs: [
-          'Completare i dati di definizione dell’esito nella stessa scheda CdA quando i relativi campi sono disponibili. Verificare operatore e data e quindi utilizzare il pulsante Salva.',
-          'Dopo il salvataggio rileggere il riepilogo dell’esito prima di procedere alla definizione o a un’eventuale riapertura.'
+          'Compilare i campi Ricorso definito il e Ricorso definito da e premere il pulsante Salva della lavorazione amministrativa.',
+          'Registrato l’esito del CdA, si procede alla definizione della pratica (paragrafo 17.4) oppure, se la decisione lo richiede, alla riapertura (paragrafo 17.3).'
         ]
       }
     }
@@ -2117,8 +2286,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('verificare che la pratica risulti da prendere in carico')) {
       return {
         paragraphs: [
-          'Dopo la conferma tornare all’Elenco pratiche e verificare che il nuovo destinatario sia l’Istruttore amministrativo selezionato. Per quell’utente la pratica deve comparire nella scheda In attesa mia come Da prendere in carico.',
-          'Se necessario utilizzare il pulsante Aggiorna elenco prima di effettuare il controllo.'
+          'Nell’Elenco pratiche la pratica passa nella scheda In attesa di altri e la colonna Trasmesso a riporta il nominativo dell’Istruttore amministrativo selezionato.',
+          'Se l’elenco non risulta aggiornato, premere il pulsante Aggiorna elenco.'
         ]
       }
     }
@@ -2141,8 +2310,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('selezionare la modalità di definizione')) {
       return {
         paragraphs: [
-          'Aprire l’elenco della modalità di definizione e scegliere la voce che corrisponde all’esito effettivo del procedimento, ad esempio Pagata, Archiviata, Annullata, Avviata a riscossione o Definita dopo ricorso.',
-          'Completare le eventuali note necessarie a spiegare la chiusura e quindi salvare.'
+          'Nella sezione Definizione pratica aprire il menu a tendina Esito definizione pratica e scegliere la voce che corrisponde all’esito effettivo del procedimento. Compilare quindi i campi Data definizione pratica e Pratica definita da.',
+          'Se occorre spiegare la chiusura, compilare il campo Note definizione pratica.'
         ]
       }
     }
@@ -2152,56 +2321,56 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire la pratica tecnica e la sezione nota spese')) {
       return {
         paragraphs: [
-          'Aprire la pratica in lavorazione tecnica e selezionare Nota spese nella barra delle schede. La sezione mostra le casistiche attivate dalle violazioni della pratica.',
-          'Se la sezione non presenta casistiche disponibili, verificare prima le violazioni selezionate.'
+          'Con la pratica selezionata e in carico, aprire la lavorazione tecnica con il pulsante con l’icona della matita dell’area Azioni e selezionare la scheda Nota spese dalla barra delle schede. La scheda mostra le casistiche attivate dalle violazioni selezionate nella scheda Violazione.',
+          'Se la scheda non presenta casistiche, nessuna delle violazioni selezionate prevede la Nota spese.'
         ]
       }
     }
     if (lower.startsWith('selezionare la violazione/casistica')) {
       return {
         paragraphs: [
-          'Nella Nota spese selezionare la casistica cui devono essere attribuiti i costi. Per l’art. 30 scegliere anche l’attrezzatura interessata quando il pannello la richiede.',
-          'La casistica selezionata determina le categorie e le voci che possono essere aggiunte dal Browser nota spese.'
+          'Nella scheda Nota spese selezionare la casistica alla quale attribuire i costi. Per l’Art. 30, quando richiesto, scegliere anche l’attrezzatura interessata.',
+          'La casistica selezionata è quella alla quale verranno attribuite le voci scelte dal prezzario.'
         ]
       }
     }
     if (lower.startsWith('controllare il riepilogo per categoria')) {
       return {
         paragraphs: [
-          'Prima del Salva controllare il riepilogo della Nota spese: importi per categoria, spese generali e totale complessivo. Verificare che quantità e voci selezionate corrispondano alle lavorazioni effettivamente necessarie.',
-          'Se il totale non è corretto, intervenire sulle quantità o sulle voci prima di salvare.'
+          'Nel riepilogo della Nota spese controllare gli importi per categoria, le spese generali e il totale, e verificare che voci e quantità corrispondano alle lavorazioni effettivamente necessarie.',
+          'Se il totale non è corretto, correggere le quantità o le voci prima di salvare.'
         ]
       }
     }
     if (lower.startsWith('selezionare una voce e usare aggiungi')) {
       return {
         paragraphs: [
-          'Nell’elenco del Browser selezionare la voce desiderata e utilizzare il comando Aggiungi. La voce viene inserita nel carrello e il relativo contatore viene aggiornato.',
-          'Se la stessa voce è già presente nel carrello, il Browser non consente di aggiungerla una seconda volta.'
+          'Selezionare la voce nel pannello Elenco voci e premere il pulsante Aggiungi: la voce viene inserita nel carrello.',
+          'Una voce già presente nel carrello non può essere aggiunta una seconda volta.'
         ]
       }
     }
     if (lower.startsWith('controllare il numero delle voci aggiunte')) {
       return {
         paragraphs: [
-          'Controllare il badge del carrello dopo ogni aggiunta: il numero indica quante voci sono state selezionate e verranno inserite nella Nota spese dopo la conferma.',
-          'Aprire il carrello se serve verificare o rimuovere una voce prima della conferma.'
+          'Il carrello elenca, per ciascuna voce selezionata, il codice, la descrizione e il prezzo; il numero delle voci è riportato anche sul pulsante Conferma.',
+          'Le voci non necessarie possono essere rimosse come descritto al passaggio 4.'
         ]
       }
     }
     if (lower.startsWith('per rimuovere una singola voce')) {
       return {
         paragraphs: [
-          'Aprire il carrello e utilizzare il comando di eliminazione sulla singola voce che non deve essere riportata nella Nota spese. Per eliminare l’intera selezione utilizzare il comando Svuota e confermare.',
-          'Dopo la rimozione controllare nuovamente il contatore prima di confermare il carrello.'
+          'Nel carrello premere il pulsante Rimuovi voce sulla riga della voce da togliere. Per togliere tutte le voci premere il pulsante Svuota elenco e, alla domanda «Svuotare l’elenco?», premere Sì, svuota.',
+          'Il numero riportato sul pulsante Conferma si aggiorna di conseguenza.'
         ]
       }
     }
     if (lower.startsWith('usare conferma (#)')) {
       return {
         paragraphs: [
-          'Quando il carrello contiene tutte e sole le voci necessarie utilizzare il comando Conferma. Il numero mostrato nel comando corrisponde alle voci che verranno riportate nella Nota spese.',
-          'Utilizzare il comando Annulla se si vuole uscire dal Browser senza applicare la selezione corrente.'
+          'Quando il carrello contiene tutte e sole le voci necessarie, premere il pulsante Conferma: le voci vengono riportate nella Nota spese. Il pulsante è disattivato quando il carrello è vuoto.',
+          'Per tornare alla Nota spese senza riportare le voci selezionate, premere il pulsante Annulla.'
         ]
       }
     }
@@ -2211,48 +2380,48 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('controllare/compilare anno e descrizione')) {
       return {
         paragraphs: [
-          'Dopo avere selezionato lo ZIP controllare Anno e Descrizione nel pannello di importazione. Il gestionale può proporre questi valori dal contenuto del file, ma devono essere verificati prima dell’import.',
-          'Correggere l’anno soltanto se necessario e rispettare il formato accettato dal campo.'
+          'Controllare i campi Anno e Descrizione import, che il gestionale può proporre leggendo il file, e correggerli se necessario.',
+          'L’anno identifica il prezzario: per ciascun tipo di prezzario può esistere una sola importazione per anno.'
         ]
       }
     }
     if (lower.startsWith('scegliere se attivare subito')) {
       return {
         paragraphs: [
-          'Nel pannello di importazione utilizzare l’opzione di attivazione per decidere se il nuovo prezzario deve diventare immediatamente quello attivo dopo il caricamento.',
-          'Se non viene attivato subito, potrà essere attivato successivamente dalla tabella dei prezzari.'
+          'Spuntare la casella Attiva subito dopo l’import se il nuovo prezzario deve diventare subito quello attivo.',
+          'Se non viene attivato subito, potrà essere attivato in seguito con l’interruttore della colonna Azioni della tabella.'
         ]
       }
     }
     if (lower.startsWith('avviare l’importazione')) {
       return {
         paragraphs: [
-          'Dopo avere controllato file, anno e descrizione avviare l’importazione. Se è già presente un prezzario regionale dello stesso anno, il gestionale mostra una richiesta di conferma per la sostituzione.',
-          'Confermare soltanto se si intende realmente rimpiazzare l’importazione esistente; attendere quindi il completamento e controllare i conteggi riportati nella tabella.'
+          'Premere il pulsante Importa prezzario. Se esiste già un’importazione dello stesso tipo per lo stesso anno, il browser chiede «Esiste già un import … per l’anno …. Sostituirlo?».',
+          'Confermare soltanto se si intende sostituire l’importazione esistente, i cui dati vengono eliminati, e attendere il completamento dell’importazione.'
         ]
       }
     }
     if (lower.startsWith('al termine controllare nella tabella')) {
       return {
         paragraphs: [
-          'Terminata l’importazione, individuare la nuova riga nella tabella e verificare anno, tipo, descrizione, stato, nome del file e conteggi di articoli e analisi.',
-          'Un conteggio inatteso o dati non coerenti con il pacchetto sono un motivo per non attivare il prezzario finché non è stata verificata l’importazione.'
+          'Nella tabella individuare la nuova riga e controllare le colonne Anno, Tipo, Descrizione, Stato, File, Articoli, Analisi e Importato il.',
+          'Se il numero degli articoli o delle analisi non è quello atteso, non attivare il prezzario prima di avere verificato l’importazione.'
         ]
       }
     }
     if (lower.startsWith('usare il comando di attivazione')) {
       return {
         paragraphs: [
-          'Sulla riga del prezzario da utilizzare scegliere il comando di attivazione. Il gestionale disattiva l’eventuale altra importazione attiva dello stesso tipo e rende attiva quella selezionata.',
-          'Dopo l’operazione, controllare lo stato riportato sulla riga del prezzario.'
+          'Sulla riga del prezzario, nella colonna Azioni, fare clic sull’interruttore dello stato. Il gestionale disattiva l’eventuale altra importazione attiva dello stesso tipo, perché per ciascun tipo può essere attiva una sola importazione.',
+          'La colonna Stato della riga riporta lo stato aggiornato.'
         ]
       }
     }
     if (lower.startsWith('per eliminare un import')) {
       return {
         paragraphs: [
-          'Prima di eliminare un’importazione, assicurarsi che non sia attiva. Disattivarla, quindi utilizzare il comando Elimina sulla relativa riga e confermare nel pannello.',
-          'L’eliminazione riguarda l’importazione selezionata e i dati che le appartengono; verificare con attenzione anno e tipo prima di confermare.'
+          'Un’importazione attiva non può essere eliminata: disattivarla prima con l’interruttore della colonna Azioni. Premere quindi, sulla stessa riga, il pulsante Elimina import e confermare la domanda del browser.',
+          'L’eliminazione cancella l’importazione e tutti i record collegati: controllare tipo e anno indicati nella domanda prima di confermare.'
         ]
       }
     }
@@ -2323,7 +2492,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('ripetere per tutte le componenti')) {
       return {
         paragraphs: [
-          'Aggiungere una riga per ciascuna componente necessaria. Utilizzare i comandi della tabella per modificare o eliminare una riga e le frecce verso l’alto e verso il basso per cambiarne l’ordine.',
+          'Aggiungere una riga per ciascuna componente. Nella tabella delle righe utilizzare i pulsanti Modifica riga ed Elimina riga e i pulsanti Sposta su e Sposta giù per cambiarne l’ordine.',
           'L’ordine è utile anche per rendere leggibile l’analisi quando viene consultata successivamente.'
         ]
       }
@@ -2331,7 +2500,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('controllare il prezzo unitario complessivo')) {
       return {
         paragraphs: [
-          'Dopo avere completato le righe controllare il Prezzo unitario complessivo mostrato nell’intestazione. Il valore deve corrispondere alla somma degli importi delle componenti.',
+          'Dopo avere completato le righe, controllare il Prezzo unitario (€) mostrato nella testata del nuovo prezzo: corrisponde alla somma degli importi delle righe di analisi.',
           'Se il totale non è corretto, verificare quantità e componenti prima di considerare conclusa l’analisi.'
         ]
       }
@@ -2339,7 +2508,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('modificare descrizione, unità di misura')) {
       return {
         paragraphs: [
-          'In Voci interne aprire la voce selezionata e modificare Descrizione, Unità di misura, stato Attivo o Note. Per i prezzi ELEMENTARI è modificabile anche il prezzo unitario.',
+          'Sulla riga del nuovo prezzo premere il pulsante Modifica Nuovo Prezzo: si apre il pannello Modifica testata Nuovo Prezzo, nel quale modificare Descrizione, UM, Attivo e Note e, per i prezzi ELEMENTARI, il Prezzo (€).',
           'Per i prezzi ANALIZZATI il prezzo resta calcolato dalle righe dell’analisi: intervenire sulle componenti se deve cambiare il valore complessivo.'
         ]
       }
@@ -2347,7 +2516,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('per eliminare la voce usare elimina')) {
       return {
         paragraphs: [
-          'Sulla voce selezionata utilizzare il comando Elimina e confermare. Se il nuovo prezzo è già utilizzato come componente di un’altra analisi, il gestionale blocca l’operazione per evitare di rendere incoerenti le analisi esistenti.',
+          'Sulla riga del nuovo prezzo premere il pulsante Elimina Nuovo Prezzo e confermare. Se il nuovo prezzo è già utilizzato come componente di un’altra analisi, il gestionale non consente l’eliminazione.',
           'In caso di blocco valutare la disattivazione della voce invece dell’eliminazione.'
         ]
       }
@@ -2355,15 +2524,15 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare nuovo per creare un parametro')) {
       return {
         paragraphs: [
-          'Nell’archivio selezionato utilizzare il comando Nuovo per aprire il modulo di inserimento oppure il comando Modifica sulla riga di un parametro esistente.',
-          'Il modulo mostra i campi pertinenti al tipo di parametro scelto; completare i valori richiesti e il periodo di validità prima di salvare.'
+          'Premere il pulsante Nuovo parametro per inserire un nuovo parametro, oppure il pulsante Modifica parametro sulla riga di un parametro esistente: si apre il modulo del parametro.',
+          'Il modulo mostra i campi previsti per l’archivio scelto. Un parametro non più necessario può essere eliminato con il pulsante Elimina parametro della relativa riga.'
         ]
       }
     }
     if (lower.startsWith('compilare descrizione, anno di riferimento')) {
       return {
         paragraphs: [
-          'Nel modulo compilare Descrizione, Anno di riferimento e il valore previsto dall’archivio, numerico o testuale. Impostare inoltre lo stato Attivo, l’eventuale periodo di validità e le Note.',
+          'Nel modulo compilare Descrizione parametro, Anno e il valore previsto dall’archivio, numerico oppure nel campo Valore testo; impostare Attivo, il periodo di validità nei campi Valido da e Valido a e, se utile, le Note.',
           'Controllare soprattutto sovrapposizioni o date incoerenti quando il parametro ha un periodo di validità.'
         ]
       }
@@ -2371,7 +2540,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('per i prezzi delle attrezzature')) {
       return {
         paragraphs: [
-          'Nell’archivio Prezzi delle attrezzature selezionare il tipo di attrezzatura e compilare Valore unitario (€). Utilizzare gli altri campi del parametro per anno, validità e stato.',
+          'Nell’archivio Prezzi delle attrezzature scegliere nel menu a tendina Tipo di attrezzatura l’attrezzatura (ad esempio Tessera elettronica, Paratoia, Sifone o Curva di derivazione) e compilare il campo Valore unitario (€).',
           'Il valore viene utilizzato nelle casistiche di risarcimento previste per l’art. 30.'
         ]
       }
@@ -2380,23 +2549,23 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
       return {
         paragraphs: [
           'Aprire la vista Gestione prezzari e selezionare la sezione Consultazione. La vista consente di esaminare le sorgenti disponibili senza modificarle.',
-          'Scegliere la sorgente e utilizzare la ricerca o l’albero di classificazione per raggiungere la voce desiderata.'
+          'La sezione è divisa in tre pannelli: a sinistra Navigazione livelli, al centro Elenco voci e a destra Dettaglio voce.'
         ]
       }
     }
     if (lower.startsWith('selezionare famiglia/capitolo')) {
       return {
         paragraphs: [
-          'Nell’albero o nei filtri della Consultazione selezionare il filtro Famiglia, Capitolo o Sottocapitolo per restringere progressivamente l’elenco.',
-          'Utilizzare il comando Tutte le voci per rimuovere il filtro gerarchico e tornare alla sorgente completa.'
+          'Nel pannello Navigazione livelli scegliere nel menu a tendina la modalità di visualizzazione, Struttura capitoli, Super capitoli, Capitoli oppure Sub capitoli, e fare clic sul livello desiderato: l’Elenco voci mostra soltanto le voci di quel livello.',
+          'Per tornare all’elenco completo premere Tutte le voci, oppure il pulsante Reimposta navigazione livelli.'
         ]
       }
     }
     if (lower.startsWith('selezionare una voce per aprirne il dettaglio')) {
       return {
         paragraphs: [
-          'Fare clic sulla voce interessata nell’elenco. Il pannello di dettaglio mostra codice, descrizione, unità di misura, prezzo e le altre informazioni disponibili.',
-          'Quando la sorgente contiene un’analisi, aprire anche il relativo dettaglio per vedere componenti, quantità e importi che formano il prezzo.'
+          'Fare clic sulla voce nell’Elenco voci: il pannello Dettaglio voce, a destra, ne mostra il prezzario, il codice, la descrizione completa, l’unità di misura e il prezzo.',
+          'Se la voce ha un’analisi, il Dettaglio voce ne riporta anche le componenti, con quantità e importi.'
         ]
       }
     }
@@ -2415,7 +2584,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
       return {
         paragraphs: [
           'Dopo Cerca utilizzare l’elenco dei risultati per individuare la particella e osservare sulla mappa la geometria evidenziata.',
-          'Per eseguire una nuova ricerca non collegata alla precedente, azzerare i criteri del pannello prima di inserire i nuovi valori.'
+          'Per eseguire una nuova ricerca, premere il pulsante Annulla, accanto a Cerca: i criteri impostati vengono cancellati.'
         ],
         figure: 'Figura – Mappa del gestionale'
       }
@@ -2455,7 +2624,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('azzerare la ricerca')) {
       return {
         paragraphs: [
-          'Utilizzare il comando di azzeramento del pannello per rimuovere i criteri della ricerca precedente. In questo modo la nuova interrogazione non viene involontariamente limitata da valori rimasti impostati.',
+          'Premere il pulsante Annulla, accanto a Cerca, per cancellare i criteri della ricerca precedente: la nuova ricerca non viene così limitata da valori rimasti impostati.',
           'Impostare quindi i nuovi criteri e avviare nuovamente la ricerca con il pulsante Cerca.'
         ]
       }
@@ -2518,7 +2687,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('quando il sistema rileva un omonimo')) {
       return {
         paragraphs: [
-          'Se compare l’avviso di omonimia, confrontare i dati del contatto già presente con quelli che si stanno inserendo. Se è la stessa persona, riutilizzare il contatto esistente; se è un soggetto diverso, confermare la creazione distinta.',
+          'Se compare l’avviso di omonimia, confrontare i dati del nominativo già presente con quelli che si stanno inserendo. Se è la stessa persona, premere il pulsante Riutilizza nominativo; se è una persona diversa, premere il pulsante Crea nuovo nominativo.',
           'Quando richiesto utilizzare la Data di nascita per distinguere correttamente i due nominativi.'
         ]
       }
@@ -2670,8 +2839,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire la scheda allegati')) {
       return {
         paragraphs: [
-          'Con la pratica aperta nella lavorazione selezionare Allegati nella barra delle schede. La sezione distingue la documentazione tecnica e, nella fase amministrativa, quella amministrativa.',
-          'Da qui utilizzare i comandi della sezione per aggiungere, sostituire, eliminare o aprire i documenti secondo i permessi della fase corrente.'
+          'Nella lavorazione tecnica o amministrativa selezionare la scheda Allegati dalla barra delle schede. Nella fase amministrativa la scheda distingue gli allegati tecnici da quelli amministrativi.',
+          'I pulsanti della scheda sono attivi soltanto per le operazioni consentite al proprio ruolo nella fase corrente.'
         ]
       }
     }
@@ -2720,8 +2889,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (lower.includes('prendi in carico') || lower.startsWith('prendere in carico')) {
     return {
       paragraphs: [
-        'Selezionare la pratica nell’Elenco pratiche e guardare l’area Azioni sotto l’elenco. Quando la pratica è nello stato Da prendere in carico, utilizzare il comando Prendi in carico e confermare.',
-        'Dopo la presa in carico lo stato passa a In carico e diventano disponibili le operazioni previste per il ruolo nella fase corrente.'
+        'Nell’Elenco pratiche selezionare la scheda In attesa mia e fare clic sulla riga della pratica, che nella colonna Il mio stato riporta il valore Da prendere in carico. Premere il pulsante Prendi in carico nell’area Azioni, in basso, e nel pannello che si apre premere il pulsante Conferma.',
+        'Dopo la conferma, nella colonna Il mio stato la pratica riporta il valore In carico e, nell’area Azioni, al posto del pulsante Prendi in carico compare il pulsante Gestisci istruttoria.'
       ]
     }
   }

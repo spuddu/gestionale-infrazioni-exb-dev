@@ -336,7 +336,7 @@ export default function Setting(props: AllWidgetSettingProps<IMConfig>) {
 
           <div style={P.row2}>
             <div><label style={P.lbl}>Giorni in scadenza</label><NumInp value={Number(cfg.alertsWarningDays ?? 5)} onChange={v=>set('alertsWarningDays',v)} min={1} max={60} unit='gg'/></div>
-            <div><label style={P.lbl}>Aggiorna ogni</label><NumInp value={Number(cfg.alertsPollSeconds ?? 60)} onChange={v=>set('alertsPollSeconds',v)} min={30} max={600} unit='s'/></div>
+            <div><label style={P.lbl}>Aggiorna ogni</label><NumInp value={Number(cfg.alertsPollSeconds ?? 120)} onChange={v=>set('alertsPollSeconds',v)} min={30} max={600} unit='s'/></div>
           </div>
 
           <label style={P.lbl}>Pagina homepage</label>

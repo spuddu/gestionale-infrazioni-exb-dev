@@ -177,12 +177,14 @@ function buildSearchHits(chapters: GuideChapter[], query: string): SearchHit[] {
 
 function roleBadges(chapter: GuideChapter, accent: string, fontSize = 12.5): React.ReactNode {
   const roles = chapter.roles || []
-  if (roles.includes('*')) return null
+  // I capitoli rivolti a tutti i ruoli ('*') riportano un unico badge «Tutti i ruoli».
+  const labels = roles.includes('*') ? ['Tutti i ruoli'] : roles.map(r => ROLE_LABELS[r] || r)
+  if (!labels.length) return null
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 8 }}>
       <span style={{ fontSize, fontWeight: 600, lineHeight: 1, color: '#475569', marginRight: 2 }}>Ruoli interessati:</span>
-      {roles.filter(r => r !== '*').map(r => (
-        <span key={r} style={{
+      {labels.map(label => (
+        <span key={label} style={{
           fontSize,
           fontWeight: 700,
           lineHeight: 1,
@@ -191,7 +193,7 @@ function roleBadges(chapter: GuideChapter, accent: string, fontSize = 12.5): Rea
           color: accent,
           background: `${accent}10`,
           border: `1px solid ${accent}28`
-        }}>{ROLE_LABELS[r] || r}</span>
+        }}>{label}</span>
       ))}
     </div>
   )
@@ -276,6 +278,8 @@ export default function Widget(props: AllWidgetProps<IMConfig>): React.ReactElem
   })
   const shellRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  // Il pulsante «Inizio ↑» compare solo dopo avere fatto scorrere il capitolo verso il basso.
+  const [showBackToTop, setShowBackToTop] = useState(false)
   const runwayRef = useRef<HTMLDivElement>(null)
   const imageViewportRef = useRef<HTMLDivElement>(null)
   const leftScrollRef = useRef<HTMLDivElement>(null)
@@ -491,6 +495,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>): React.ReactElem
   const handleContentScroll = () => {
     const root = contentRef.current
     if (!root) return
+    setShowBackToTop(root.scrollTop > 240)
 
     // Throttle a un aggiornamento per frame: evita raffiche di setState durante
     // wheel/trackpad e mantiene lo scrollspy legato alla posizione reale del pannello.
@@ -985,6 +990,11 @@ export default function Widget(props: AllWidgetProps<IMConfig>): React.ReactElem
               Contenuto guida
             </div>
             <main ref={contentRef} onScroll={handleContentScroll} style={{ flex: '1 1 auto', minWidth: 0, minHeight: 0, overflowY: 'auto', background: contentBg, padding: contentPadding, boxSizing: 'border-box', position: 'relative', borderBottomLeftRadius: radius, borderBottomRightRadius: radius }}>
+              {activeChapter && showBackToTop && (
+                <div style={{ position: 'sticky', top: 0, height: 0, zIndex: 5, display: 'flex', justifyContent: 'flex-end', overflow: 'visible' }}>
+                  <button type='button' onClick={() => { activeAnchorRef.current = ''; programmaticAnchorRef.current = ''; setActiveAnchorId(''); programmaticScrollUntilRef.current = Date.now() + 1200; contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} style={{ ...buttonStyle, flexShrink: 0, boxShadow: '0 4px 12px rgba(15,23,42,0.18)' }} title='Torna all’inizio del capitolo'>Inizio ↑</button>
+                </div>
+              )}
               {activeChapter ? <Fragment>
                 <div style={{ maxWidth: 1040, margin: '0 auto' }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 5 }}>
@@ -992,7 +1002,6 @@ export default function Widget(props: AllWidgetProps<IMConfig>): React.ReactElem
                       <h1 style={{ color: !activeAnchorId ? accent : titleColor, fontSize: contentChapterTitleFontSize, lineHeight: 1.22, margin: 0, fontWeight: 800, paddingLeft: !activeAnchorId ? 11 : 0, paddingRight: !activeAnchorId ? 6 : 0, background: !activeAnchorId ? `${accent}12` : 'transparent', boxShadow: !activeAnchorId ? `inset 3px 0 0 ${accent}` : 'none', borderRadius: !activeAnchorId ? 4 : 0, boxSizing: 'border-box' }}>{activeChapter.title}</h1>
                       {roleBadges(activeChapter, accent, contentBadgeFontSize)}
                     </div>
-                    <button type='button' onClick={() => { activeAnchorRef.current = ''; programmaticAnchorRef.current = ''; setActiveAnchorId(''); programmaticScrollUntilRef.current = Date.now() + 250; if (contentRef.current) contentRef.current.scrollTop = 0 }} style={{ ...buttonStyle, flexShrink: 0 }} title='Torna all’inizio del capitolo'>Inizio ↑</button>
                   </div>
                   <div style={{ marginTop: 13 }}>{renderBlocks(activeChapter.blocks)}</div>
                   <div style={{ marginTop: 28, paddingTop: 14, borderTop: `1px solid ${borderColor}`, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
