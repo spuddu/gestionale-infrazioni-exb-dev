@@ -221,8 +221,11 @@ function sanitizeText(v: any): string {
     .replace(/\u0000/g, '')
     .replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
     .replace(/\r\n?/g, '\n')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/[<>]/g, ' ')
+    // Mantiene il significato delle disuguaglianze senza introdurre markup HTML.
+    .replace(/<=/g, '≤')
+    .replace(/>=/g, '≥')
+    .replace(/</g, '＜')
+    .replace(/>/g, '＞')
     .replace(/\u00A0/g, ' ')
     .replace(/[ \t]+/g, ' ')
     .replace(/ *\n */g, ' ')
@@ -363,7 +366,7 @@ async function addInChunks(urlRaw: string, attrsList: any[], label: string, onPr
       const rawSlice = attrsList.slice(i, Math.min(i + chunkSize, endExclusive))
       const slice = rawSlice.map((attrs) => ({ attributes: prepareAttrsForLayer(fl, attrs) }))
       try {
-        const res = await fl.applyEdits({ addFeatures: slice } as any)
+        const res = await fl.applyEdits({ addFeatures: slice } as any, { rollbackOnFailureEnabled: true } as any)
         const bad = (res?.addFeatureResults || []).find((x: any) => x?.error)
         if (bad?.error) {
           if (rawSlice.length === 1) {
@@ -404,7 +407,7 @@ function normalizeCategory(v: any): string {
   return s
 }
 function decodeBytes(data: Uint8Array): string {
-  try { return new TextDecoder('windows-1252').decode(data) } catch { return new TextDecoder('utf-8').decode(data) }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(data) } catch { return new TextDecoder('windows-1252').decode(data) }
 }
 async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
   const W: any = window as any
@@ -443,8 +446,51 @@ async function unzipEntries(file: File): Promise<Array<{ name: string; data: Uin
   }
   return out
 }
+// CSV pipe-delimited: gestisce campi quotati, doppi apici e terminatori LFCR/CRLF.
 function parsePipeCsv(text: string): string[][] {
-  return text.split(/\r?\n/).filter(Boolean).slice(1).map((line) => line.split('|').map((x) => x.trim()))
+  const rows: string[][] = []
+  let row: string[] = [], field = '', quoted = false
+  const endField = () => { row.push(field.trim()); field = '' }
+  const endRow = () => { endField(); if (row.some(Boolean)) rows.push(row); row = [] }
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++ } else quoted = false
+      } else field += c
+    } else if (c === '"' && !field.trim()) { quoted = true }
+    else if (c === '|') endField()
+    else if (c === '\n' || c === '\r') {
+      if ((c === '\n' && text[i + 1] === '\r') || (c === '\r' && text[i + 1] === '\n')) i++
+      endRow()
+    } else field += c
+  }
+  if (quoted) throw new Error('CSV non valido: campo tra virgolette non chiuso.')
+  if (field || row.length) endRow()
+  return rows
+}
+function csvHeaderKey(v: string): string {
+  return v.replace(/^\uFEFF/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ')
+}
+function requiredColumns(header: string[], names: string[], label: string): number[] {
+  const keys = header.map(csvHeaderKey)
+  return names.map((name) => {
+    const i = keys.indexOf(csvHeaderKey(name))
+    if (i < 0) throw new Error(`${label}: colonna obbligatoria mancante: ${name}.`)
+    return i
+  })
+}
+function officialNumber(value: string, context: string): number {
+  const raw = trimText(value)
+  // Il nuovo tracciato usa il punto per i prezzi e la virgola per le quantità.
+  const italian = /^[+-]?\d{1,3}(?:\.\d{3})+,\d+$/.test(raw)
+  if (!italian && !/^[+-]?\d+(?:[.,]\d+)?$/.test(raw)) throw new Error(`${context}: valore numerico non valido (${raw}).`)
+  const n = Number((italian ? raw.replace(/\./g, '') : raw).replace(',', '.'))
+  if (!Number.isFinite(n)) throw new Error(`${context}: valore numerico non valido (${raw}).`)
+  return n
+}
+function familyFromRegionalCode(code: string): string {
+  return (code.match(/^SAR\d{2,4}_([A-Z]+)\./i)?.[1] || '').toUpperCase()
 }
 function zipBaseName(path: string): string {
   const norm = String(path || '').replace(/\\/g, '/')
@@ -497,16 +543,64 @@ type ParsedAnalisi = {
   note: string
 }
 
-async function parseOfficialRegionalZip(file: File): Promise<{ articoli: ParsedArticolo[]; analisi: ParsedAnalisi[]; artFile: string; anaFile: string }> {
+async function parseOfficialRegionalZip(file: File, expectedYear?: number): Promise<{ articoli: ParsedArticolo[]; analisi: ParsedAnalisi[]; artFile: string; anaFile: string }> {
   const entries = await unzipEntries(file)
-  const artEntry = entries.find((e) => /anagrafica_articoli_prezzario\.csv$/i.test(zipBaseName(e.name))) || entries.find((e) => /anagrafica/i.test(zipBaseName(e.name)))
-  const anaEntry = entries.find((e) => /analisi_prezzario\.csv$/i.test(zipBaseName(e.name))) || entries.find((e) => /analisi/i.test(zipBaseName(e.name)))
-  if (!artEntry || !anaEntry) throw new Error('Nel pacchetto non trovo i due CSV attesi (anagrafica articoli e analisi prezzario).')
+  const artEntry = entries.find((e) => /(?:anagrafica_articoli_prezzario|prezzario-articolo-20\d{2})\.csv$/i.test(zipBaseName(e.name))) || entries.find((e) => /anagrafica.*\.csv$/i.test(zipBaseName(e.name)))
+  const anaEntry = entries.find((e) => /(?:analisi_prezzario|prezzario-analisi-20\d{2})\.csv$/i.test(zipBaseName(e.name))) || entries.find((e) => /analisi.*\.csv$/i.test(zipBaseName(e.name)))
+  if (!artEntry || !anaEntry) throw new Error('Nel pacchetto non trovo i due CSV ufficiali di articoli e analisi.')
   if (zipBaseName(artEntry.name) === zipBaseName(anaEntry.name)) throw new Error('Il CSV analisi non è stato individuato correttamente nello ZIP.')
 
-  const artRows = parsePipeCsv(decodeBytes(artEntry.data))
-  const anaRows = parsePipeCsv(decodeBytes(anaEntry.data))
+  const artCsv = parsePipeCsv(decodeBytes(artEntry.data))
+  const anaCsv = parsePipeCsv(decodeBytes(anaEntry.data))
+  const artHeader = artCsv.shift() || [], anaHeader = anaCsv.shift() || []
+  const artRows = artCsv, anaRows = anaCsv
+  const newArt = artHeader.map(csvHeaderKey).includes('tipologia')
+  const newAna = anaHeader.map(csvHeaderKey).includes('codice dettaglio')
+  if (newArt || newAna || /prezzario-articolo-20\d{2}\.csv$/i.test(zipBaseName(artEntry.name))) {
+    const [ac, , ach, asub, ad, au, ap] = requiredColumns(artHeader, ['Codice', 'Tipologia', 'Capitolo', 'Sottocapitolo', 'Articolo', 'Unità di misura', 'Prezzo'], 'CSV articoli')
+    const [np, ne, , nu, nq, npr, ni] = requiredColumns(anaHeader, ['Codice analisi', 'Codice dettaglio', 'Commento', 'Unità di misura', 'Quantità', 'Prezzo unitario', 'Importo'], 'CSV analisi')
+    const articoli: ParsedArticolo[] = []
+    const artMap = new Map<string, ParsedArticolo>()
+    for (const r of artRows) {
+      const codice = trimText(r[ac]), descrizione = trimText(r[ad])
+      const famiglia = familyFromRegionalCode(codice)
+      if (!codice || !descrizione || !famiglia) throw new Error(`CSV articoli: voce non valida (${codice || 'codice mancante'}).`)
+      if (expectedYear && !codice.toUpperCase().startsWith(`SAR${String(expectedYear).slice(-2)}_`) && !codice.toUpperCase().startsWith(`SAR${expectedYear}_`)) throw new Error(`L'articolo ${codice} non corrisponde all'anno ${expectedYear}.`)
+      if (artMap.has(codice)) throw new Error(`CSV articoli: codice duplicato ${codice}.`)
+      const art: ParsedArticolo = {
+        codice_articolo: codice, descrizione, um: trimText(r[au]),
+        prezzo: officialNumber(r[ap], `Prezzo ${codice}`),
+        famiglia, capitolo: trimText(r[ach]), sottocapitolo: trimText(r[asub]),
+        progressivo_articolo: progressivoFromCode(codice), note: '', attivo: '1'
+      }
+      articoli.push(art); artMap.set(codice, art)
+    }
+    const analisi: ParsedAnalisi[] = [], orderMap = new Map<string, number>()
+    for (const r of anaRows) {
+      const codiceParent = trimText(r[np]), codiceElemento = trimText(r[ne])
+      // Totali, percentuali e separatori del file regionale non sono componenti.
+      if (!codiceParent && !codiceElemento) continue
+      const art = artMap.get(codiceElemento)
+      if (!artMap.has(codiceParent) || !art) throw new Error(`CSV analisi: riferimento non trovato (${codiceParent} / ${codiceElemento}).`)
+      const ordine = (orderMap.get(codiceParent) || 0) + 1
+      orderMap.set(codiceParent, ordine)
+      const context = `${codiceParent} / ${codiceElemento}, riga ${ordine}`
+      analisi.push({
+        codice_articolo_parent: codiceParent, ordine_riga: ordine,
+        categoria: normalizeCategory(inferCategory(art.famiglia, codiceElemento, art.descrizione)),
+        codice_elemento: codiceElemento, descrizione_elemento: art.descrizione,
+        um: trimText(r[nu]) || art.um,
+        quantita: officialNumber(r[nq], `Quantità ${context}`),
+        prezzo_unitario: officialNumber(r[npr], `Prezzo unitario ${context}`),
+        importo: officialNumber(r[ni], `Importo ${context}`), note: ''
+      })
+    }
+    if (!articoli.length || !analisi.length) throw new Error('Prezzario vuoto o privo di righe di analisi.')
+    return { articoli, analisi, artFile: zipBaseName(artEntry.name), anaFile: zipBaseName(anaEntry.name) }
+  }
 
+  // Compatibilità con il tracciato precedente (es. SAR24).
+  if (artHeader.length < 11 || anaHeader.length < 5) throw new Error('Tracciato CSV precedente non riconosciuto.')
   const articoli: ParsedArticolo[] = artRows.map((r) => {
     const codice = trimText(r[0])
     const famiglia = trimText(r[1]).toUpperCase()
@@ -552,6 +646,23 @@ async function parseOfficialRegionalZip(file: File): Promise<{ articoli: ParsedA
   }).filter((r) => !!r.codice_articolo_parent && !!r.codice_elemento)
 
   return { articoli, analisi, artFile: zipBaseName(artEntry.name), anaFile: zipBaseName(anaEntry.name) }
+}
+
+async function regionalTextLengthWarnings(url: string, rows: Array<Record<string, any>>, label: string): Promise<string[]> {
+  const fields = getFieldMap(await getLayer(url))
+  const warnings: string[] = []
+  for (const [name, field] of Object.entries(fields)) {
+    const limit = Number(field?.length || 0)
+    if (!limit || !fieldTypeName(field).includes('string')) continue
+    let count = 0, max = 0
+    for (const row of rows) {
+      if (row[name] == null) continue
+      const length = sanitizeText(String(row[name])).length
+      if (length > limit) { count++; max = Math.max(max, length) }
+    }
+    if (count) warnings.push(`${label}.${name}: ${count} valori oltre ${limit} caratteri (max ${max}).`)
+  }
+  return warnings
 }
 
 function urlsByType(cfg: any, typeCode: string): { articoliUrl: string; analisiUrl: string } {
@@ -701,6 +812,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     const year = Number(anno)
     const desc = trimText(descrizione)
     if (!file) { setMsg({ text: 'Seleziona un file zip da importare.', ok: false }); return }
+    if (!/\.zip$/i.test(file.name)) { setMsg({ text: 'Carica lo ZIP originale regionale. I file DCF non sono supportati.', ok: false }); return }
     if (!year || year < 2000 || year > 2100) { setMsg({ text: 'Anno non valido.', ok: false }); return }
     if (!desc) { setMsg({ text: 'Indica una descrizione.', ok: false }); return }
     if (typeCode !== '1') { setMsg({ text: 'L\'import del prezzario interno non è ancora disponibile in questo widget.', ok: false }); return }
@@ -712,15 +824,20 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     setSaving(true)
     setProgress('Lettura zip…')
     try {
+      const parsed = await parseOfficialRegionalZip(file, year)
+      if (!parsed.articoli.length || !parsed.analisi.length) throw new Error('Prezzario vuoto o privo di righe di analisi.')
+      setProgress('Verifica lunghezza dei campi…')
+      const lengthWarnings = [
+        ...await regionalTextLengthWarnings(articoliUrl, parsed.articoli, 'Articoli'),
+        ...await regionalTextLengthWarnings(analisiUrl, parsed.analisi, 'Analisi')
+      ]
+      if (lengthWarnings.length && !window.confirm('Alcuni campi della tabella di destinazione sono troppo corti. Il testo eccedente verrà troncato.\n\n' + lengthWarnings.join('\n') + '\n\nContinuare comunque?')) return
       const allRows = importUrl ? await queryRows(importUrl, '1=1', 'anno_prezzario DESC, OBJECTID DESC') : []
       const sameYear = (allRows as ImportRow[]).filter((r) => trimText(r.tipo_prezzario) === typeCode && num(r.anno_prezzario) === year)
       if (sameYear.length) {
         if (!window.confirm(`Esiste già un import ${importTypeLabel(typeCode)} per l'anno ${year}. Sostituirlo?`)) { setSaving(false); setProgress(''); return }
-        setProgress('Eliminazione versione precedente…')
-        for (const row of sameYear) await cleanupImportRow(importUrl, row, cfg)
       }
 
-      const parsed = await parseOfficialRegionalZip(file)
       setProgress('Registrazione import…')
       createdImportId = await addFeatureAndReturnObjectId(importUrl, {
         tipo_prezzario: typeCode,
@@ -733,7 +850,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
         utente_import: String((window as any).__giiUserRole?.username || (window as any).__giiUserRole?.utente || ''),
         articoli_importati: String(parsed.articoli.length),
         analisi_importate: String(parsed.analisi.length),
-        attivo: activateAfterImport ? '1' : '0',
+        attivo: '0',
         note: `Importato da widget il ${new Date().toLocaleString('it-IT')}`
       })
 
@@ -745,8 +862,18 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
       const refreshed = await queryRows(importUrl, '1=1', 'anno_prezzario DESC, OBJECTID DESC') as ImportRow[]
       if (activateAfterImport) await setOnlyOneActiveForType(importUrl, refreshed, typeCode, createdImportId)
+      // Non cancellare l'import precedente prima del completamento di quello nuovo.
+      // Dopo il completamento, un errore di pulizia non deve eliminare il nuovo import.
+      createdImportId = 0
+      let cleanupWarning = ''
+      if (sameYear.length) {
+        setProgress('Eliminazione versione precedente…')
+        try {
+          for (const row of sameYear) await cleanupImportRow(importUrl, row, cfg)
+        } catch (e: any) { cleanupWarning = ' Attenzione: eliminazione della versione precedente non completata: ' + (e?.message ?? e) }
+      }
       await load()
-      setMsg({ text: `Import completato: ${parsed.articoli.length} articoli e ${parsed.analisi.length} righe di analisi.`, ok: true })
+      setMsg({ text: `Import completato: ${parsed.articoli.length} articoli e ${parsed.analisi.length} righe di analisi.${cleanupWarning}`, ok: !cleanupWarning })
       setFile(null)
       setProgress('')
     } catch (e: any) {
@@ -857,7 +984,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
           </div>
 
           <div style={{ marginTop: 10, padding: '8px 10px', background: '#fff8e1', border: '1px solid #f3d48b', borderRadius: 4, color: '#6b4e00', fontSize: 12, lineHeight: 1.5 }}>
-            <b>Istruzioni:</b> per il <b>prezzario regionale</b> carica lo <b>ZIP originale</b> contenente i due CSV ufficiali <b>SAR24_anagrafica_articoli_prezzario.csv</b> e <b>SAR24_analisi_prezzario.csv</b>.
+            <b>Istruzioni:</b> per il <b>prezzario regionale</b> carica lo <b>ZIP originale</b> contenente i due CSV ufficiali degli articoli e delle analisi (formato 2026 o precedente). Non estrarre i CSV. I file DCF di PriMus non sono supportati.
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 10, flexWrap: 'wrap' }}>
