@@ -4,6 +4,7 @@ export interface Config {
   showTitleSubtitle?: boolean
   showTitleIcon?: boolean
   showTitleDivider?: boolean
+  importUrl?: string
   serviceUrl?: string
   parentTableUrl?: string
   regionalTableUrl?: string

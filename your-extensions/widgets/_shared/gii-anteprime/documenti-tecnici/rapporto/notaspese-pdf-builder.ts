@@ -16,7 +16,7 @@ import { NOTASPESE_BASE_PDF_B64 } from './notaspese-base-pdf'
 
 type NsCategory = 'AT' | 'PR' | 'RU' | 'SL' | 'PF' | 'RA'
 
-type NsSource = 'REGIONE' | 'INTERNO' | 'NUOVI PREZZI'
+type NsSource = 'REGIONE' | 'INTERNO'
 
 type NsDetailRow = {
   objectid: number

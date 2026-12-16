@@ -149,7 +149,8 @@ export default function Setting(props: AllWidgetSettingProps<IMConfig>) {
         <input style={inp} value={cfg.generalDataUrl || ''} onChange={(e) => set('generalDataUrl', e.target.value)} placeholder='https://services2.arcgis.com/.../FeatureServer/0' />
       </div>
 
-      <div style={hint}>Questo widget gestisce l’intero workflow dei Nuovi Prezzi: creazione ELEMENTARE o ANALIZZATA, generazione automatica del codice NPxx_..., composizione con sorgenti REGIONALE / INTERNO / NUOVO PREZZO e lettura di UM / Super Capitoli / Capitoli / Sub Capitoli da GII_DATI_GENERALI.</div>
+      <div style={{marginTop:12}}><label style={lbl}>URL registro annualità prezzari</label><input style={inp} value={cfg.importUrl || ''} onChange={(e) => set('importUrl', e.target.value)} placeholder='GII_IMPORT_PREZZARI/FeatureServer/0' /></div>
+      <div style={hint}>Questo widget gestisce l’intero workflow dei Nuovi Prezzi: creazione ELEMENTARE o ANALIZZATA, generazione automatica del codice CBSMxx_..., composizione con sorgenti REGIONALE / INTERNO e lettura delle UM da GII_DATI_GENERALI e capitolo riservato 9999.</div>
     </div>
   )
 }

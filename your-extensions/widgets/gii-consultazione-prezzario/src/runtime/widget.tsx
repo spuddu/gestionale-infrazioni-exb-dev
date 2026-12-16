@@ -1,14 +1,14 @@
 /** @jsx jsx */
 /** @jsxFrag React.Fragment */
-import { React, jsx, type AllWidgetProps } from 'jimu-core'
+import { React, jsx, getAppStore, type AllWidgetProps } from 'jimu-core'
 import type { IMConfig } from '../config'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
 
 const { Fragment } = React
 const LIST_STEP = 250
 
-type SourceCode = 'REGIONALE' | 'INTERNO' | 'NUOVI_PREZZI' | 'ATTREZZATURE'
-type SourceKind = 'UFFICIALE' | 'NP' | 'PARAMETRO'
+type SourceCode = 'REGIONALE' | 'INTERNO' | 'ATTREZZATURE'
+type SourceKind = 'UFFICIALE' | 'PARAMETRO'
 
 type PrezzarioRow = {
   objectid: number
@@ -20,9 +20,15 @@ type PrezzarioRow = {
   articoliUrl: string
   analisiUrl?: string
   kind: SourceKind
+  activeYear?: number
+  restrictActive?: boolean
 }
 
+const CONTRACT_DETAIL_FIELDS = ['cig', 'rup', 'data_contratto', 'anno_gara', 'fornitore', 'codice_articolo_contrattuale', 'iva_perc'] as const
+
 type VoceRow = {
+  origine?: number
+  riferimenti_contrattuali?: Partial<Record<typeof CONTRACT_DETAIL_FIELDS[number], any>>
   objectid: number
   codice_prezzario: string
   codice_voce: string
@@ -105,8 +111,6 @@ const FAMIGLIA_LABELS: Record<string, string> = {
 }
 
 const FAMIGLIA_ORDER = ['AT', 'PR', 'MA', 'MT', 'RU', 'HR', 'SL', 'PF', 'RA']
-const ORIGINE_LABELS: Record<string, string> = { '1': 'REGIONALE', '2': 'INTERNO', '3': 'NUOVO PREZZO' }
-const MODALITA_LABELS: Record<string, string> = { '1': 'ELEMENTARE', '2': 'ANALIZZATA' }
 
 function loadEsriModule<T = any>(path: string): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -201,54 +205,8 @@ function famigliaSortRank(code: any): number {
 function voceKey(r: Partial<VoceRow> | null | undefined): string {
   if (!r) return ''
   const oid = Number((r as any).objectid || 0)
-  if (oid > 0) return `oid:${oid}`
+  if (oid > 0) return `${String((r as any).codice_prezzario || '')}:oid:${oid}`
   return `cod:${String((r as any).codice_prezzario || '')}::${String((r as any).codice_voce || '')}`
-}
-
-function normalizeCodePart(v: any): string {
-  const s = trimText(v)
-  if (!s) return ''
-  if (/^\d+$/.test(s)) return s.padStart(4, '0')
-  return s.toUpperCase()
-}
-
-function parseNuovoPrezzoCode(codiceVoce: any): { famiglia: string, supercapitolo: string, capitolo: string, sottocapitolo: string } {
-  const s = trimText(codiceVoce)
-  const m = s.match(/^[A-Z]{2}\d{2}_([A-Z]{2})\.(\d{4})\.(\d{4})\.(\d{4})$/i)
-  if (!m) return { famiglia: '', supercapitolo: '', capitolo: '', sottocapitolo: '' }
-  return { famiglia: normalizeCodePart(m[1]), supercapitolo: normalizeCodePart(m[2]), capitolo: normalizeCodePart(m[3]), sottocapitolo: normalizeCodePart(m[4]) }
-}
-
-function capKey(famiglia: any, supercapitolo: any, capitolo: any): string {
-  return [normalizeCodePart(famiglia), normalizeCodePart(supercapitolo), normalizeCodePart(capitolo)].join('|')
-}
-
-function subKey(famiglia: any, supercapitolo: any, capitolo: any, sottocapitolo: any): string {
-  return [normalizeCodePart(famiglia), normalizeCodePart(supercapitolo), normalizeCodePart(capitolo), normalizeCodePart(sottocapitolo)].join('|')
-}
-
-async function queryDatiGeneraliMaps(datiGeneraliUrl: any): Promise<DatiGeneraliMaps> {
-  const rows = await queryAllRows(datiGeneraliUrl, 'tipo_record IN (4,5)', 'codice_famiglia ASC, numero_capitolo ASC, numero_subcapitolo ASC', ['tipo_record', 'codice_famiglia', 'numero_supercapitolo', 'numero_capitolo', 'numero_subcapitolo', 'descrizione_item'])
-  const capitoli: Record<string, string> = {}
-  const sottocapitoli: Record<string, string> = {}
-  rows.forEach((r: any) => {
-    const tipo = Number(r.tipo_record || 0)
-    const famiglia = normalizeCodePart(r.codice_famiglia)
-    const supercapitolo = normalizeCodePart(r.numero_supercapitolo)
-    const capitolo = normalizeCodePart(r.numero_capitolo)
-    const sottocapitolo = normalizeCodePart(r.numero_subcapitolo)
-    const descr = trimText(r.descrizione_item)
-    if (!famiglia || !descr) return
-    if (tipo === 4 && capitolo) {
-      capitoli[capKey(famiglia, supercapitolo, capitolo)] = descr
-      if (!capitoli[capKey(famiglia, '', capitolo)]) capitoli[capKey(famiglia, '', capitolo)] = descr
-    }
-    if (tipo === 5 && capitolo && sottocapitolo) {
-      sottocapitoli[subKey(famiglia, supercapitolo, capitolo, sottocapitolo)] = descr
-      if (!sottocapitoli[subKey(famiglia, '', capitolo, sottocapitolo)]) sottocapitoli[subKey(famiglia, '', capitolo, sottocapitolo)] = descr
-    }
-  })
-  return { capitoli, sottocapitoli }
 }
 
 async function queryAllRows(urlRaw: any, where = '1=1', orderBy?: string, outFields?: string[]): Promise<any[]> {
@@ -316,8 +274,6 @@ function buildSources(cfg: any): PrezzarioRow[] {
   if (regUrl) out.push({ objectid: 1, codice_prezzario: 'REGIONALE', titolo_prezzario: 'Prezzario regionale', stato_prezzario: 1, articoliUrl: regUrl, analisiUrl: normalizeUrl(cfg.regionaleAnalisiUrl), kind: 'UFFICIALE' })
   const intUrl = normalizeUrl(cfg.internoArticoliUrl)
   if (intUrl) out.push({ objectid: 2, codice_prezzario: 'INTERNO', titolo_prezzario: 'Prezzario interno', stato_prezzario: 1, articoliUrl: intUrl, analisiUrl: normalizeUrl(cfg.internoAnalisiUrl), kind: 'UFFICIALE' })
-  const npUrl = normalizeUrl(cfg.nuoviPrezziUrl)
-  if (npUrl) out.push({ objectid: 3, codice_prezzario: 'NUOVI_PREZZI', titolo_prezzario: 'Nuovi prezzi', stato_prezzario: 1, articoliUrl: npUrl, analisiUrl: normalizeUrl(cfg.nuoviPrezziAnalisiUrl), kind: 'NP' })
   const attUrl = normalizeUrl(cfg.attrezzatureParametriUrl)
   // Nessuna tabella "analisi": il prezzo delle attrezzature è deliberato dal CDA, non scomposto.
   if (attUrl) out.push({ objectid: 4, codice_prezzario: 'ATTREZZATURE', titolo_prezzario: 'Attrezzature (risarcimento Art.30)', stato_prezzario: 1, articoliUrl: attUrl, analisiUrl: undefined, kind: 'PARAMETRO' })
@@ -325,13 +281,13 @@ function buildSources(cfg: any): PrezzarioRow[] {
 }
 
 function getArticleFields(source: PrezzarioRow) {
-  if (source.kind === 'NP') return { code: 'codice_np', year: 'anno_listino', um: 'um', price: 'prezzo', mode: 'modalita_prezzo' }
   if (source.kind === 'PARAMETRO') return { code: 'codice_parametro', year: 'anno_riferimento', um: '', price: 'valore_num', mode: '' }
   return { code: 'codice_articolo', year: 'anno_prezzario', um: 'um', price: 'prezzo', mode: '' }
 }
 
 function buildBaseWhere(source: PrezzarioRow): string {
   if (source.kind === 'PARAMETRO') return "categoria_parametro = 'ATTREZZATURA' AND attivo = 1"
+  if (source.restrictActive) return source.activeYear ? `anno_prezzario = ${source.activeYear} AND attivo = 1` : '1=0'
   return '1=1'
 }
 
@@ -366,11 +322,12 @@ function mapVoceRow(source: PrezzarioRow, r: any): VoceRow {
     descrizione: htmlDecode(r.descrizione),
     unita_misura: isParametro ? 'pz' : trimText(r[af.um]),
     prezzo_unitario: num(r[af.price]),
-    categoria_default: source.kind === 'NP' ? (MODALITA_LABELS[String(r[af.mode] || '')] || '') : (isParametro ? '' : normalizeCategory(r.categoria_default)),
+    categoria_default: isParametro ? '' : normalizeCategory(r.categoria_default),
     selezionabile: 1,
     attivo: (r.attivo == null || r.attivo === '') ? 1 : num(r.attivo),
     anno_riferimento: num(r[af.year]),
-    modalita_prezzo: af.mode ? String(r[af.mode] || '') : ''
+    modalita_prezzo: af.mode ? String(r[af.mode] || '') : '',
+    ...(source.codice_prezzario === 'INTERNO' ? { origine: Number(r.origine || 1), riferimenti_contrattuali: Object.fromEntries(CONTRACT_DETAIL_FIELDS.map(k => [k, r[k]])) } : {})
   }
 }
 
@@ -479,6 +436,11 @@ async function queryVociPage(source: PrezzarioRow, famiglia: string, capitolo: s
   const outFields = source.kind === 'PARAMETRO'
     ? [oidField, af.code, 'descrizione', af.price, 'attivo', af.year, 'categoria_parametro']
     : [oidField, af.code, 'famiglia', 'capitolo', 'sottocapitolo', 'descrizione', af.um, af.price, 'attivo', af.year].concat(af.mode ? [af.mode] : [])
+  if (source.codice_prezzario === 'INTERNO') {
+    const available = new Set((fl.fields || []).map((f: any) => f.name))
+    outFields.push(...CONTRACT_DETAIL_FIELDS.filter(k => available.has(k)))
+    if(available.has('origine'))outFields.push('origine')
+  }
   let total = 0
   try {
     if (typeof fl.queryFeatureCount === 'function') {
@@ -512,26 +474,6 @@ async function queryAnalisi(source: PrezzarioRow, voce: VoceRow | null): Promise
   if (!source.analisiUrl || !voce?.codice_voce) return []
   const fl = await getLayer(source.analisiUrl)
   const fields = new Set(((fl?.fields || []) as any[]).map((f: any) => String(f?.name || '')))
-
-  if (source.kind === 'NP') {
-    const where = fields.has('objectid_np_parent') ? `objectid_np_parent = ${num(voce.objectid)}` : `codice_np_parent = '${esc(voce.codice_voce)}'`
-    const requested = ['objectid_np_parent', 'codice_np_parent', 'ordine_riga', 'origine_riga', 'codice_sorgente', 'descrizione_snapshot', 'quantita', 'prezzo_unitario', 'importo', 'attivo']
-    const orderBy = fields.has('ordine_riga') ? 'ordine_riga ASC, OBJECTID ASC' : 'OBJECTID ASC'
-    const rows = await queryAllRows(source.analisiUrl, where, orderBy, requested.filter((f) => fields.has(f)))
-    return rows.map((r: any) => ({
-      objectid: Number(r.objectid || 0),
-      codice_prezzario: source.codice_prezzario,
-      codice_voce: String(r.codice_np_parent || voce.codice_voce || ''),
-      codice_analisi: String(r.codice_np_parent || voce.codice_voce || ''),
-      codice_elemento: String(r.codice_sorgente || ''),
-      descrizione_elemento: htmlDecode(r.descrizione_snapshot) || '',
-      categoria_costo: ORIGINE_LABELS[String(r.origine_riga || '')] || '',
-      quantita: num(r.quantita),
-      prezzo_unitario: num(r.prezzo_unitario),
-      importo: num(r.importo),
-      attivo: (r.attivo == null || r.attivo === '') ? 1 : num(r.attivo)
-    }))
-  }
 
   const candidateWheres = [
     fields.has('codice_articolo_parent') ? `codice_articolo_parent = '${esc(voce.codice_voce)}'` : '',
@@ -760,12 +702,42 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
       document.removeEventListener('visibilitychange', reread)
     }
   }, [])
+  const [activeYears,setActiveYears] = React.useState<Record<string,number>>({})
+  const [registryError,setRegistryError] = React.useState('')
+  const [refreshVersion,setRefreshVersion]=React.useState(0)
+  React.useEffect(()=>{
+    const refresh=()=>setRefreshVersion(x=>x+1)
+    const currentPage=()=>String(getAppStore()?.getState?.()?.appRuntimeInfo?.currentPageId || '')
+    let lastPage=currentPage()
+    const unsub=getAppStore()?.subscribe?.(()=>{const page=currentPage();if(page!==lastPage){lastPage=page;refresh()}})
+    window.addEventListener('hashchange',refresh);window.addEventListener('gii:prezzari-updated',refresh);window.addEventListener('gii:np-updated',refresh)
+    return ()=>{unsub?.();window.removeEventListener('hashchange',refresh);window.removeEventListener('gii:prezzari-updated',refresh);window.removeEventListener('gii:np-updated',refresh)}
+  },[])
+  React.useEffect(()=>{
+    if(!cfg.onlyActiveAnnualities)return
+    let cancelled=false
+    const hash=window.location.hash
+    // Non interrogare il registro in anticipo se il browser nota spese non è visibile.
+    const page=String(getAppStore()?.getState?.()?.appRuntimeInfo?.currentPageId || '')
+    if(cfg.browserPageId && (page ? page!==cfg.browserPageId : !hash.includes(cfg.browserPageId)))return
+    setActiveYears({});setRegistryError('')
+    void (async()=>{
+      try{
+        if(!cfg.importUrl)throw new Error('URL registro annualità non configurato.')
+        const records=await queryAllRows(cfg.importUrl,'attivo = 1','anno_prezzario DESC',['tipo_prezzario','anno_prezzario','attivo'])
+        const years:Record<string,number>={}
+        for(const row of records){const type=String(row.tipo_prezzario)==='1'?'REGIONALE':String(row.tipo_prezzario)==='2'?'INTERNO':'';const y=Number(row.anno_prezzario);if(!type || !Number.isInteger(y)||y<2000||y>2099)continue;if(years[type])throw new Error('Più annualità attive per lo stesso prezzario.');years[type]=y}
+        if(!cancelled)setActiveYears(years)
+      }catch(e:any){if(!cancelled)setRegistryError('Impossibile verificare le annualità attive: '+(e?.message ?? e))}
+    })()
+    return ()=>{cancelled=true}
+  },[cfg.onlyActiveAnnualities,cfg.importUrl,cfg.browserPageId,refreshVersion])
   const sources = React.useMemo(() => {
-    const all = buildSources(cfg)
+    const all = buildSources(cfg).map(source=>cfg.onlyActiveAnnualities && source.kind==='UFFICIALE'?{...source,restrictActive:true,activeYear:activeYears[source.codice_prezzario]}:source)
     if (forcedSourceCode) return all
     if (excludedSourceCode) return all.filter((s) => s.codice_prezzario !== excludedSourceCode)
     return all
-  }, [cfg.regionaleArticoliUrl, cfg.regionaleAnalisiUrl, cfg.internoArticoliUrl, cfg.internoAnalisiUrl, cfg.nuoviPrezziUrl, cfg.nuoviPrezziAnalisiUrl, cfg.attrezzatureParametriUrl, forcedSourceCode, excludedSourceCode])
+  }, [cfg.regionaleArticoliUrl, cfg.regionaleAnalisiUrl, cfg.internoArticoliUrl, cfg.internoAnalisiUrl, cfg.attrezzatureParametriUrl, forcedSourceCode, excludedSourceCode, cfg.onlyActiveAnnualities, activeYears, refreshVersion])
   const title = String(cfg.title || 'GII - Consultazione Prezzario')
   const titleColor = String(cfg.titleColor || '#1F4E79')
   const titleFontSize = Number(cfg.titleFontSize || 15)
@@ -827,7 +799,6 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const [search, setSearch] = React.useState('')
   const [selectedRow, setSelectedRow] = React.useState<VoceRow | null>(null)
   const [analisiRows, setAnalisiRows] = React.useState<AnalisiRow[]>([])
-  const [dgMaps, setDgMaps] = React.useState<DatiGeneraliMaps>({ capitoli: {}, sottocapitoli: {} })
   const [cartSig, setCartSig] = React.useState(0)
 
   React.useEffect(() => {
@@ -950,21 +921,6 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
   React.useEffect(() => {
     let cancel = false
-    const run = async () => {
-      if (selectedCode !== 'NUOVI_PREZZI') { setDgMaps({ capitoli: {}, sottocapitoli: {} }); return }
-      try {
-        const maps = await queryDatiGeneraliMaps(cfg.datiGeneraliUrl)
-        if (!cancel) setDgMaps(maps)
-      } catch {
-        if (!cancel) setDgMaps({ capitoli: {}, sottocapitoli: {} })
-      }
-    }
-    void run()
-    return () => { cancel = true }
-  }, [selectedCode, cfg.datiGeneraliUrl])
-
-  React.useEffect(() => {
-    let cancel = false
     const reqId = ++summaryReqRef.current
     const run = async () => {
       const source = sources.find((s) => s.codice_prezzario === selectedCode) || null
@@ -989,24 +945,8 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const hierarchy = React.useMemo(() => buildHierarchy(summaryRows), [summaryRows])
   const treeTotal = React.useMemo(() => summaryRows.reduce((sum, r) => sum + num(r.count), 0), [summaryRows])
 
-  const formatCapitoloLabel = React.useCallback((famiglia: any, capitolo: any, codiceVoce?: any) => {
-    const fam = normalizeCodePart(famiglia)
-    const cap = normalizeCodePart(capitolo)
-    if (!fam || !cap || selectedCode !== 'NUOVI_PREZZI') return trimText(capitolo) || '<nessuna>'
-    const parsed = parseNuovoPrezzoCode(codiceVoce)
-    const label = dgMaps.capitoli[capKey(fam, parsed.supercapitolo, cap)] || dgMaps.capitoli[capKey(fam, '', cap)]
-    return label || (trimText(capitolo) || '<nessuna>')
-  }, [dgMaps, selectedCode])
-
-  const formatSottocapitoloLabel = React.useCallback((famiglia: any, capitolo: any, sottocapitolo: any, codiceVoce?: any) => {
-    const fam = normalizeCodePart(famiglia)
-    const cap = normalizeCodePart(capitolo)
-    const sub = normalizeCodePart(sottocapitolo)
-    if (!fam || !cap || !sub || selectedCode !== 'NUOVI_PREZZI') return trimText(sottocapitolo) || '<nessuna>'
-    const parsed = parseNuovoPrezzoCode(codiceVoce)
-    const label = dgMaps.sottocapitoli[subKey(fam, parsed.supercapitolo, cap, sub)] || dgMaps.sottocapitoli[subKey(fam, '', cap, sub)]
-    return label || (trimText(sottocapitolo) || '<nessuna>')
-  }, [dgMaps, selectedCode])
+  const formatCapitoloLabel = React.useCallback((_famiglia:any,capitolo:any,_codiceVoce?:any)=>trimText(capitolo)||'<nessuna>',[])
+  const formatSottocapitoloLabel = React.useCallback((_famiglia:any,_capitolo:any,sottocapitolo:any,_codiceVoce?:any)=>trimText(sottocapitolo)||'<nessuna>',[])
 
   const superItems = React.useMemo(() => {
     return hierarchy
@@ -1071,7 +1011,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
   React.useEffect(() => {
     const onNpUpdated = () => {
-      if (selectedCode !== 'NUOVI_PREZZI') return
+      if (selectedCode !== 'INTERNO') return
       void loadListPage(false)
     }
     window.addEventListener('gii:np-updated', onNpUpdated as EventListener)
@@ -1109,7 +1049,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const hasLevelSelection = !!selectedFamiglia || !!selectedCapitolo || !!selectedSottocapitolo || levelMode !== 'STRUTTURA'
 
   React.useEffect(() => {
-    ;(window as any).__giiPrezzarioSelectedRow = selectedRow && selectedPrezzario ? {
+    ;(window as any).__giiPrezzarioSelectedRow = selectedRow && selectedPrezzario && num(selectedRow.attivo)===1 && (!selectedPrezzario.restrictActive || selectedPrezzario.activeYear===selectedRow.anno_riferimento) ? {
       codice_prezzario: selectedPrezzario.codice_prezzario,
       codice_voce: selectedRow.codice_voce,
       famiglia: selectedRow.famiglia || '',
@@ -1310,6 +1250,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
           />
         </div>
         {!sources.length ? <div className='gcp-msg gcp-msg-err'>Configura gli URL delle tabelle nel setting del widget.</div> : null}
+        {registryError && <div role='alert' style={{color:'#a51d20',padding:8}}>{registryError}</div>}
         {msg && <div className={`gcp-msg ${msg.ok ? 'gcp-msg-ok' : 'gcp-msg-err'}`}>{msg.text}</div>}
 
         <div className='gcp-toolbar'>
@@ -1511,11 +1452,11 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                   {rows.length === 0 ? (
                     <tr><td colSpan={4} className='gcp-empty'>{loadingRows ? 'Caricamento…' : 'Nessuna voce.'}</td></tr>
                   ) : rows.map((r) => {
-                    const isInactive = selectedPrezzario?.codice_prezzario === 'NUOVI_PREZZI' && num(r.attivo) !== 1
+                    const isInactive = num(r.attivo) !== 1
                     const isInCart = cartCodes.has(r.codice_voce)
                     return (
                     <tr key={voceKey(r)} className={`gcp-list-row ${voceKey(selectedRow) === voceKey(r) ? 'sel' : ''} ${isInactive ? 'gcp-row-inactive' : ''} ${isInCart ? 'gcp-row-incart' : ''}`} onClick={() => setSelectedRow(r)}>
-                      <td>{selectedCode === 'ATTREZZATURE' ? (<><b>{r.descrizione}</b><div className='gcp-muted'>{r.codice_voce}</div></>) : (<><b>{r.codice_voce}</b><div className='gcp-muted'>{famigliaLabel(r.famiglia)}</div>{selectedCode === 'NUOVI_PREZZI' ? <div className='gcp-muted'>{formatCapitoloLabel(r.famiglia, r.capitolo, r.codice_voce)} · {formatSottocapitoloLabel(r.famiglia, r.capitolo, r.sottocapitolo, r.codice_voce)}</div> : null}</>)}</td>
+                      <td>{selectedCode === 'ATTREZZATURE' ? (<><b>{r.descrizione}</b><div className='gcp-muted'>{r.codice_voce}</div></>) : (<><b>{r.codice_voce}</b><div className='gcp-muted'>{famigliaLabel(r.famiglia)}</div>{selectedCode === 'INTERNO' && r.origine===2 ? <div className='gcp-muted'>Elaborata nel GII</div> : null}</>)}</td>
                       <td title={r.descrizione || ''}><span className='gcp-desc-short'>{shortenMiddle(r.descrizione, 108, 34)}</span></td>
                       <td>{r.unita_misura || ''}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
@@ -1564,6 +1505,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                     <div style={kvLabelStyle}>Unità misura</div><div>{selectedRow.unita_misura || '—'}</div>
                     <div style={kvLabelStyle}>Prezzo</div><div><span className='gcp-muted' style={{ marginRight: 6 }}>{priceUnitLabel(selectedRow.unita_misura)}</span>{money(selectedRow.prezzo_unitario, 4)}</div>
                     <div style={kvLabelStyle}>Stato</div><div>{num(selectedRow.attivo) === 1 ? 'Attivo' : 'Disattivo'}</div>
+                    {selectedCode==='INTERNO' && <><div style={kvLabelStyle}>Origine</div><div>{selectedRow.origine===2?'Elaborata nel GII':'Caricata da file'}</div></>}
                     <div style={kvLabelStyle}>Ultimo import</div><div>{fmtDate(selectedPrezzario?.data_import) || '—'}</div>
                   </div>
 
@@ -1571,6 +1513,19 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                     <div className='gcp-label' style={{ ...panelHeadStyle, marginBottom: 6 }}>Descrizione completa</div>
                     <div className='gcp-desc'>{selectedRow.descrizione || '—'}</div>
                   </div>
+
+                  {selectedCode === 'INTERNO' && selectedRow.riferimenti_contrattuali && CONTRACT_DETAIL_FIELDS.some(k => selectedRow.riferimenti_contrattuali?.[k] != null && selectedRow.riferimenti_contrattuali?.[k] !== '') ? (
+                    <div>
+                      <div className='gcp-label' style={{ ...panelHeadStyle, marginBottom: 6 }}>Riferimenti contrattuali</div>
+                      <div className='gcp-kv' style={{ overflowWrap: 'anywhere' }}>
+                        {([{ key: 'cig', label: 'CIG' }, { key: 'rup', label: 'RUP' }, { key: 'data_contratto', label: 'Data contratto' }, { key: 'anno_gara', label: 'Anno gara' }, { key: 'fornitore', label: 'Fornitore' }, { key: 'codice_articolo_contrattuale', label: 'Articolo contrattuale' }, { key: 'iva_perc', label: 'IVA' }] as const).map(({key, label}) => {
+                          const v = selectedRow.riferimenti_contrattuali?.[key]
+                          if (v == null || v === '') return null
+                          return <Fragment key={key}><div style={kvLabelStyle}>{label}</div><div>{key === 'data_contratto' ? new Date(v).toLocaleDateString('it-IT', { timeZone: 'UTC' }) : key === 'iva_perc' ? `${Number(v).toLocaleString('it-IT')}%` : String(v)}</div></Fragment>
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
 
                   {selectedPrezzario?.analisiUrl ? (
                     <div>

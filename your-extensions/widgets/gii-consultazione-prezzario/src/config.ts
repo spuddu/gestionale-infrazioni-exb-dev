@@ -8,9 +8,9 @@ export interface Config {
   regionaleAnalisiUrl?: string
   internoArticoliUrl?: string
   internoAnalisiUrl?: string
-  nuoviPrezziUrl?: string
-  nuoviPrezziAnalisiUrl?: string
-  datiGeneraliUrl?: string
+  importUrl?: string
+  onlyActiveAnnualities?: boolean
+  browserPageId?: string
   attrezzatureParametriUrl?: string
   title?: string
   /** Sottotitolo personalizzato. Vuoto = descrizione della card Home. */

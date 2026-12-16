@@ -342,7 +342,6 @@ export default function Setting(props: AllWidgetSettingProps<IMConfig>) {
         <Text k='nsImportPrezzariUrl' label='Tabella import prezzari'/>
         <Text k='nsPrezzarioRegionaleArticoliUrl' label='Tabella articoli prezzario regionale'/>
         <Text k='nsPrezzarioInternoArticoliUrl' label='Tabella articoli prezzario interno'/>
-        <Text k='nsNuoviPrezziUrl' label='Tabella Nuovi Prezzi'/>
         <Text k='nsNotaSpeseDettaglioUrl' label='Nota spese - vista di consultazione (sola lettura)'/>
         <Text k='nsNotaSpeseDettaglioUrlWrite' label='Nota spese - vista editabile (Create/Update, per IT)'/>
         <Text k='nsParametriUrl' label='Tabella parametri nota spese'/>

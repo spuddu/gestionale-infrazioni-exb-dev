@@ -215,7 +215,7 @@ const FAMILY_DESCRIPTIONS: Record<string, string> = {
   SL: 'Semilavorati',
   PF: 'Prodotti finiti'
 }
-const ORIGINI: Record<number, string> = { 1: 'REGIONALE', 2: 'INTERNO', 3: 'NUOVO PREZZO' }
+const ORIGINI: Record<number, string> = { 1: 'REGIONALE', 2: 'INTERNO' }
 const TIPO_RECORD: Record<number, string> = { 1: 'PARAMETRO', 2: 'UM', 3: 'SUPERCAPITOLO', 4: 'CAPITOLO', 5: 'SUBCAPITOLO' }
 const CATEGORY_OPTIONS = ['MANODOPERA', 'NOLO', 'TRASPORTO', 'MATERIALI'] as const
 
@@ -239,8 +239,7 @@ function normalizeOrigin(v: any): number {
   const s = upper(v)
   if (s === 'REGIONALE' || s === 'REGIONE' || s === '1') return 1
   if (s === 'INTERNO' || s === '2') return 2
-  if (s === 'NUOVO_PREZZO' || s === 'NUOVO PREZZO' || s === '3') return 3
-  return num(v) === 3 ? 3 : (num(v) === 2 ? 2 : 1)
+  return num(v) === 2 ? 2 : 1
 }
 function originLabel(v: any): string { return ORIGINI[normalizeOrigin(v)] || 'REGIONALE' }
 
@@ -295,7 +294,7 @@ function deriveCategoryFromFamilyCode(family: any): string {
 }
 function buildCode(year: any, family: any, chapter: any, subchapter: any, progressive: any): string {
   const yy = String(asYear(year)).slice(-2)
-  return `NP${yy}_${familyLabel(family)}.${pad4(chapter)}.${pad4(subchapter)}.${pad4(progressive)}`
+  return `CBSM${yy}_${familyLabel(family)}.${pad4(chapter)}.${pad4(subchapter)}.${pad4(progressive)}`
 }
 function parseProgressivoFromCode(code: any): string {
   const m = String(code || '').trim().match(/\.(\d{4})$/)
@@ -328,8 +327,19 @@ async function queryRows(urlRaw: any, where = '1=1', orderBy = 'OBJECTID DESC'):
   q.outFields = ['*']
   q.returnGeometry = false
   if (orderBy) q.orderByFields = [orderBy]
-  const res = await fl.queryFeatures(q)
-  return (res?.features || []).map((f: any) => ({ ...f.attributes, objectid: Number(f.attributes?.OBJECTID || f.attributes?.objectid || 0) }))
+  const ids = await fl.queryObjectIds(q)
+  const count = await fl.queryFeatureCount(q)
+  if (!Array.isArray(ids) || ids.length !== count) throw new Error('Lettura incompleta della tabella.')
+  const out:any[] = []
+  for(let i=0;i<ids.length;i+=200){
+    const batch = fl.createQuery(); batch.objectIds = ids.slice(i,i+200); batch.outFields=['*']; batch.returnGeometry=false
+    const result = await fl.queryFeatures(batch)
+    if (result.features.length !== batch.objectIds.length) throw new Error('Lettura incompleta dei record.')
+    out.push(...result.features.map((f:any)=>({...f.attributes,objectid:Number(f.attributes?.OBJECTID || f.attributes?.objectid || 0)})))
+  }
+  const fields = orderBy.split(',').map(x=>x.trim().split(/\s+/))
+  out.sort((a,b)=>{for(const [field,dir] of fields){const x=a[field],y=b[field];const d=typeof x==='number' && typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'it',{numeric:true});if(d)return dir==='DESC'?-d:d}return 0})
+  return out
 }
 type SourceDetail = {
   objectid: number,
@@ -344,7 +354,7 @@ async function querySourceDetails(urlRaw: any, objectIds: number[]): Promise<Rec
   const ids = Array.from(new Set((objectIds || []).map((v) => Math.trunc(num(v))).filter((v) => v > 0)))
   if (!urlRaw || !ids.length) return {}
   const fl = await getLayer(urlRaw)
-  const codeField = pickField(fl?.fields || [], ['codice_np', 'codice_voce', 'codice_interno', 'tariffa', 'codice', 'articolo', 'codice_articolo'])
+  const codeField = pickField(fl?.fields || [], ['codice_articolo', 'codice_voce', 'codice_interno', 'tariffa', 'codice', 'articolo', 'codice_articolo'])
   const descField = pickField(fl?.fields || [], ['descrizione', 'descrizione_elemento'])
   const umField = pickField(fl?.fields || [], ['unita_misura', 'um', 'u_m'])
   const priceField = pickField(fl?.fields || [], ['prezzo_unitario', 'prezzo'])
@@ -377,7 +387,7 @@ async function querySourceDetails(urlRaw: any, objectIds: number[]): Promise<Rec
 }
 async function queryLookupOptions(urlRaw: any, searchRaw: string, excludeCode?: string, includeCurrent?: { objectid?: any, code?: any }, limit = 50): Promise<any[]> {
   const fl = await getLayer(urlRaw)
-  const codeField = pickField(fl?.fields || [], ['codice_np', 'codice_voce', 'codice_interno', 'tariffa', 'codice', 'articolo', 'codice_articolo'])
+  const codeField = pickField(fl?.fields || [], ['codice_articolo', 'codice_voce', 'codice_interno', 'tariffa', 'codice', 'articolo', 'codice_articolo'])
   const descField = pickField(fl?.fields || [], ['descrizione', 'descrizione_elemento'])
   const umField = pickField(fl?.fields || [], ['unita_misura', 'um', 'u_m'])
   const priceField = pickField(fl?.fields || [], ['prezzo_unitario', 'prezzo'])
@@ -434,12 +444,12 @@ async function applyAttrs(urlRaw: any, attrs: any, objectid?: number | null): Pr
   const oidField = String(fl?.objectIdField || 'OBJECTID')
   const fieldNames = new Set(((fl?.fields || []) as any[]).map((f: any) => String(f?.name || '')))
   const out: any = {}
-  Object.keys(attrs || {}).forEach((k) => { if (fieldNames.has(k)) out[k] = attrs[k] })
+  Object.keys(attrs || {}).forEach((k) => { if (!fieldNames.has(k)) throw new Error(`Campo non disponibile: ${k}`); const f=fl.fields.find((x:any)=>x.name===k); if(typeof attrs[k]==='string' && f?.length && attrs[k].length>f.length)throw new Error(`Campo ${k}: lunghezza oltre ${f.length}.`); out[k] = attrs[k] })
   if (objectid != null) out[oidField] = Number(objectid)
   const payload = objectid != null ? { updateFeatures: [{ attributes: out }] } : { addFeatures: [{ attributes: out }] }
   const res = await fl.applyEdits(payload as any)
   const r = objectid != null ? res?.updateFeatureResults?.[0] : res?.addFeatureResults?.[0]
-  if (r?.error) throw new Error(r.error.message || 'Salvataggio non riuscito.')
+  if (!r || r.error) throw new Error(r?.error?.message || 'Salvataggio non riuscito.')
   return Number(r?.objectId || objectid || 0)
 }
 async function applyAttrsBatch(urlRaw: any, updates: Array<{ objectid: number, attrs: any }>): Promise<void> {
@@ -470,10 +480,14 @@ async function deleteObjectIds(urlRaw: any, objectIds: number[]): Promise<void> 
   }
 }
 async function recomputeParentPrice(parentUrl: string, detailUrl: string, parentCode: string): Promise<number> {
-  const rows = await queryRows(detailUrl, `codice_np_parent = '${esc(parentCode)}'`, 'ordine_riga ASC, OBJECTID ASC')
+  const rows = await queryRows(detailUrl, `codice_articolo_parent = '${esc(parentCode)}'`, 'ordine_riga ASC, OBJECTID ASC')
   const total = round(rows.reduce((s: any, r: any) => s + num(r.importo), 0), 4)
-  const parent = (await queryRows(parentUrl, `codice_np = '${esc(parentCode)}'`, 'OBJECTID DESC'))[0]
-  if (parent?.objectid) await applyAttrs(parentUrl, { prezzo: total }, Number(parent.objectid))
+  const parent = (await queryRows(parentUrl, `codice_articolo = '${esc(parentCode)}' AND origine = 2`, 'OBJECTID DESC'))[0]
+  if (parent?.objectid) {
+    // An analysed draft cannot be used until it has at least one component.
+    const wasDraft = isAnalysedNote(parent.note) && num(parent.prezzo) === 0 && num(parent.attivo) === 0
+    await applyAttrs(parentUrl, { prezzo: total, ...(rows.length === 0 ? { attivo:0 } : wasDraft ? { attivo:1 } : {}) }, Number(parent.objectid))
+  }
   return total
 }
 
@@ -481,7 +495,7 @@ function maxLineOrder(rows: any[]): number {
   return rows.reduce((m: number, r: any) => Math.max(m, Math.trunc(num(r?.ordine))), 0)
 }
 async function resequenceLineOrders(detailUrl: string, parentCode: string): Promise<void> {
-  const ordered = await queryRows(detailUrl, `codice_np_parent = '${esc(parentCode)}'`, 'ordine_riga ASC, OBJECTID ASC')
+  const ordered = await queryRows(detailUrl, `codice_articolo_parent = '${esc(parentCode)}'`, 'ordine_riga ASC, OBJECTID ASC')
   for (let i = 0; i < ordered.length; i++) {
     const row = ordered[i]
     const nextOrder = i + 1
@@ -502,18 +516,44 @@ function nextProgressiveFromRows(rows: any[], year: any, family: any, chapter: a
     if (familyLabel(r.famiglia) !== fam) return
     if (pad4(r.capitolo) !== cap) return
     if (pad4(r.sottocapitolo) !== sub) return
-    const prog = num(r.progressivo_voce || r.progressivo_prezzo || parseProgressivoFromCode(r.codice_voce || r.codice_np))
+    const prog = num(r.progressivo_voce || r.progressivo_articolo || parseProgressivoFromCode(r.codice_voce || r.codice_articolo))
     if (prog > maxProg) maxProg = prog
   })
-  return pad4(maxProg + 1)
+  return maxProg>=9999?'':pad4(maxProg+1)
 }
 
-async function countInternalReferences(detailUrl: string, sourceObjectId: number, excludeParentCode?: string): Promise<number> {
-  if (!detailUrl || !sourceObjectId) return 0
-  const clauses = [`origine_riga = '3'`, `objectid_sorgente = ${Math.trunc(num(sourceObjectId))}`]
-  if (excludeParentCode) clauses.push(`codice_np_parent <> '${esc(excludeParentCode)}'`)
-  const rows = await queryRows(detailUrl, clauses.join(' AND '), 'OBJECTID ASC')
-  return rows.length
+async function countInternalReferences(detailUrl: string, sourceCode:string): Promise<number> {
+  if (!detailUrl || !sourceCode) return 0
+  const fl = await getLayer(detailUrl), q=fl.createQuery()
+  q.where=`codice_elemento = '${esc(sourceCode)}' AND codice_articolo_parent <> '${esc(sourceCode)}'`
+  return await fl.queryFeatureCount(q)
+}
+const ANALYSIS_MARKER = '[GII:ANALISI]'
+function isAnalysedNote(note:any):boolean { return String(note||'').startsWith(ANALYSIS_MARKER) }
+function userNote(note:any):string { const s=String(note||''); return isAnalysedNote(s)?s.slice(ANALYSIS_MARKER.length).trim():s }
+function storedNote(note:any,mode:number):string { const value=userNote(note).trim(); const result=mode===2?`${ANALYSIS_MARKER}${value?' '+value:''}`:value; if(result.length>4000)throw new Error('Note troppo lunghe.'); return result }
+async function internalRegistration(url:string,year:number):Promise<any> {
+  if (!url) throw new Error('Configurare il registro dei prezzari.')
+  const found=await queryRows(url,`tipo_prezzario = '2' AND anno_prezzario = ${year}`)
+  if(found.length>1)throw new Error('Più registrazioni per la stessa annualità interna.')
+  if(found.length)return found[0]
+  const active=await queryRows(url,"tipo_prezzario = '2' AND attivo = 1")
+  const oid=await applyAttrs(url,{tipo_prezzario:'2',anno_prezzario:year,descrizione_import:`Prezzario interno ${year}`,data_import:Date.now(),utente_import:String((window as any).__giiUserRole?.username || ''),articoli_importati:0,analisi_importate:0,attivo:active.length?0:1,stato_import:active.length?'2':'1',note:'Annualità creata nel GII.'})
+  if(!oid)throw new Error('Registrazione annualità non riuscita.')
+  return {objectid:oid,anno_prezzario:year}
+}
+async function refreshRegistration(url:string,articleUrl:string,analysisUrl:string,year:number):Promise<void>{
+  const meta=await internalRegistration(url,year)
+  const art=await getLayer(articleUrl),ana=await getLayer(analysisUrl)
+  const q=(fl:any)=>{const a=fl.createQuery();a.where=`anno_prezzario = ${year}`;return a}
+  const [artCount,anaCount]=await Promise.all([art.queryFeatureCount(q(art)),ana.queryFeatureCount(q(ana))])
+  await applyAttrs(url,{articoli_importati:artCount,analisi_importate:anaCount},meta.objectid)
+  try{window.dispatchEvent(new CustomEvent('gii:prezzari-updated'))}catch{}
+}
+async function assertNoCircularReference(url:string,parentCode:string,componentCode:string):Promise<void>{
+  if (!/^CBSM/i.test(componentCode))return
+  const visited=new Set<string>(), stack=[componentCode]
+  while(stack.length){const code=stack.pop()!;if(code===parentCode)throw new Error('Riferimento circolare nelle analisi.');if(visited.has(code))continue;visited.add(code);const list=await queryRows(url,`codice_articolo_parent = '${esc(code)}'`);for(const row of list)if(/^CBSM/i.test(row.codice_elemento))stack.push(String(row.codice_elemento))}
 }
 
 const styles = `
@@ -600,8 +640,8 @@ function emptyParentForm() {
     modalita_voce: 1,
     anno_listino: y,
     famiglia: '',
-    capitolo: '',
-    sottocapitolo: '',
+    capitolo: '9999',
+    sottocapitolo: '0001',
     progressivo_voce: '0001'
   } as any
 }
@@ -629,20 +669,26 @@ function emptyLineForm(parentCode = '') {
 function mapParentRow(r: any) {
   return {
     ...r,
-    codice_voce: String(r.codice_np || ''),
+    codice_voce: String(r.codice_articolo || ''),
     unita_misura: String(r.um || ''),
     prezzo_unitario: r.prezzo,
-    modalita_voce: r.modalita_prezzo,
-    progressivo_voce: String(r.progressivo_prezzo || '')
+    anno_listino: r.anno_prezzario,
+    modalita_voce: isAnalysedNote(r.note) ? 2 : 1,
+    capitolo: String(r.codice_articolo||'').split('.')[1] || '',
+    sottocapitolo: String(r.codice_articolo||'').split('.')[2] || '',
+    note: userNote(r.note),
+    progressivo_voce: String(r.progressivo_articolo || '')
   }
 }
 function mapLineRow(r: any) {
   return {
     ...r,
-    codice_voce_parent: String(r.codice_np_parent || ''),
-    codice_riferimento: String(r.codice_sorgente || ''),
-    descrizione: String(r.descrizione_snapshot || ''),
-    unita_misura: String(r.um_snapshot || ''),
+    codice_voce_parent: String(r.codice_articolo_parent || ''),
+    codice_riferimento: String(r.codice_elemento || ''),
+    descrizione: String(r.descrizione_elemento || ''),
+    unita_misura: String(r.um || ''),
+    origine_riga: /^SAR/i.test(String(r.codice_elemento)) ? 1 : 2,
+    famiglia_sorgente: String(r.codice_elemento||'').split('_')[1]?.split('.')[0] || '',
     ordine: r.ordine_riga
   }
 }
@@ -654,6 +700,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const regionalTableUrl = String(cfg.regionalTableUrl || '').trim()
   const internalTableUrl = String(cfg.internalTableUrl || '').trim()
   const generalDataUrl = String(cfg.generalDataUrl || '').trim()
+  const importUrl = String(cfg.importUrl || '').trim()
   const title = String(cfg.title || 'GII - Analisi Nuovi Prezzi')
   const titleColor = String(cfg.titleColor || '#1F4E79')
   const titleFontSize = Number(cfg.titleFontSize || 15)
@@ -665,6 +712,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const recordsCardBackgroundColor = String(cfg.recordsCardBackgroundColor || '#f5f9ff')
 
   const [parents, setParents] = React.useState<any[]>([])
+  const [allCodes, setAllCodes] = React.useState<any[]>([])
   const [selectedParent, setSelectedParent] = React.useState('')
   const [rows, setRows] = React.useState<any[]>([])
   const [selectedLineId, setSelectedLineId] = React.useState<number | null>(null)
@@ -770,35 +818,8 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     const contains = umOptions.filter((um) => !um.toLowerCase().startsWith(q) && um.toLowerCase().includes(q))
     return [...starts, ...contains]
   }, [umOptions, parentForm.unita_misura])
-  const chapterRecords = React.useMemo(() => {
-    const fam = normalizeFamily(parentForm.famiglia)
-    const rows = activeGeneralDataRows
-      .filter((r: any) => normalizeTipoRecord(r.tipo_record) === 4 && normalizeFamily(r.codice_famiglia) === fam)
-      .map((r: any) => ({
-        code: pad4(r.numero_capitolo || r.codice_item),
-        label: String(r.descrizione_item || ''),
-        order: num(r.ordine)
-      }))
-      .filter((r: any) => !!r.code && r.code !== '0000')
-      .sort((a: any, b: any) => (a.order - b.order) || a.code.localeCompare(b.code))
-    if (rows.length) return rows
-    return uniqueSortedCodes(parents.filter((p: any) => normalizeFamily(p.famiglia) === fam).map((p: any) => p.capitolo)).map((code, idx) => ({ code, label: '', order: idx + 1 }))
-  }, [activeGeneralDataRows, parentForm.famiglia, parents])
-  const subchapterRecords = React.useMemo(() => {
-    const fam = normalizeFamily(parentForm.famiglia)
-    const cap = pad4(parentForm.capitolo)
-    const rows = activeGeneralDataRows
-      .filter((r: any) => normalizeTipoRecord(r.tipo_record) === 5 && normalizeFamily(r.codice_famiglia) === fam && pad4(r.numero_capitolo) === cap)
-      .map((r: any) => ({
-        code: pad4(r.numero_subcapitolo || r.codice_item),
-        label: String(r.descrizione_item || ''),
-        order: num(r.ordine)
-      }))
-      .filter((r: any) => !!r.code)
-      .sort((a: any, b: any) => (a.order - b.order) || a.code.localeCompare(b.code))
-    if (rows.length) return rows
-    return uniqueSortedCodes(parents.filter((p: any) => normalizeFamily(p.famiglia) === fam && pad4(p.capitolo) === cap).map((p: any) => p.sottocapitolo)).map((code, idx) => ({ code, label: '', order: idx + 1 }))
-  }, [activeGeneralDataRows, parentForm.famiglia, parentForm.capitolo, parents])
+  const chapterRecords = React.useMemo(() => [{code:'9999',label:'Nuovi prezzi',order:1}], [])
+  const subchapterRecords = React.useMemo(() => [{code:'0001',label:'Elaborazioni GII',order:1}], [])
   const chapterOptions = React.useMemo(() => chapterRecords.map((r: any) => r.code), [chapterRecords])
   const subchapterOptions = React.useMemo(() => subchapterRecords.map((r: any) => r.code), [subchapterRecords])
   const chapterRecordsForEdit = React.useMemo(() => {
@@ -928,7 +949,9 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
   const loadParents = React.useCallback(async (preferredSelection?: string) => {
     if (!parentTableUrl) { setParents([]); return }
-    const rr = (await queryRows(parentTableUrl, '1=1', 'codice_np ASC, OBJECTID ASC')).map(mapParentRow)
+    const all = (await queryRows(parentTableUrl, '1=1', 'codice_articolo ASC, OBJECTID ASC')).map(mapParentRow)
+    setAllCodes(all)
+    const rr = all.filter((x:any)=>Number(x.origine)===2)
     setParents(rr)
     const wanted = String(preferredSelection != null ? preferredSelection : selectedParentRef.current || '')
     if (!wanted) return
@@ -939,6 +962,12 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     if (preferredSelection == null && selectedParentRef.current) setSelectedParent('')
   }, [parentTableUrl])
 
+  React.useEffect(()=>{
+    const refresh=()=>{if(!parentEditing&&!lineEditing)void loadParents().catch(e=>setMsg({text:String(e?.message||e),ok:false}))}
+    window.addEventListener('hashchange',refresh)
+    return ()=>window.removeEventListener('hashchange',refresh)
+  },[loadParents,parentEditing,lineEditing])
+
   const loadGeneralData = React.useCallback(async () => {
     if (!generalDataUrl) { setGeneralDataRows([]); return }
     const rr = await queryRows(generalDataUrl, '1=1', 'tipo_record ASC, ordine ASC, codice_item ASC, OBJECTID ASC')
@@ -948,35 +977,8 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const loadLines = React.useCallback(async (preferredSelection?: string) => {
     const parentCode = String(preferredSelection != null ? preferredSelection : selectedParentRef.current || '')
     if (!serviceUrl || !parentCode) { setRows([]); return }
-    const baseRows = (await queryRows(serviceUrl, `codice_np_parent = '${esc(parentCode)}'`, 'ordine_riga ASC, OBJECTID ASC')).map(mapLineRow)
-    const regionalIds = baseRows.filter((r: any) => normalizeOrigin(r.origine_riga) === 1).map((r: any) => Number(r.objectid_sorgente || 0))
-    const internalIds = baseRows.filter((r: any) => normalizeOrigin(r.origine_riga) === 2).map((r: any) => Number(r.objectid_sorgente || 0))
-    const parentIds = baseRows.filter((r: any) => normalizeOrigin(r.origine_riga) === 3).map((r: any) => Number(r.objectid_sorgente || 0))
-    const [regionalDetails, internalDetails, parentDetails] = await Promise.all([
-      querySourceDetails(regionalTableUrl, regionalIds),
-      querySourceDetails(internalTableUrl, internalIds),
-      querySourceDetails(parentTableUrl, parentIds)
-    ])
-    const rr = baseRows.map((r: any) => {
-      const oid = Number(r.objectid_sorgente || 0)
-      const current = normalizeOrigin(r.origine_riga) === 1
-        ? regionalDetails[oid]
-        : normalizeOrigin(r.origine_riga) === 2
-          ? internalDetails[oid]
-          : parentDetails[oid]
-      if (!current) return r
-      const currentPrice = Number.isFinite(Number(current.prezzo_unitario)) ? round(num(current.prezzo_unitario), 4) : round(num(r.prezzo_unitario), 4)
-      return {
-        ...r,
-        codice_riferimento: String(current.code || r.codice_riferimento || ''),
-        descrizione: String(current.description || r.descrizione || ''),
-        unita_misura: String(current.unita_misura || r.unita_misura || ''),
-        prezzo_unitario: currentPrice,
-        importo: round(num(r.quantita) * currentPrice, 4),
-        famiglia_sorgente: String(current.famiglia || r.famiglia_sorgente || '')
-      }
-    })
-    setRows(rr)
+    const baseRows = (await queryRows(serviceUrl, `codice_articolo_parent = '${esc(parentCode)}'`, 'ordine_riga ASC, OBJECTID ASC')).map(mapLineRow)
+    setRows(baseRows)
   }, [serviceUrl, regionalTableUrl, internalTableUrl, parentTableUrl])
 
   React.useEffect(() => {
@@ -1032,18 +1034,18 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   React.useEffect(() => {
     if (!parentEditing) return
     if (parentForm.objectid != null) return
-    const next = nextProgressiveFromRows(parents, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo)
+    const next = nextProgressiveFromRows(allCodes, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo)
     setParentForm((f: any) => ({
       ...f,
       progressivo_voce: next,
       codice_voce: buildCode(f.anno_listino, f.famiglia, f.capitolo, f.sottocapitolo, next)
     }))
-  }, [parents, parentEditing, parentForm.objectid, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo])
+  }, [allCodes, parentEditing, parentForm.objectid, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo])
 
   React.useEffect(() => {
     if (!lineEditing) { setLookupRows([]); setLookupLoading(false); setLookupDropdownOpen(false); return }
     const origin = normalizeOrigin(lineForm.origine_riga)
-    const sourceUrl = origin === 1 ? regionalTableUrl : (origin === 2 ? internalTableUrl : parentTableUrl)
+    const sourceUrl = origin === 1 ? regionalTableUrl : internalTableUrl
     if (!sourceUrl) { setLookupRows([]); setLookupLoading(false); return }
     const rawSearch = String(lineForm.lookupSearch || '').trim()
     const currentCode = String(lineForm.codice_riferimento || '').trim()
@@ -1067,7 +1069,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
       setLookupLoading(false)
       return
     }
-    const cacheKey = `${sourceUrl}::${origin === 3 ? String(selectedParent || '') : ''}::${upper(rawSearch)}`
+    const cacheKey = `${sourceUrl}::${origin === 2 ? String(selectedParent || '') : ''}::${upper(rawSearch)}`
     const cached = lookupCacheRef.current[cacheKey]
     if (cached && cached.length) {
       const nextRows = currentRow && !cached.some((r: any) => String(r.code || '').trim() === currentCode) ? [currentRow, ...cached] : cached
@@ -1080,7 +1082,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
       void (async () => {
         setLookupLoading(true)
         try {
-          const rr = await queryLookupOptions(sourceUrl, rawSearch, origin === 3 ? selectedParent : '', {
+          const rr = await queryLookupOptions(sourceUrl, rawSearch, origin === 2 ? selectedParent : '', {
             objectid: lineForm.objectid_sorgente,
             code: lineForm.codice_riferimento
           }, 50)
@@ -1163,7 +1165,6 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
   const onEditParent = () => {
     if (!selectedParentRow) return
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di modificarla.', ok: false }); return }
     setParentEditing(true)
     setParentPriceError('')
     setParentUmError('')
@@ -1194,12 +1195,13 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   }
   const onSaveParent = async () => {
     const mode = normalizeModality(parentForm.modalita_voce)
-    const year = asYear(parentForm.anno_listino)
+    const year = Number(parentForm.anno_listino)
+    if(!Number.isInteger(year)||year<2000||year>2099){setMsg({text:'Annualità non valida.',ok:false});return}
     const famiglia = normalizeFamily(parentForm.famiglia)
     const capitolo = pad4(parentForm.capitolo)
     const sottocapitolo = pad4(parentForm.sottocapitolo)
-    const progressivo = parentForm.objectid != null ? pad4(parentForm.progressivo_voce || parseProgressivoFromCode(parentForm.codice_voce)) : nextProgressiveFromRows(parents, year, famiglia, capitolo, sottocapitolo)
-    const code = buildCode(year, famiglia, capitolo, sottocapitolo, progressivo)
+    let progressivo = parentForm.objectid != null ? pad4(parentForm.progressivo_voce || parseProgressivoFromCode(parentForm.codice_voce)) : nextProgressiveFromRows(allCodes, year, famiglia, capitolo, sottocapitolo)
+    let code = buildCode(year, famiglia, capitolo, sottocapitolo, progressivo)
     if (!String(parentForm.descrizione || '').trim()) { setMsg({ text: 'Compila la descrizione del Nuovo Prezzo.', ok: false }); return }
     if (!famiglia) { setMsg({ text: 'Seleziona un super capitolo valido dai Dati Generali.', ok: false }); return }
     if (!capitolo || capitolo === '0000') { setMsg({ text: 'Seleziona un capitolo valido dai Dati Generali.', ok: false }); return }
@@ -1217,26 +1219,26 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     if (mode === 1 && parentForm.objectid != null && rows.length > 0) { setMsg({ text: 'Non puoi impostare ELEMENTARE una voce che ha già righe di analisi.', ok: false }); return }
     setSaving(true)
     try {
+      if (!Number.isInteger(year)||year<2000||year>2099)throw new Error('Annualità non valida.')
+      const meta=await internalRegistration(importUrl,year)
+      if(parentForm.objectid==null){const fresh=(await queryRows(parentTableUrl,`anno_prezzario = ${year}`)).map(mapParentRow);progressivo=nextProgressiveFromRows(fresh,year,famiglia,capitolo,sottocapitolo);if(!progressivo)throw new Error('Numerazione esaurita.');code=buildCode(year,famiglia,capitolo,sottocapitolo,progressivo);if(fresh.some((x:any)=>x.codice_voce===code))throw new Error('Codice già presente. Ripetere il salvataggio.')}
+      else if(code!==selectedParent)throw new Error('Il codice di una voce esistente non può essere modificato.')
       const oid = await applyAttrs(parentTableUrl, {
-        codice_np: code,
+        codice_articolo: code,
         descrizione: String(parentForm.descrizione || '').trim(),
         um: normalizedUm,
         prezzo: Number(validatedPrice.value || 0),
-        attivo: parentForm.objectid != null ? (String(parentForm.attivo) === '0' ? 0 : 1) : 1,
-        note: String(parentForm.note || '').trim(),
-        modalita_prezzo: String(mode),
-        anno_listino: year,
+        attivo: parentForm.objectid != null ? (mode === 2 && !rows.length ? 0 : (String(parentForm.attivo) === '0' ? 0 : 1)) : mode === 2 ? 0 : 1,
+        note: storedNote(parentForm.note,mode),
+        anno_prezzario: year,
         famiglia,
-        capitolo,
-        sottocapitolo,
-        progressivo_prezzo: progressivo
+        capitolo: 'Nuovi prezzi',
+        sottocapitolo: 'Elaborazioni GII',
+        progressivo_articolo: progressivo,
+        origine: 2, objectid_import: meta.objectid
       }, parentForm.objectid != null ? Number(parentForm.objectid) : null)
-      if (parentForm.objectid != null && String(selectedParent || '').trim() && selectedParent !== code) {
-        const childRows = await queryRows(serviceUrl, `codice_np_parent = '${esc(selectedParent)}'`, 'OBJECTID ASC')
-        for (const r of childRows) {
-          await applyAttrs(serviceUrl, { codice_np_parent: code }, Number(r.objectid))
-        }
-      }
+      if (!oid) throw new Error('Salvataggio non riuscito.')
+      await refreshRegistration(importUrl,parentTableUrl,serviceUrl,year)
       setSelectedParent(code)
       selectedParentRef.current = code
       setParentEditing(false)
@@ -1254,19 +1256,13 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     setSaving(false)
   }
 
-  const hasConfiguredStructure = React.useMemo(() => {
-    const hasSuper = activeGeneralDataRows.some((r: any) => normalizeTipoRecord(r.tipo_record) === 3)
-    const hasCap = activeGeneralDataRows.some((r: any) => normalizeTipoRecord(r.tipo_record) === 4)
-    const hasSub = activeGeneralDataRows.some((r: any) => normalizeTipoRecord(r.tipo_record) === 5)
-    return hasSuper && hasCap && hasSub
-  }, [activeGeneralDataRows])
+  const hasConfiguredStructure = true
 
   const onDeleteParent = async () => {
     if (!selectedParentRow) return
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di eliminarla.', ok: false }); return }
     setSaving(true)
     try {
-      const refs = await countInternalReferences(serviceUrl, Number(selectedParentRow.objectid), String(selectedParentRow.codice_voce || ''))
+      const refs = await countInternalReferences(serviceUrl, String(selectedParentRow.codice_voce || ''))
       if (refs > 0) {
         setMsg({ text: 'Non puoi eliminare questo Nuovo Prezzo perché è utilizzato in una o più analisi di nuovi prezzi.', ok: false })
         return
@@ -1282,9 +1278,10 @@ Verranno eliminate anche tutte le sue righe di analisi.`,
         action: async () => {
           setSaving(true)
           try {
-            const childIds = rows.map((r: any) => Number(r.objectid)).filter(Boolean)
+            const childIds = (await queryRows(serviceUrl, `codice_articolo_parent = '${esc(selectedParent)}'`)).map((r: any) => Number(r.objectid)).filter(Boolean)
             if (childIds.length) await deleteObjectIds(serviceUrl, childIds)
             await deleteObjectIds(parentTableUrl, [Number(selectedParentRow.objectid)])
+            await refreshRegistration(importUrl,parentTableUrl,serviceUrl,asYear(selectedParentRow.anno_listino))
             setSelectedParent('')
             setRows([])
             setSelectedLineId(null)
@@ -1308,6 +1305,7 @@ Verranno eliminate anche tutte le sue righe di analisi.`,
 
   const onToggleActiveParent = async (nextActive: boolean) => {
     if (!selectedParentRow) return
+    if(nextActive && normalizeModality(selectedParentRow.modalita_voce)===2 && !rows.length){setMsg({text:'Completare l’analisi prima di attivare la voce.',ok:false});return}
     openConfirm({
       title: nextActive ? 'Conferma riattivazione' : 'Conferma disattivazione',
       text: nextActive
@@ -1341,7 +1339,6 @@ La voce resterà consultabile ma non sarà proposta nelle nuove selezioni finch�
 
   const onNewLine = () => {
     if (!selectedParentRow) return
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di aggiungere righe di analisi.', ok: false }); return }
     if (normalizeModality(selectedParentRow.modalita_voce) !== 2) {
       setMsg({ text: 'Le righe di analisi sono consentite solo per Nuovi Prezzi ANALIZZATI.', ok: false })
       return
@@ -1369,7 +1366,6 @@ La voce resterà consultabile ma non sarà proposta nelle nuove selezioni finch�
     setLookupDropdownOpen(false)
   }
   const onEditLine = (r: any) => {
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di modificare le righe di analisi.', ok: false }); return }
     setParentEditing(false)
     setLineEditing(true)
     setSelectedLineId(Number(r.objectid || 0) || null)
@@ -1401,26 +1397,26 @@ La voce resterà consultabile ma non sarà proposta nelle nuove selezioni finch�
   }
   const onSaveLine = async () => {
     if (!selectedParentRow) { setMsg({ text: 'Seleziona prima un Nuovo Prezzo.', ok: false }); return }
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di salvare righe di analisi.', ok: false }); return }
     if (normalizeModality(selectedParentRow.modalita_voce) !== 2) { setMsg({ text: 'Le righe sono ammesse solo per Nuovi Prezzi ANALIZZATI.', ok: false }); return }
-    if (!String(lineForm.codice_riferimento || '').trim()) { setMsg({ text: 'Seleziona una voce sorgente da REGIONALE, INTERNO o NUOVO PREZZO.', ok: false }); return }
+    if (!String(lineForm.codice_riferimento || '').trim()) { setMsg({ text: 'Seleziona una voce sorgente dal prezzario regionale o interno.', ok: false }); return }
     if (!String(lineForm.descrizione || '').trim()) { setMsg({ text: 'Compila la descrizione della riga.', ok: false }); return }
-    if (normalizeOrigin(lineForm.origine_riga) === 3 && Number(lineForm.objectid_sorgente || 0) === Number(selectedParentRow.objectid || 0)) { setMsg({ text: 'Non puoi aggiungere il Nuovo Prezzo corrente come riga della propria analisi.', ok: false }); return }
+    if (String(lineForm.codice_riferimento) === selectedParent) { setMsg({ text: 'Non puoi aggiungere il Nuovo Prezzo corrente come riga della propria analisi.', ok: false }); return }
     const q = round(num(lineForm.quantita), 4)
-    if (!q) { setMsg({ text: 'La quantità deve essere maggiore di zero.', ok: false }); return }
+    if (q <= 0) { setMsg({ text: 'La quantità deve essere maggiore di zero.', ok: false }); return }
     const pu = round(num(lineForm.prezzo_unitario), 4)
+    if (pu < 0 || !Number.isFinite(pu)) {setMsg({text:'Prezzo unitario non valido.',ok:false});return}
     const imp = round(q * pu, 4)
     setSaving(true)
     try {
+      await assertNoCircularReference(serviceUrl,selectedParent,String(lineForm.codice_riferimento).trim())
+      const meta = await internalRegistration(importUrl,asYear(selectedParentRow.anno_listino))
       await applyAttrs(serviceUrl, {
-        objectid_np_parent: selectedParentRow.objectid,
-        codice_np_parent: selectedParent,
-        origine_riga: String(normalizeOrigin(lineForm.origine_riga)),
-        objectid_sorgente: lineForm.objectid_sorgente === '' ? null : Math.trunc(num(lineForm.objectid_sorgente)),
-        codice_sorgente: String(lineForm.codice_riferimento || '').trim(),
-        descrizione_snapshot: String(lineForm.descrizione || '').trim(),
-        um_snapshot: String(lineForm.unita_misura || '').trim(),
-        famiglia_sorgente: normalizeFamily(lineForm.famiglia_sorgente || ''),
+        anno_prezzario: asYear(selectedParentRow.anno_listino), objectid_import: meta.objectid,
+        codice_articolo_parent: selectedParent,
+        codice_elemento: String(lineForm.codice_riferimento || '').trim(),
+        descrizione_elemento: String(lineForm.descrizione || '').trim(),
+        um: String(lineForm.unita_misura || '').trim(),
+        categoria: deriveCategoryFromFamilyCode(lineForm.famiglia_sorgente),
         quantita: q,
         prezzo_unitario: pu,
         importo: imp,
@@ -1430,6 +1426,7 @@ La voce resterà consultabile ma non sarà proposta nelle nuove selezioni finch�
         note: String(lineForm.note || '').trim()
       }, lineForm.objectid != null ? Number(lineForm.objectid) : null)
       const total = await recomputeParentPrice(parentTableUrl, serviceUrl, selectedParent)
+      await refreshRegistration(importUrl,parentTableUrl,serviceUrl,asYear(selectedParentRow.anno_listino))
       setLineEditing(false)
       setLineForm(emptyLineForm(selectedParent))
       await loadLines()
@@ -1441,7 +1438,6 @@ La voce resterà consultabile ma non sarà proposta nelle nuove selezioni finch�
     setSaving(false)
   }
   const onDeleteLine = async (r: any) => {
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di eliminare righe di analisi.', ok: false }); return }
     openConfirm({
       title: 'Conferma eliminazione riga',
       text: `Stai per eliminare la riga di analisi:
@@ -1454,6 +1450,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
           await deleteObjectIds(serviceUrl, [Number(r.objectid)])
           await resequenceLineOrders(serviceUrl, selectedParent)
           const total = await recomputeParentPrice(parentTableUrl, serviceUrl, selectedParent)
+          await refreshRegistration(importUrl,parentTableUrl,serviceUrl,asYear(selectedParentRow.anno_listino))
           await loadLines()
           setSelectedLineId(null)
           await loadParents()
@@ -1466,7 +1463,6 @@ ${r.codice_riferimento} — ${r.descrizione}`,
     })
   }
   const onMoveLine = async (row: any, direction: -1 | 1) => {
-    if (!selectedParentActive) { setMsg({ text: 'La voce è disattivata. Riattivala prima di riordinare le righe di analisi.', ok: false }); return }
     const ordered = [...rows].sort((a: any, b: any) => {
       const da = Math.trunc(num(a?.ordine))
       const db = Math.trunc(num(b?.ordine))
@@ -1513,9 +1509,9 @@ ${r.codice_riferimento} — ${r.descrizione}`,
   const parentCodePreview = React.useMemo(() => {
     if (!parentEditing) return ''
     if (!normalizeFamily(parentForm.famiglia) || !pad4(parentForm.capitolo).replace(/0/g, '') || !pad4(parentForm.sottocapitolo).replace(/0/g, '')) return ''
-    const prog = parentForm.objectid != null ? pad4(parentForm.progressivo_voce || parseProgressivoFromCode(parentForm.codice_voce)) : nextProgressiveFromRows(parents, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo)
-    return buildCode(parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo, prog)
-  }, [parentEditing, parentForm.objectid, parentForm.codice_voce, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo, parentForm.progressivo_voce, parents])
+    const prog = parentForm.objectid != null ? pad4(parentForm.progressivo_voce || parseProgressivoFromCode(parentForm.codice_voce)) : nextProgressiveFromRows(allCodes, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo)
+    return prog?buildCode(parentForm.anno_listino,parentForm.famiglia,parentForm.capitolo,parentForm.sottocapitolo,prog):'Numerazione esaurita'
+  }, [parentEditing, parentForm.objectid, parentForm.codice_voce, parentForm.anno_listino, parentForm.famiglia, parentForm.capitolo, parentForm.sottocapitolo, parentForm.progressivo_voce, allCodes])
 
   const lineImportoPreview = React.useMemo(() => round(num(lineForm.quantita) * num(lineForm.prezzo_unitario), 4), [lineForm.quantita, lineForm.prezzo_unitario])
 
@@ -1545,7 +1541,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
           style={{ marginBottom: 10 }}
         />
 
-        {(!serviceUrl || !parentTableUrl || !generalDataUrl) ? <div className='gap-msg gap-err'>Configura gli URL delle tabelle nel setting del widget.</div> : null}
+        {(!serviceUrl || !parentTableUrl || !importUrl) ? <div className='gap-msg gap-err'>Configura gli URL delle tabelle nel setting del widget.</div> : null}
         {msg && !msg.ok ? <div className='gap-msg gap-err'>{msg.text}</div> : null}
 
         <div className='gap-field' style={{ minWidth: 420, marginBottom: 10 }}>
@@ -1565,7 +1561,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
 
         <div className='gap-toolbar' style={{ alignItems: 'center' }}>
           <div><NewRecordButton onClick={onNewParent} disabled={!!selectedParent || parentEditing || saving || confirmBusy} title='Nuovo prezzo' /></div>
-          <div><RecordEditButton onClick={onEditParent} disabled={!selectedParentRow || !selectedParentActive || parentEditing || lineEditing || saving || confirmBusy} title='Modifica testata' ariaLabel='Modifica testata' /></div>
+          <div><RecordEditButton onClick={onEditParent} disabled={!selectedParentRow || parentEditing || lineEditing || saving || confirmBusy} title='Modifica testata' ariaLabel='Modifica testata' /></div>
           {selectedParentRow ? (
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: '#374151' }}>Stato</span>
@@ -1579,7 +1575,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
               />
             </div>
           ) : null}
-          <div><RecordDeleteButton onClick={() => void onDeleteParent()} disabled={!selectedParentRow || !selectedParentActive || parentEditing || lineEditing || saving || confirmBusy} title='Elimina voce' ariaLabel='Elimina voce' /></div>
+          <div><RecordDeleteButton onClick={() => void onDeleteParent()} disabled={!selectedParentRow || parentEditing || lineEditing || saving || confirmBusy} title='Elimina voce' ariaLabel='Elimina voce' /></div>
         </div>
 
         {parentEditing && (
@@ -1600,9 +1596,9 @@ ${r.codice_riferimento} — ${r.descrizione}`,
               </div>
               <div className='gap-field'>
                 <div className='gap-label'>Super capitolo</div>
-                <select className='gap-select' value={String(normalizeFamily(parentForm.famiglia))} onChange={(e) => setParentForm((f: any) => {
+                <select className='gap-select' value={String(normalizeFamily(parentForm.famiglia))} disabled={parentForm.objectid != null} onChange={(e) => setParentForm((f: any) => {
                   const famiglia = upper(e.target.value)
-                  return { ...f, famiglia, capitolo: '', sottocapitolo: '', categoria_default: deriveCategoryFromFamilyCode(famiglia) }
+                  return { ...f, famiglia, capitolo: '9999', sottocapitolo: '0001', categoria_default: deriveCategoryFromFamilyCode(famiglia) }
                 })}>
                   <option value=''>— Seleziona —</option>
                   {familyRows.map((row: any) => <option key={row.code} value={row.code}>{row.number} - {row.label}</option>)}
@@ -1610,9 +1606,9 @@ ${r.codice_riferimento} — ${r.descrizione}`,
               </div>
               <div className='gap-field'>
                 <div className='gap-label'>Capitolo</div>
-                <select className='gap-select' value={parentForm.capitolo ? pad4(parentForm.capitolo) : ''} onChange={(e) => {
+                <select className='gap-select' value={parentForm.capitolo ? pad4(parentForm.capitolo) : ''} disabled onChange={(e) => {
                   const capitolo = e.target.value ? pad4(e.target.value) : ''
-                  setParentForm((f: any) => ({ ...f, capitolo, sottocapitolo: '' }))
+                  setParentForm((f: any) => ({ ...f, capitolo, sottocapitolo: '0001' }))
                 }}>
                   <option value=''>— Seleziona —</option>
                   {chapterRecordsForEdit.map((row: any) => <option key={row.code} value={row.code}>{row.code}{row.label ? ` - ${row.label}` : ''}</option>)}
@@ -1620,7 +1616,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
               </div>
               <div className='gap-field'>
                 <div className='gap-label'>Sub capitolo</div>
-                <select className='gap-select' value={parentForm.sottocapitolo ? pad4(parentForm.sottocapitolo) : ''} onChange={(e) => setParentForm((f: any) => ({ ...f, sottocapitolo: e.target.value ? pad4(e.target.value) : '' }))}>
+                <select className='gap-select' value={parentForm.sottocapitolo ? pad4(parentForm.sottocapitolo) : ''} disabled onChange={(e) => setParentForm((f: any) => ({ ...f, sottocapitolo: e.target.value ? pad4(e.target.value) : '' }))}>
                   <option value=''>— Seleziona —</option>
                   {subchapterRecordsForEdit.map((row: any) => <option key={row.code} value={row.code}>{row.code}{row.label ? ` - ${row.label}` : ''}</option>)}
                 </select>
@@ -1631,7 +1627,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
               </div>
 
               <div className='gap-field' style={{ gridColumn: '1 / span 3', minWidth: 0 }}>
-                <div className='gap-muted' style={{ whiteSpace: 'nowrap' }}>Il codice sarà generato con prefisso NP usando super capitolo, capitolo e sub capitolo.</div>
+                <div className='gap-muted' style={{ whiteSpace: 'nowrap' }}>Il codice sarà generato con prefisso CBSM e capitolo riservato 9999.</div>
               </div>
 
               <div className='gap-field' style={{ gridColumn: '1 / span 3' }}>
@@ -1699,7 +1695,7 @@ ${r.codice_riferimento} — ${r.descrizione}`,
 
         {selectedParentRow && !parentEditing && !selectedParentActive && (
           <div className='gap-panel'>
-            <div className='gap-msg gap-err'>Questo Nuovo Prezzo è disattivato. Rimane consultabile, ma non viene proposto nelle selezioni e non consente nuove righe di analisi finché non viene riattivato.</div>
+            <div className='gap-msg gap-err'>Questo nuovo prezzo è disattivato: non è selezionabile nelle note spese. È possibile completare o modificare l’analisi.</div>
           </div>
         )}
 
@@ -1715,9 +1711,9 @@ ${r.codice_riferimento} — ${r.descrizione}`,
               <div className='gap-label' style={{ color: toolbarLabelColor, fontSize: toolbarLabelFontSize }}>Righe di analisi</div>
             </div>
             <div className='gap-subtoolbar' style={{ alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-              <div><NewRecordButton onClick={onNewLine} disabled={lineEditing || parentEditing || saving || confirmBusy || !selectedParentActive} title='Nuova riga' /></div>
-              <div><RecordEditButton onClick={() => selectedLineRow && onEditLine(selectedLineRow)} disabled={!selectedLineRow || lineEditing || parentEditing || saving || confirmBusy || !selectedParentActive} title='Modifica riga' ariaLabel='Modifica riga' /></div>
-              <div><RecordDeleteButton onClick={() => selectedLineRow && void onDeleteLine(selectedLineRow)} disabled={!selectedLineRow || lineEditing || parentEditing || saving || confirmBusy || !selectedParentActive} title='Elimina riga' ariaLabel='Elimina riga' /></div>
+              <div><NewRecordButton onClick={onNewLine} disabled={lineEditing || parentEditing || saving || confirmBusy} title='Nuova riga' /></div>
+              <div><RecordEditButton onClick={() => selectedLineRow && onEditLine(selectedLineRow)} disabled={!selectedLineRow || lineEditing || parentEditing || saving || confirmBusy} title='Modifica riga' ariaLabel='Modifica riga' /></div>
+              <div><RecordDeleteButton onClick={() => selectedLineRow && void onDeleteLine(selectedLineRow)} disabled={!selectedLineRow || lineEditing || parentEditing || saving || confirmBusy} title='Elimina riga' ariaLabel='Elimina riga' /></div>
             </div>
 
             {lineEditing && (
@@ -1729,7 +1725,6 @@ ${r.codice_riferimento} — ${r.descrizione}`,
                     <select className='gap-select' value={String(normalizeOrigin(lineForm.origine_riga))} onChange={(e) => { setLookupRows([]); setLookupDropdownOpen(false); setLineForm((f: any) => ({ ...f, origine_riga: Number(e.target.value), lookupSearch: '', objectid_sorgente: '', codice_riferimento: '', descrizione: '', unita_misura: '', prezzo_unitario: '', categoria_costo: '', famiglia_sorgente: '' })) }}>
                       <option value='1'>REGIONALE</option>
                       <option value='2'>INTERNO</option>
-                      <option value='3'>NUOVO PREZZO</option>
                     </select>
                   </div>
                   <div className='gap-field' style={{ gridColumn: '2 / -1' }}>
@@ -1846,8 +1841,8 @@ ${r.codice_riferimento} — ${r.descrizione}`,
                         <td>{money(r.prezzo_unitario, 4)}</td>
                         <td>{money(r.importo, 4)}</td>
                         <td style={{ whiteSpace: 'nowrap' }}><div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                          <button className='gap-btn gap-neutral gap-btn-icon' title='Sposta su' aria-label='Sposta su' onClick={(e) => { e.stopPropagation(); void onMoveLine(r, -1) }} disabled={saving || confirmBusy || !selectedParentActive || idx === 0}>↑</button>
-                          <button className='gap-btn gap-neutral gap-btn-icon' title='Sposta giù' aria-label='Sposta giù' onClick={(e) => { e.stopPropagation(); void onMoveLine(r, 1) }} disabled={saving || confirmBusy || !selectedParentActive || idx === rows.length - 1}>↓</button>
+                          <button className='gap-btn gap-neutral gap-btn-icon' title='Sposta su' aria-label='Sposta su' onClick={(e) => { e.stopPropagation(); void onMoveLine(r, -1) }} disabled={saving || confirmBusy || idx === 0}>↑</button>
+                          <button className='gap-btn gap-neutral gap-btn-icon' title='Sposta giù' aria-label='Sposta giù' onClick={(e) => { e.stopPropagation(); void onMoveLine(r, 1) }} disabled={saving || confirmBusy || idx === rows.length - 1}>↓</button>
                         </div></td>
                       </tr>
                     ))}

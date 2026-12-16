@@ -143,7 +143,7 @@ const FAMIGLIA_SHORT: Record<string, string> = {
 const ORIGINE_SHORT: Record<string, string> = {
   REGIONALE: 'REG',
   INTERNO: 'INT',
-  NUOVI_PREZZI: 'NP'
+  ATTREZZATURE: 'PAR'
 }
 
 function resolvePageId (slug: string): string {
@@ -245,6 +245,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       setMsg({ ok: false, text: 'Nessuna voce selezionata nel prezzario.' })
       return
     }
+    if (Number(sel.attivo)!==1 || !['REGIONALE','INTERNO','ATTREZZATURE'].includes(String(sel.codice_prezzario))) {setMsg({ok:false,text:'La voce non è selezionabile.'});return}
     if (!sel.famiglia) {
       setMsg({ ok: false, text: 'La voce selezionata non ha una famiglia assegnata.' })
       return

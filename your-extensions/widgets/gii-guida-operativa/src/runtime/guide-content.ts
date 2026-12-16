@@ -2528,7 +2528,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "heading2",
         "id": "cap-19-prezzari-e-nuovi-prezzi-19-1-caricare-un-prezzario-regionale",
-        "text": "19.1 Caricare un prezzario regionale"
+        "text": "19.1 Caricare e gestire un prezzario"
       },
       {
         "type": "heading3",
@@ -2544,13 +2544,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Scegliere il tipo di prezzario e selezionare il file ZIP da importare.",
+        "text": "Selezionare il file ZIP/CSV o Excel (.xlsx). Il GII riconosce automaticamente il tipo e l’annualità dai codici articolo.",
         "label": "Selezionare il file ZIP"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Controllare o compilare i campi Anno e Descrizione import.",
+        "text": "Controllare il tipo e l’annualità rilevati e la Descrizione prezzario.",
         "label": "Verificare Anno e Descrizione"
       },
       {
@@ -2562,7 +2562,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 5,
-        "text": "Avviare l’importazione. Se è già presente un prezzario regionale dello stesso anno, confermare la sostituzione: i dati del prezzario precedente vengono eliminati prima del caricamento del nuovo file.",
+        "text": "Premere Carica prezzario. Per il regionale già presente si conferma la sostituzione integrale, con eliminazione della versione precedente dopo il caricamento. Per l’interno le nuove voci vengono accodate; in caso di duplicati scegliere se sostituire le voci esistenti, mantenerle escludendo quelle del file o annullare.",
         "label": "Importare il prezzario"
       },
       {
@@ -2580,7 +2580,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 8,
-        "text": "Per eliminare un prezzario importato, disattivarlo e premere il pulsante Elimina import.",
+        "text": "Esportare il prezzario in Excel o ZIP prima di eliminarlo. Per eliminare un prezzario disattivarlo e premere Elimina: saranno rimosse tutte le voci e le analisi dell’annualità, comprese quelle elaborate nel GII.",
         "label": "Eliminare un import"
       },
       {
@@ -2590,7 +2590,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "lead",
-        "text": "La creazione dei nuovi prezzi avviene nella sezione Analisi prezzi. La sezione Voci interne serve principalmente a consultare e modificare i nuovi prezzi già creati."
+        "text": "I nuovi prezzi si creano e si gestiscono nella sezione Nuovi prezzi; vengono salvati nel prezzario interno della stessa annualità, insieme alle voci caricate da file."
       },
       {
         "type": "heading3",
@@ -2600,8 +2600,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Analisi prezzi.",
-        "label": "Aprire Analisi prezzi"
+        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Nuovi prezzi.",
+        "label": "Aprire Nuovi prezzi"
       },
       {
         "type": "step",
@@ -2652,7 +2652,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la vista Gestione prezzari, selezionare la sezione Analisi prezzi e creare un nuovo prezzo.",
+        "text": "Aprire la vista Gestione prezzari, selezionare la sezione Nuovi prezzi e creare un nuovo prezzo.",
         "label": "Creare un nuovo prezzo"
       },
       {
@@ -2682,7 +2682,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 6,
-        "text": "Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE, INTERNO oppure NUOVO PREZZO.",
+        "text": "Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).",
         "label": "Scegliere l’origine della componente"
       },
       {
@@ -2717,7 +2717,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "heading2",
         "id": "cap-19-prezzari-e-nuovi-prezzi-19-3-modificare-voci-interne",
-        "text": "19.3 Modificare Voci interne"
+        "text": "19.3 Modificare i nuovi prezzi"
       },
       {
         "type": "heading3",
@@ -2727,8 +2727,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Voci interne.",
-        "label": "Aprire Voci interne"
+        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Nuovi prezzi.",
+        "label": "Aprire Nuovi prezzi"
       },
       {
         "type": "step",
@@ -2821,7 +2821,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 2,
-        "text": "Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno (se presente nei dati), Nuovi prezzi oppure Attrezzature (risarcimento Art. 30).",
+        "text": "Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno (comprese le voci elaborate nel GII) oppure Attrezzature (risarcimento Art. 30).",
         "label": "Scegliere la sorgente"
       },
       {
@@ -3867,7 +3867,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Come creo un nuovo prezzo?",
-            "Cap. 19.2 — sezione Analisi prezzi, con creazione di un prezzo elementare o analizzato."
+            "Cap. 19.2 — sezione Nuovi prezzi, con creazione di un prezzo elementare o analizzato."
           ],
           [
             "Dove gestisco i parametri sanzionatori?",
@@ -4073,7 +4073,7 @@ export const GUIDE_QUICK_LINKS: GuideQuickLink[] = [
   },
   {
     "label": "Come creo un nuovo prezzo?",
-    "description": "Cap. 19.2 — sezione Analisi prezzi, con creazione di un prezzo elementare o analizzato.",
+    "description": "Cap. 19.2 — sezione Nuovi prezzi, con creazione di un prezzo elementare o analizzato.",
     "targetChapterId": "cap-19-prezzari-e-nuovi-prezzi"
   },
   {

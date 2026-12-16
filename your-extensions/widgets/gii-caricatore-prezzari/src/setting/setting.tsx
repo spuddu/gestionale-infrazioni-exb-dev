@@ -84,13 +84,13 @@ export default function Setting(props: AllWidgetSettingProps<IMConfig>) {
       <div style={section}>
         <div style={sectionTitle}>Etichette barra superiore</div>
 
-        <label style={lbl}>Colore etichette campi import</label>
+        <label style={lbl}>Colore etichette campi caricamento</label>
         <div style={colorRow}>
-          <input style={colorInp} type='color' value={toolbarLabelColor} onChange={(e) => set('toolbarLabelColor', e.target.value)} aria-label='Colore etichette campi import' />
+          <input style={colorInp} type='color' value={toolbarLabelColor} onChange={(e) => set('toolbarLabelColor', e.target.value)} aria-label='Colore etichette campi caricamento' />
           <input style={inp} value={toolbarLabelColor} onChange={(e) => set('toolbarLabelColor', e.target.value)} placeholder='#1F4E79' />
         </div>
 
-        <label style={lbl}>Dimensione etichette campi import (px)</label>
+        <label style={lbl}>Dimensione etichette campi caricamento (px)</label>
         <input style={inp} type='number' min={10} max={24} step={0.5} value={toolbarLabelFontSize} onChange={(e) => set('toolbarLabelFontSize', Number(e.target.value || 11.5))} />
 
         <div style={hint}>Queste impostazioni si applicano alle etichette dei campi nella barra di caricamento del prezzario.</div>
@@ -122,19 +122,19 @@ export default function Setting(props: AllWidgetSettingProps<IMConfig>) {
       </div>
 
       <div style={section}>
-        <div style={sectionTitle}>Scheda import registrati</div>
+        <div style={sectionTitle}>Scheda prezzari caricati</div>
         <label style={lbl}>Colore di sfondo</label>
         <div style={colorRow}>
-          <input style={colorInp} type='color' value={recordsCardBackgroundColor} onChange={(e) => set('recordsCardBackgroundColor', e.target.value)} aria-label='Colore di sfondo della scheda import registrati' />
+          <input style={colorInp} type='color' value={recordsCardBackgroundColor} onChange={(e) => set('recordsCardBackgroundColor', e.target.value)} aria-label='Colore di sfondo della scheda prezzari caricati' />
           <input style={inp} value={recordsCardBackgroundColor} onChange={(e) => set('recordsCardBackgroundColor', e.target.value)} placeholder='#f5f9ff' />
         </div>
-        <div style={hint}>Imposta lo sfondo della scheda in cui sono visualizzati gli import già registrati.</div>
+        <div style={hint}>Imposta lo sfondo della scheda in cui sono visualizzati i prezzari già caricati.</div>
       </div>
 
       <div style={section}>
         <div style={sectionTitle}>Tabelle</div>
 
-        <label style={lbl}>URL tabella import prezzari</label>
+        <label style={lbl}>URL tabella dei caricamenti dei prezzari</label>
         <input style={inp} value={cfg.importUrl || ''} onChange={(e) => set('importUrl', e.target.value)} placeholder='https://services2.arcgis.com/.../FeatureServer/0' />
 
         <label style={lbl}>URL articoli prezzario regionale</label>
@@ -150,7 +150,7 @@ export default function Setting(props: AllWidgetSettingProps<IMConfig>) {
         <input style={inp} value={cfg.internoAnalisiUrl || ''} onChange={(e) => set('internoAnalisiUrl', e.target.value)} placeholder='https://services2.arcgis.com/.../FeatureServer/0' />
       </div>
 
-      <div style={hint}>Il widget carica i prezzari nelle tabelle definitive. Al momento l'import automatico è attivo per il prezzario regionale da ZIP CSV ufficiale; la gestione degli import interni è predisposta per gli step successivi.</div>
+      <div style={hint}>Il widget carica entrambi i prezzari nelle rispettive tabelle definitive da archivi ZIP contenenti i CSV di articoli e analisi o da un unico file Excel (.xlsx).</div>
     </div>
   )
 }

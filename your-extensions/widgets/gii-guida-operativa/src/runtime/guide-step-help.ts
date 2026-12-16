@@ -258,19 +258,19 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
   }
   if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare analisi prezzi.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Analisi prezzi.',
+      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Nuovi prezzi.',
       'Il nuovo prezzo si crea con il pulsante Nuovo prezzo della sezione.'
     ] }
   }
   if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari, selezionare analisi prezzi e creare un nuovo prezzo.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale, selezionare la sezione Analisi prezzi e premere il pulsante Nuovo prezzo.',
+      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale, selezionare la sezione Nuovi prezzi e premere il pulsante Nuovo prezzo.',
       'Nel modulo che si apre scegliere ANALIZZATA nel campo Tipologia; i dati dell’intestazione vanno salvati prima di inserire le righe dell’analisi.'
     ] }
   }
   if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare voci interne.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Voci interne.',
+      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Nuovi prezzi.',
       'Utilizzare la ricerca per individuare il nuovo prezzo già esistente che deve essere modificato, quindi selezionare la relativa riga.'
     ] }
   }
@@ -519,7 +519,7 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('creare un nuovo prezzo elementare')) {
       if (lower.startsWith('creare un nuovo prezzo e scegliere tipologia')) {
         return { paragraphs: [
-          'Nella sezione Analisi prezzi premere il pulsante Nuovo prezzo. Nel menu a tendina Tipologia scegliere ELEMENTARE: il prezzo viene inserito a mano e le righe di analisi non sono disponibili.',
+          'Nella sezione Nuovi prezzi premere il pulsante Nuovo prezzo. Nel menu a tendina Tipologia scegliere ELEMENTARE: il prezzo viene inserito a mano e le righe di analisi non sono disponibili.',
           'Impostare quindi Anno listino e la gerarchia Super capitolo, Capitolo e Sub capitolo. Il Codice voce viene generato dal gestionale e resta in sola lettura.'
         ] }
       }
@@ -539,7 +539,7 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('modificare un nuovo prezzo esistente')) {
       if (lower.startsWith('cercare/selezionare')) {
         return { paragraphs: [
-          'Nella sezione Voci interne scrivere nel campo Filtro codice / descrizione il codice o una parte della descrizione e individuare la riga del nuovo prezzo da modificare.',
+          'Nella sezione Nuovi prezzi scrivere nel campo Filtro codice / descrizione il codice o una parte della descrizione e individuare la riga del nuovo prezzo da modificare.',
           'Controllare codice e tipologia prima di intervenire: per un prezzo ELEMENTARE è modificabile anche il prezzo unitario; per un prezzo ANALIZZATO il prezzo resta calcolato dall’analisi.'
         ] }
       }
@@ -832,8 +832,6 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Usare il comando di attivazione per rendere attivo il prezzario desiderato. Il sistema mantiene una sola importazione attiva per tipo.',
   'Per eliminare un prezzario importato, disattivarlo e quindi confermare l’eliminazione.':
     'Per eliminare un import, disattivarlo e quindi confermare l’eliminazione.',
-  'Aprire la vista Gestione prezzari e selezionare la sezione Analisi prezzi.':
-    'Aprire Gestione prezzari e selezionare Analisi prezzi.',
   'Creare un nuovo prezzo e, nel menu a tendina Tipologia, selezionare il valore ELEMENTARE.':
     'Creare un nuovo prezzo e scegliere Tipologia = ELEMENTARE.',
   'Compilare il campo Anno listino.':
@@ -842,8 +840,8 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Compilare Descrizione, Unità di misura e Prezzo unitario; aggiungere eventuali Note.',
   'Lasciare selezionata l’opzione Attivo se la voce deve essere subito utilizzabile come componente di altri prezzi.':
     'Lasciare Attivo se la voce deve essere immediatamente utilizzabile come componente.',
-  'Aprire la vista Gestione prezzari, selezionare la sezione Analisi prezzi e creare un nuovo prezzo.':
-    'Aprire Gestione prezzari, selezionare Analisi prezzi e creare un nuovo prezzo.',
+  'Aprire la vista Gestione prezzari, selezionare la sezione Nuovi prezzi e creare un nuovo prezzo.':
+    'Aprire Gestione prezzari, selezionare Nuovi prezzi e creare un nuovo prezzo.',
   'Nel menu a tendina Tipologia selezionare il valore ANALIZZATA.':
     'Scegliere Tipologia = ANALIZZATA.',
   'Compilare Anno listino, la classificazione (Super capitolo, Capitolo e Sub capitolo), Descrizione, Unità di misura e Note. Il Prezzo unitario non deve essere inserito manualmente, perché viene calcolato dal gestionale come somma degli importi delle righe dell’analisi.':
@@ -852,8 +850,8 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Salvare l’intestazione per ottenere il nuovo prezzo.',
   'Nella sezione dell’analisi utilizzare il comando Nuova riga.':
     'Usare Nuova riga nell’analisi.',
-  'Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE, INTERNO oppure NUOVO PREZZO.':
-    'Scegliere l’Origine della componente: REGIONALE, INTERNO oppure NUOVO PREZZO.',
+  'Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).':
+    'Scegliere l’Origine della componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).',
   'Cercare la voce da utilizzare digitando almeno il numero di caratteri richiesto, selezionarla e verificare il codice, la descrizione, l’unità di misura e il prezzo unitario proposti.':
     'Cercare la voce sorgente digitando almeno i caratteri richiesti, selezionarla e verificare codice, descrizione, UM e prezzo unitario proposti.',
   'Inserire una Quantità maggiore di zero e, se utile, le Note. Salvare la riga; l’importo della riga viene calcolato come Quantità × Prezzo unitario.':
@@ -862,8 +860,8 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Ripetere per tutte le componenti. È possibile modificare/eliminare le righe e spostarle su/giù per cambiarne l’ordine.',
   'Controllare il Prezzo unitario del nuovo prezzo, che viene ricalcolato come somma degli importi di tutte le righe.':
     'Controllare il Prezzo unitario complessivo del nuovo prezzo, ricalcolato come somma degli importi delle righe.',
-  'Aprire la vista Gestione prezzari e selezionare la sezione Voci interne.':
-    'Aprire Gestione prezzari e selezionare Voci interne.',
+  'Aprire la vista Gestione prezzari e selezionare la sezione Nuovi prezzi.':
+    'Aprire Gestione prezzari e selezionare Nuovi prezzi.',
   'Cercare e selezionare il nuovo prezzo da modificare.':
     'Cercare/selezionare il nuovo prezzo da modificare.',
   'Per eliminare la voce utilizzare il comando Elimina. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.':
@@ -876,8 +874,8 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Usare Nuovo per creare un parametro oppure Modifica su una riga esistente.',
   'Compilare la descrizione, l’anno di riferimento, il valore numerico o testuale previsto per il tipo di parametro, l’opzione Attivo, il periodo di validità e le note.':
     'Compilare descrizione, anno di riferimento, valore numerico o testuale secondo il tipo, stato Attivo, periodo di validità e note.',
-  'Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno (se presente nei dati), Nuovi prezzi oppure Attrezzature (risarcimento Art. 30).':
-    'Selezionare la sorgente disponibile: Prezzario regionale, Prezzario interno se presente nei dati, Nuovi prezzi oppure Attrezzature (risarcimento Art. 30).',
+  'Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno (comprese le voci elaborate nel GII) oppure Attrezzature (risarcimento Art. 30).':
+    'Selezionare la sorgente disponibile: Prezzario regionale, Prezzario interno (comprese le voci elaborate nel GII) oppure Attrezzature (risarcimento Art. 30).',
   'Selezionare la famiglia, il capitolo o il sottocapitolo per restringere l’elenco; per tornare all’elenco completo utilizzare il comando Tutte le voci.':
     'Selezionare famiglia/capitolo/sottocapitolo per restringere l’elenco; usare Tutte le voci per tornare all’insieme completo.',
   'Se utile, ordinare l’elenco per codice, descrizione, unità di misura o prezzo.':
@@ -1134,13 +1132,13 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Controllare il numero delle voci aggiunte.',
   'Rimuovere le voci non necessarie con il pulsante Rimuovi voce oppure svuotare il carrello con il pulsante Svuota elenco.':
     'Per rimuovere una singola voce utilizzare il comando di eliminazione nel carrello; per rimuovere tutte le voci utilizzare il comando Svuota e confermare.',
-  'Scegliere il tipo di prezzario e selezionare il file ZIP da importare.':
-    'Selezionare il file ZIP del prezzario regionale. Il file deve contenere i file CSV previsti per l’anagrafica degli articoli e per l’analisi del prezzario.',
-  'Controllare o compilare i campi Anno e Descrizione import.':
+  'Selezionare il file ZIP/CSV o Excel (.xlsx). Il GII riconosce automaticamente il tipo e l’annualità dai codici articolo.':
+    'Selezionare lo ZIP/CSV ufficiale del prezzario regionale o il file ZIP/CSV o Excel del prezzario interno. Tipo e anno sono individuati automaticamente.',
+  'Controllare il tipo e l’annualità rilevati e la Descrizione prezzario.':
     'Controllare/compilare Anno e Descrizione; il sistema può proporli in base al file. L’anno deve essere nel formato valido previsto.',
   'Attivare il prezzario con l’interruttore della colonna Azioni.':
     'Usare il comando di attivazione per rendere attivo il prezzario desiderato. Il sistema mantiene una sola importazione attiva per tipo.',
-  'Per eliminare un prezzario importato, disattivarlo e premere il pulsante Elimina import.':
+  'Esportare il prezzario in Excel o ZIP prima di eliminarlo. Per eliminare un prezzario disattivarlo e premere Elimina: saranno rimosse tutte le voci e le analisi dell’annualità, comprese quelle elaborate nel GII.':
     'Per eliminare un import, disattivarlo e quindi confermare l’eliminazione.',
   'Confermare le modifiche con il pulsante Aggiorna.':
     'Salvare le modifiche.',
@@ -1739,7 +1737,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('selezionare il file zip')) {
       return {
         paragraphs: [
-          'Nel menu a tendina Tipo prezzario scegliere Regionale oppure Interno. Nel campo File zip premere Scegli file e selezionare il file. Per il prezzario regionale occorre caricare lo ZIP originale, contenente i due CSV ufficiali SAR24_anagrafica_articoli_prezzario.csv e SAR24_analisi_prezzario.csv.',
+          'Selezionare il file ZIP/CSV regionale o interno oppure il file Excel (.xlsx). Tipo e anno sono riconosciuti automaticamente dal GII. Per il regionale utilizzare il file ufficiale completo.',
           'Un file selezionato per errore può essere tolto con la × accanto al nome del file.'
         ]
       }
@@ -1747,8 +1745,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('avviare un nuovo record') || lower.includes('creare un nuovo record')) {
       return {
         paragraphs: [
-          'Nella sezione Analisi prezzi utilizzare il comando per creare una nuova voce. Nel pannello di inserimento scegliere la Tipologia richiesta prima di compilare gli altri campi.',
-          'La scelta ELEMENTARE consente di indicare direttamente il prezzo unitario; con ANALIZZATA il prezzo deriva invece dalle righe che verranno aggiunte all’analisi.'
+          'Nella sezione Nuovi prezzi utilizzare il comando per creare una nuova voce. Nel pannello di inserimento scegliere la Tipologia richiesta prima di compilare gli altri campi.',
+          'La scelta ELEMENTARE consente di indicare direttamente il prezzo unitario; con ANALIZZATA il prezzo deriva dalle righe dell’analisi. Il nuovo prezzo analizzato resta non selezionabile finché è privo di componenti.'
         ]
       }
     }
@@ -2420,8 +2418,8 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('per eliminare un import')) {
       return {
         paragraphs: [
-          'Un’importazione attiva non può essere eliminata: disattivarla prima con l’interruttore della colonna Azioni. Premere quindi, sulla stessa riga, il pulsante Elimina import e confermare la domanda del browser.',
-          'L’eliminazione cancella l’importazione e tutti i record collegati: controllare tipo e anno indicati nella domanda prima di confermare.'
+          'Esportare prima il prezzario completo. Disattivarlo, premere Elimina sulla stessa riga e confermare nel popup del GII.',
+          'L’eliminazione riguarda tutte le voci e le analisi della tipologia e annualità, anche quelle elaborate nel GII.'
         ]
       }
     }
@@ -2453,7 +2451,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
       return {
         paragraphs: [
           'Mantenere Attivo quando il nuovo prezzo deve essere disponibile subito nelle funzioni che lo utilizzano. Disattivare l’opzione soltanto se la voce deve essere conservata ma non ancora resa selezionabile.',
-          'Lo stato può essere modificato in un secondo momento dalla sezione Voci interne.'
+          'Lo stato può essere modificato in un secondo momento dalla sezione Nuovi prezzi.'
         ]
       }
     }
@@ -2476,7 +2474,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('scegliere l’origine della componente')) {
       return {
         paragraphs: [
-          'Nel pannello Nuova riga aprire il menu a tendina Origine e scegliere da quale archivio proviene la componente: REGIONALE, INTERNO oppure NUOVO PREZZO.',
+          'Nel pannello Nuova riga aprire il menu a tendina Origine e scegliere da quale archivio proviene la componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).',
           'La scelta determina l’insieme di voci nel quale verrà eseguita la ricerca successiva.'
         ]
       }

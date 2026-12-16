@@ -3077,7 +3077,7 @@ type NsSummary = {
   totaleComplessivo: number
 }
 
-type NsSource = 'REGIONE' | 'INTERNO' | 'NUOVI PREZZI' | 'PARAMETRO'
+type NsSource = 'REGIONE' | 'INTERNO' | 'PARAMETRO'
 
 type NsDetailRow = {
   objectid: number
@@ -3124,17 +3124,15 @@ const NS_CATEGORY_LABELS: Record<NsCategory, string> = {
   RA: 'Attrezzature'
 }
 
-const NS_SOURCES: readonly NsSource[] = ['REGIONE', 'INTERNO', 'NUOVI PREZZI', 'PARAMETRO'] as const
+const NS_SOURCES: readonly NsSource[] = ['REGIONE', 'INTERNO', 'PARAMETRO'] as const
 const NS_SOURCE_LABELS: Record<NsSource, string> = {
   REGIONE: 'Regionale',
   INTERNO: 'Interno',
-  'NUOVI PREZZI': 'Nuovi prezzi',
   PARAMETRO: 'Parametro'
 }
 
 function nsSourceShort (source: NsSource): string {
   if (source === 'INTERNO') return 'INT'
-  if (source === 'NUOVI PREZZI') return 'NP'
   if (source === 'PARAMETRO') return 'PAR'
   return 'REG'
 }
@@ -3142,7 +3140,6 @@ function nsSourceShort (source: NsSource): string {
 function nsNormalizeSource (v: any): NsSource {
   const s = String(v || '').trim().toUpperCase().replace(/_/g, ' ')
   if (s === 'INTERNO') return 'INTERNO'
-  if (s === 'NUOVI PREZZI') return 'NUOVI PREZZI'
   if (s === 'PARAMETRO') return 'PARAMETRO'
   return 'REGIONE'
 }
@@ -3762,7 +3759,6 @@ async function getNsPercentuale (rawUrl: any, codice: string): Promise<number> {
 function nsMapCartOrigine (codicePrezzario: string): NsSource {
   const s = String(codicePrezzario || '').trim().toUpperCase().replace(/_/g, ' ')
   if (s === 'INTERNO') return 'INTERNO'
-  if (s === 'NUOVI PREZZI') return 'NUOVI PREZZI'
   return 'REGIONE'
 }
 
@@ -5662,20 +5658,18 @@ const noteSpeseCfg = React.useMemo(() => ({
   importPrezzariUrl: String((cfg as any).nsImportPrezzariUrl || (cfg as any).nsPrezzariUrl || '').trim(),
   regionaleArticoliUrl: String((cfg as any).nsPrezzarioRegionaleArticoliUrl || (cfg as any).nsPrezzarioVociUrl || '').trim(),
   internoArticoliUrl: String((cfg as any).nsPrezzarioInternoArticoliUrl || (cfg as any).nsPrezzarioInternoUrl || '').trim(),
-  nuoviPrezziUrl: String((cfg as any).nsNuoviPrezziUrl || '').trim(),
   detailUrl: String(cfg.nsNotaSpeseDettaglioUrl || '').trim(),
   detailUrlWrite: String((cfg as any).nsNotaSpeseDettaglioUrlWrite || cfg.nsNotaSpeseDettaglioUrl || '').trim(),
   parametriUrl: String(cfg.nsParametriUrl || '').trim(),
   parametroCode: String(cfg.nsParametroCode || 'SPESE_GENERALI_PERC').trim() || 'SPESE_GENERALI_PERC',
   attrezzatureParametriUrl: String((cfg as any).attrezzatureParametriUrl || '').trim()
-}), [(cfg as any).nsImportPrezzariUrl, (cfg as any).nsPrezzariUrl, (cfg as any).nsPrezzarioRegionaleArticoliUrl, (cfg as any).nsPrezzarioVociUrl, (cfg as any).nsPrezzarioInternoArticoliUrl, (cfg as any).nsPrezzarioInternoUrl, (cfg as any).nsNuoviPrezziUrl, cfg.nsNotaSpeseDettaglioUrl, (cfg as any).nsNotaSpeseDettaglioUrlWrite, cfg.nsParametriUrl, cfg.nsParametroCode, (cfg as any).attrezzatureParametriUrl])
+}), [(cfg as any).nsImportPrezzariUrl, (cfg as any).nsPrezzariUrl, (cfg as any).nsPrezzarioRegionaleArticoliUrl, (cfg as any).nsPrezzarioVociUrl, (cfg as any).nsPrezzarioInternoArticoliUrl, (cfg as any).nsPrezzarioInternoUrl, cfg.nsNotaSpeseDettaglioUrl, (cfg as any).nsNotaSpeseDettaglioUrlWrite, cfg.nsParametriUrl, cfg.nsParametroCode, (cfg as any).attrezzatureParametriUrl])
 
 const noteSpeseMissing = React.useMemo(() => {
   const missing: string[] = []
   if (!noteSpeseCfg.importPrezzariUrl) missing.push('Tabella import prezzari')
   if (!noteSpeseCfg.regionaleArticoliUrl) missing.push('Tabella articoli prezzario regionale')
   if (!noteSpeseCfg.internoArticoliUrl) missing.push('Tabella articoli prezzario interno')
-  if (!noteSpeseCfg.nuoviPrezziUrl) missing.push('Tabella Nuovi Prezzi')
   if (!noteSpeseCfg.detailUrl) missing.push('Tabella dettaglio nota spese')
   if (!noteSpeseCfg.parametriUrl) missing.push('Tabella parametri')
   return missing

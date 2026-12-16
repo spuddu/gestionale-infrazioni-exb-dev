@@ -58,7 +58,6 @@ export interface Config {
   nsImportPrezzariUrl?: string
   nsPrezzarioRegionaleArticoliUrl?: string
   nsPrezzarioInternoArticoliUrl?: string
-  nsNuoviPrezziUrl?: string
   nsNotaSpeseDettaglioUrl?: string
   nsNotaSpeseDettaglioUrlWrite?: string
   nsParametriUrl?: string
@@ -335,7 +334,6 @@ export const defaultConfig: Config = {
   nsImportPrezzariUrl: '',
   nsPrezzarioRegionaleArticoliUrl: '',
   nsPrezzarioInternoArticoliUrl: '',
-  nsNuoviPrezziUrl: '',
   nsNotaSpeseDettaglioUrl: '',
   nsNotaSpeseDettaglioUrlWrite: '',
   nsParametriUrl: '',

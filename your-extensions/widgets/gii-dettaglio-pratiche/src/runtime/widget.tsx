@@ -3655,7 +3655,7 @@ function CicliTimeline (props: { globalId: string; hasSel: boolean; sortDir: 'as
 
 
 type NsdCategory = 'AT' | 'PR' | 'RU' | 'SL' | 'PF' | 'RA'
-type NsdSource = 'REGIONE' | 'INTERNO' | 'NUOVI PREZZI'
+type NsdSource = 'REGIONE' | 'INTERNO'
 type NsdDetailRow = {
   objectid: number
   categoria_costo: NsdCategory
@@ -4086,13 +4086,11 @@ function nsdNormalizeCategory (v: any): NsdCategory | null {
 function nsdNormalizeSource (v: any): NsdSource {
   const s = String(v || '').trim().toUpperCase().replace(/_/g, ' ')
   if (s === 'INTERNO') return 'INTERNO'
-  if (s === 'NUOVI PREZZI') return 'NUOVI PREZZI'
   return 'REGIONE'
 }
 
 function nsdSourceShort (source: NsdSource): string {
   if (source === 'INTERNO') return 'INT'
-  if (source === 'NUOVI PREZZI') return 'NP'
   return 'REG'
 }
 
