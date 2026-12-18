@@ -5575,7 +5575,6 @@
       "label": "Testo",
       "config": {
         "text": "<h5><span style=\"font-size: 30px;\">Gestionale Infrazioni Irrigue</span></h5>",
-        "placeholder": "<h5>Titolo</h5>",
         "style": {
           "verticalAlign": "center",
           "wrap": true
@@ -25819,5 +25818,21 @@
       "LARGE": 75
     }
   },
-  "controllerPanels": {}
+  "controllerPanels": {},
+  "historyLabels": {
+    "pages": {
+      "page_3": [
+        "Home 3",
+        "Elenco Pratiche",
+        "Elenco Rapporti"
+      ],
+      "page_10": [
+        "Gestione Utenti"
+      ],
+      "page_29": [
+        "Analisi prezzi"
+      ]
+    }
+  },
+  "publishTimestamp": 1797587047393
 }
