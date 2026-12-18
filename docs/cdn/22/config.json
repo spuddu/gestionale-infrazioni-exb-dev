@@ -76,19 +76,6 @@
       "header": true,
       "footer": false
     },
-    "page_28": {
-      "id": "page_28",
-      "mode": "FIT_WINDOW",
-      "type": "NORMAL",
-      "layout": {
-        "LARGE": "layout_515"
-      },
-      "isDefault": false,
-      "isVisible": false,
-      "label": "Voci interne",
-      "header": true,
-      "footer": false
-    },
     "page_29": {
       "id": "page_29",
       "mode": "FIT_WINDOW",
@@ -98,7 +85,7 @@
       },
       "isDefault": false,
       "isVisible": false,
-      "label": "Analisi prezzi",
+      "label": "Gestione",
       "header": true,
       "footer": false
     },
@@ -1521,7 +1508,8 @@
             15
           ],
           "unit": "px"
-        }
+        },
+        "space": 0
       }
     },
     "layout_489": {
@@ -1728,234 +1716,6 @@
         "5": {
           "type": "WIDGET",
           "widgetId": "widget_1118",
-          "bbox": {
-            "width": "1100px",
-            "height": "700px"
-          },
-          "setting": {
-            "autoProps": {
-              "height": "STRETCH"
-            }
-          }
-        }
-      },
-      "type": "COLUMN",
-      "label": "Default",
-      "order": [
-        "4",
-        "5"
-      ],
-      "setting": {
-        "space": 0,
-        "padding": {
-          "number": [
-            20,
-            20,
-            20,
-            20
-          ],
-          "unit": "px"
-        }
-      }
-    },
-    "layout_515": {
-      "type": "FIXED",
-      "content": {
-        "1": {
-          "type": "WIDGET",
-          "widgetId": "widget_1053",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "vCenter": false,
-            "hCenter": false,
-            "autoProps": {
-              "right": false,
-              "left": false,
-              "top": false,
-              "bottom": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            }
-          }
-        },
-        "2": {
-          "type": "WIDGET",
-          "widgetId": "widget_1065",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "vCenter": false,
-            "hCenter": false,
-            "autoProps": {
-              "top": false,
-              "bottom": false,
-              "left": false,
-              "right": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            }
-          }
-        }
-      },
-      "order": [
-        "2",
-        "1"
-      ]
-    },
-    "layout_516": {
-      "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_1054",
-          "bbox": {
-            "width": "800px",
-            "height": "400px"
-          },
-          "setting": {
-            "autoProps": {
-              "height": "STRETCH"
-            }
-          }
-        }
-      },
-      "type": "COLUMN",
-      "label": "Default",
-      "order": [
-        "0"
-      ],
-      "setting": {
-        "space": 10
-      }
-    },
-    "layout_517": {
-      "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_1055",
-          "setting": {
-            "autoProps": {
-              "height": "STRETCH"
-            }
-          },
-          "bbox": {
-            "left": 0,
-            "width": 12,
-            "height": "400px"
-          }
-        }
-      },
-      "type": "ROW",
-      "label": "Default",
-      "order": [
-        "0"
-      ],
-      "setting": {
-        "space": 10,
-        "style": {
-          "padding": {
-            "number": [
-              0,
-              0,
-              0,
-              0
-            ],
-            "unit": "px"
-          }
-        }
-      }
-    },
-    "layout_518": {
-      "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_1056",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0px",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "autoProps": {
-              "right": false,
-              "left": false,
-              "top": false,
-              "bottom": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            },
-            "vCenter": false,
-            "hCenter": false
-          }
-        }
-      },
-      "type": "FIXED",
-      "label": "Prima",
-      "order": [
-        "0"
-      ]
-    },
-    "layout_519": {
-      "content": {
-        "5": {
-          "type": "WIDGET",
-          "widgetId": "widget_1057",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": false,
-              "top": false,
-              "bottom": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            },
-            "vCenter": false,
-            "hCenter": false
-          }
-        }
-      },
-      "type": "FIXED",
-      "label": "Secondo",
-      "order": [
-        "5"
-      ]
-    },
-    "layout_520": {
-      "content": {
-        "4": {
-          "type": "WIDGET",
-          "widgetId": "widget_1115",
-          "bbox": {
-            "width": "1659px",
-            "height": "60px"
-          }
-        },
-        "5": {
-          "type": "WIDGET",
-          "widgetId": "widget_1116",
           "bbox": {
             "width": "1100px",
             "height": "700px"
@@ -5815,6 +5575,7 @@
       "label": "Testo",
       "config": {
         "text": "<h5><span style=\"font-size: 30px;\">Gestionale Infrazioni Irrigue</span></h5>",
+        "placeholder": "<h5>Titolo</h5>",
         "style": {
           "verticalAlign": "center",
           "wrap": true
@@ -6767,6 +6528,12 @@
             "width": 90
           },
           {
+            "id": "col_1793648593595",
+            "label": "Origine",
+            "field": "__origine__",
+            "width": 50
+          },
+          {
             "id": "col_pratica",
             "label": "N. rapporto",
             "field": "__numero_pratica__",
@@ -6776,7 +6543,7 @@
             "id": "col_1780395912791",
             "label": "N. atto",
             "field": "__accertamento_numero_display__",
-            "width": 60
+            "width": 70
           },
           {
             "id": "col_data",
@@ -6806,7 +6573,7 @@
             "id": "col_mittente",
             "label": "Eseguito da",
             "field": "__mittente__",
-            "width": 160
+            "width": 170
           },
           {
             "id": "col_prossima",
@@ -6818,7 +6585,7 @@
             "id": "col_data_msg",
             "label": "Ultimo aggiornamento",
             "field": "__data_msg__",
-            "width": 130
+            "width": 140
           }
         ],
         "chipBgCeleste": "#38bdf8",
@@ -7327,7 +7094,7 @@
             "visible": true,
             "order": 8,
             "label": "Report",
-            "desc": "Consulta dati riepilogativi e statistiche",
+            "desc": "Consulta ed esporta l’elenco delle pratiche",
             "hashPage": "page_47",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7344,8 +7111,8 @@
             "id": "card_page_page_26",
             "visible": true,
             "order": 3,
-            "label": "Gestione prezzari",
-            "desc": "Gestisci voci, analisi e nuovi prezzi",
+            "label": "Prezzari",
+            "desc": "Carica, gestisci e consulta i prezzari",
             "hashPage": "page_26",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7363,8 +7130,8 @@
             "id": "card_page_page_29",
             "visible": false,
             "order": 14,
-            "label": "Analisi prezzi",
-            "desc": "Apri la pagina “Analisi prezzi”",
+            "label": "Gestione prezzario interno",
+            "desc": "Crea, modifica e analizza le voci del prezzario interno.",
             "hashPage": "page_29",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7373,7 +7140,7 @@
             "roles": [
               "*"
             ],
-            "icon": "nuova",
+            "icon": "prezzari",
             "colorBgSelected": "#194c8f",
             "colorAccentSelected": "#60A5FA"
           },
@@ -7410,24 +7177,6 @@
               "RIT",
               "RIA",
               "ADMIN"
-            ],
-            "icon": "nuova",
-            "colorBgSelected": "#194c8f",
-            "colorAccentSelected": "#60A5FA"
-          },
-          {
-            "id": "card_page_page_28",
-            "visible": false,
-            "order": 17,
-            "label": "Voci interne",
-            "desc": "Apri la pagina “Voci interne”",
-            "hashPage": "page_28",
-            "colorBg": "rgba(4,15,103,0.5)",
-            "colorAccent": "#60A5FA",
-            "colorBgRest": "#192e4d",
-            "colorBgHover": "",
-            "roles": [
-              "*"
             ],
             "icon": "nuova",
             "colorBgSelected": "#194c8f",
@@ -7513,7 +7262,7 @@
             "visible": true,
             "order": 9,
             "label": "Regolamento irriguo",
-            "desc": "Cerca e consulta le norme del servizio irriguo",
+            "desc": "Consulta le Norme generali sulla ditribuzione dell'acqua ad uso irriguo",
             "hashPage": "page_50",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7531,7 +7280,7 @@
             "visible": true,
             "order": 10,
             "label": "Guida operativa",
-            "desc": "Apri la pagina “Guida operativa”",
+            "desc": "Consulta la pagina “Guida operativa”",
             "hashPage": "page_51",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7727,7 +7476,7 @@
         "alertsArchiveTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ALLARMI_ARCHIVIATI_AMM/FeatureServer/0",
         "alertsArchiveTableUrlTecnici": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ALLARMI_ARCHIVIATI_TEC/FeatureServer/0",
         "alertsWarningDays": 5,
-        "alertsPollSeconds": 60,
+        "alertsPollSeconds": 120,
         "alertsOpenPage": "page_3",
         "alertsHomePage": "page_14"
       },
@@ -7868,7 +7617,7 @@
             "id": "nav_custom_1775500454410",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -8340,7 +8089,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -10344,7 +10093,7 @@
             "id": "nav_custom_1775500568152",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -10555,7 +10304,10 @@
       "version": "1.19.0",
       "label": "Colonna 146",
       "config": {
-        "space": 10,
+        "space": {
+          "distance": 0,
+          "unit": "px"
+        },
         "style": {
           "padding": {
             "number": [
@@ -11053,7 +10805,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -11186,418 +10938,6 @@
         "circleColorEnd": "#a78bfa"
       },
       "id": "widget_1026",
-      "style": {
-        "borderRadius": {
-          "number": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "unit": "px"
-        }
-      }
-    },
-    "widget_1053": {
-      "uri": "widgets/layout/column/",
-      "version": "1.19.0",
-      "label": "Colonna 152",
-      "config": {
-        "space": {
-          "distance": 10,
-          "unit": "px"
-        },
-        "style": {
-          "padding": {
-            "space": [
-              10
-            ],
-            "unit": "px"
-          },
-          "justifyContent": "flex-start",
-          "alignItems": "stretch"
-        }
-      },
-      "id": "widget_1053",
-      "layouts": {
-        "DEFAULT": {
-          "LARGE": "layout_516"
-        }
-      }
-    },
-    "widget_1054": {
-      "uri": "widgets/layout/row/",
-      "version": "1.19.0",
-      "label": "Riga 50",
-      "config": {
-        "space": 10,
-        "style": {
-          "padding": {
-            "number": [
-              10
-            ],
-            "unit": "px"
-          }
-        }
-      },
-      "id": "widget_1054",
-      "layouts": {
-        "DEFAULT": {
-          "LARGE": "layout_517"
-        }
-      }
-    },
-    "widget_1055": {
-      "uri": "widgets/layout/sidebar/",
-      "version": "1.19.0",
-      "label": "Barra laterale 19",
-      "config": {
-        "direction": "HORIZONTAL",
-        "collapseSide": "FIRST",
-        "overlay": false,
-        "size": "250px",
-        "divider": {
-          "visible": true,
-          "lineStyle": {
-            "type": "solid",
-            "color": "#3d77c9",
-            "width": "0px"
-          }
-        },
-        "resizable": false,
-        "toggleBtn": {
-          "visible": true,
-          "iconSource": 2,
-          "icon": "LEFT",
-          "offsetX": 20,
-          "offsetY": 0,
-          "position": "CENTER",
-          "iconSize": 14,
-          "width": 20,
-          "height": 60,
-          "border": {
-            "type": "solid",
-            "color": "#3d77c9",
-            "width": "1px"
-          },
-          "color": {
-            "normal": {
-              "icon": {
-                "useTheme": false,
-                "color": "var(--sys-color-error-text)"
-              },
-              "bg": {
-                "useTheme": false,
-                "color": "#0d213f"
-              }
-            },
-            "hover": {
-              "bg": {
-                "useTheme": false,
-                "color": "#013b77"
-              }
-            }
-          },
-          "expandStyle": {
-            "style": {
-              "borderRadius": "0 4px 4px 0"
-            }
-          },
-          "collapseStyle": {
-            "style": {
-              "borderRadius": "0 4px 4px 0"
-            }
-          },
-          "template": "rect"
-        },
-        "defaultState": 1,
-        "firstPanelStyle": {
-          "background": {
-            "color": "#0b1a30",
-            "fillType": "fill",
-            "image": {
-              "url": ""
-            }
-          },
-          "textColor": "#ffffff"
-        }
-      },
-      "id": "widget_1055",
-      "layouts": {
-        "FIRST": {
-          "LARGE": "layout_518"
-        },
-        "SECOND": {
-          "LARGE": "layout_519"
-        }
-      },
-      "style": {
-        "background": {
-          "color": "",
-          "fillType": "fill",
-          "image": {
-            "url": ""
-          }
-        }
-      }
-    },
-    "widget_1056": {
-      "uri": "widgets/gii-nav/",
-      "version": "1.0.0",
-      "label": "GII Navigazione 12",
-      "config": {
-        "direction": "vertical",
-        "gap": 8,
-        "initialPadding": 20,
-        "itemBorderRadius": 12,
-        "itemPadding": 14,
-        "labelSize": 14,
-        "labelWeight": 600,
-        "labelFont": "'Trebuchet MS', sans-serif",
-        "items": [
-          {
-            "id": "nav_home",
-            "visible": true,
-            "order": 1,
-            "label": "Home",
-            "hashPage": "page_14",
-            "colorBg": "#0d2444",
-            "colorAccent": "#60a5fa",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0d2444",
-            "roles": [
-              "*"
-            ],
-            "icon": "home"
-          },
-          {
-            "id": "nav_elenco",
-            "visible": true,
-            "order": 2,
-            "label": "Elenco pratiche",
-            "hashPage": "page_3",
-            "colorBg": "#0c329d",
-            "colorAccent": "#6fa5fb",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0c329dee",
-            "roles": [
-              "*"
-            ],
-            "icon": "elenco"
-          },
-          {
-            "id": "nav_nuova",
-            "visible": true,
-            "order": 4,
-            "label": "Mappa",
-            "hashPage": "page_25",
-            "colorBg": "#7c2d12",
-            "colorAccent": "#f97316",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#7c2d12ee",
-            "roles": [
-              "*"
-            ],
-            "icon": "mappa"
-          },
-          {
-            "id": "nav_mappa",
-            "visible": true,
-            "order": 3,
-            "label": "Nuova pratica",
-            "hashPage": "page_44",
-            "colorBg": "#14532d",
-            "colorAccent": "#22c55e",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#14532dee",
-            "roles": [
-              "IT",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
-            "id": "nav_dashboard",
-            "visible": true,
-            "order": 8,
-            "label": "Dashboard",
-            "hashPage": "page_46",
-            "colorBg": "#858519",
-            "colorAccent": "#fefe2a",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#858519ee",
-            "roles": [
-              "*"
-            ],
-            "icon": "dashboard"
-          },
-          {
-            "id": "nav_report",
-            "visible": true,
-            "order": 9,
-            "label": "Report",
-            "hashPage": "page_47",
-            "colorBg": "#4a1d96",
-            "colorAccent": "#b79ffe",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#4a1d96ee",
-            "roles": [
-              "*"
-            ],
-            "icon": "report"
-          },
-          {
-            "id": "nav_custom_1772208612930",
-            "visible": true,
-            "order": 10,
-            "label": "Gestione Utenti",
-            "hashPage": "page_10",
-            "colorBg": "#961d1d",
-            "colorAccent": "#fe9f9f",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#961d1dee",
-            "roles": [
-              "ADMIN"
-            ],
-            "icon": "utenti"
-          },
-          {
-            "id": "nav_custom_1775500624750",
-            "visible": true,
-            "order": 5,
-            "label": "Gestione Prezzari",
-            "hashPage": "page_28",
-            "colorBg": "#0f7375",
-            "colorAccent": "#1ed9dc",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0f7375ee",
-            "roles": [
-              "RIT",
-              "ADMIN"
-            ],
-            "icon": "prezzari"
-          },
-          {
-            "id": "nav_parametri_sanzionatori",
-            "visible": true,
-            "order": 6,
-            "label": "Parametri sanzionatori",
-            "hashPage": "page_30",
-            "colorBg": "#0f7375",
-            "colorAccent": "#1ed9dc",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0f7375ee",
-            "roles": [
-              "RIA",
-              "ADMIN"
-            ],
-            "icon": "prezzari"
-          },
-          {
-            "id": "nav_rubrica",
-            "visible": true,
-            "order": 7,
-            "label": "Rubrica",
-            "hashPage": "page_49",
-            "colorBg": "#5b2c83",
-            "colorAccent": "#d4a8ff",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#5b2c83ee",
-            "roles": [
-              "RIA",
-              "ADMIN"
-            ],
-            "icon": "utenti"
-          },
-          {
-            "id": "nav_regolamento_irriguo",
-            "visible": true,
-            "order": 11,
-            "label": "Regolamento irriguo",
-            "hashPage": "page_50",
-            "colorBg": "#1e3a8a",
-            "colorAccent": "#93c5fd",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#1e3a8aee",
-            "roles": [
-              "*"
-            ],
-            "icon": "elenco"
-          }
-        ]
-      },
-      "id": "widget_1056",
-      "style": {
-        "background": {
-          "color": "",
-          "fillType": "fill",
-          "image": {
-            "url": ""
-          }
-        }
-      }
-    },
-    "widget_1057": {
-      "uri": "widgets/layout/column/",
-      "version": "1.19.0",
-      "label": "Colonna 153",
-      "config": {
-        "space": {
-          "distance": 0,
-          "unit": "px"
-        },
-        "style": {
-          "padding": {
-            "number": [
-              20,
-              20,
-              20,
-              20
-            ],
-            "unit": "px"
-          },
-          "justifyContent": "flex-start",
-          "alignItems": "stretch"
-        }
-      },
-      "id": "widget_1057",
-      "layouts": {
-        "DEFAULT": {
-          "LARGE": "layout_520"
-        }
-      },
-      "style": {
-        "borderRadius": {
-          "number": [
-            null,
-            null,
-            null,
-            null
-          ],
-          "unit": "px"
-        }
-      }
-    },
-    "widget_1065": {
-      "uri": "widgets/gii-background/",
-      "version": "1.0.0",
-      "label": "GII Sfondo 14",
-      "config": {
-        "bgGradStart": "#0d2343",
-        "bgGradMid": "#668ec7",
-        "bgGradEnd": "#0d2343",
-        "bgGradAngle": 0,
-        "showWave": true,
-        "showCircles": true,
-        "circleCount": 3,
-        "circleBaseSize": 700,
-        "circleThickness": 0.5,
-        "circleOpacity": 0.12,
-        "circleColor": "#c2ddff",
-        "circleGradient": false,
-        "circleColorEnd": "#a78bfa"
-      },
-      "id": "widget_1065",
       "style": {
         "borderRadius": {
           "number": [
@@ -11877,7 +11217,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_29",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -12289,7 +11629,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_30",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -12746,7 +12086,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_31",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -12864,9 +12204,6 @@
       "version": "1.0.0",
       "label": "GII - Consultazione Prezzario",
       "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_VOCI/FeatureServer",
-        "prezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARI_CARICATI/FeatureServer",
-        "analisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_ANALISI/FeatureServer",
         "titleColor": "#1F4E79",
         "sectionTitleColor": "#03264f",
         "title": "Consultazione prezzari",
@@ -12879,9 +12216,6 @@
         "regionaleAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_REGIONALE_ANALISI/FeatureServer",
         "internoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "internoAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ANALISI/FeatureServer",
-        "nuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_NUOVI_PREZZI/FeatureServer",
-        "nuoviPrezziAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "datiGeneraliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_DATI_GENERALI_PREZZARI/FeatureServer",
         "detailCardBackgroundColor": "#ffffff",
         "recordsCardBackgroundColor": "#ffffff",
         "leftPanelBackgroundColor": "#ffffff",
@@ -12892,7 +12226,9 @@
         "titleDividerWidth": 1,
         "showTitleSubtitle": false,
         "showTitleDivider": false,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
+        "onlyActiveAnnualities": false
       },
       "id": "widget_1102",
       "style": {
@@ -12981,7 +12317,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -12996,28 +12332,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13034,7 +12352,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13053,7 +12371,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13106,7 +12424,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13121,28 +12439,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13159,7 +12459,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13178,7 +12478,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13231,7 +12531,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13244,26 +12544,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13278,7 +12562,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13296,7 +12580,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13347,7 +12631,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13362,28 +12646,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13400,7 +12666,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13419,7 +12685,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13438,186 +12704,20 @@
       },
       "id": "widget_1113"
     },
-    "widget_1115": {
-      "uri": "widgets/gii-nav-orizzontale/",
-      "version": "1.0.0",
-      "label": "GII Nav Orizzontale 9",
-      "config": {
-        "sectionId": "",
-        "sidebarWidgetId": "",
-        "gap": 8,
-        "itemBorderRadius": 8,
-        "itemPaddingX": 14,
-        "itemPaddingY": 8,
-        "itemWidth": 180,
-        "itemHeight": 40,
-        "iconSize": 16,
-        "iconBoxSize": 24,
-        "labelSize": 14,
-        "labelWeight": 500,
-        "labelFont": "'Trebuchet MS', sans-serif",
-        "tabUseCustomColors": true,
-        "tabBorderColorRest": "rgba(255,255,255,0.10)",
-        "tabBorderColorActive": "#60a5fa",
-        "tabBgColorRest": "rgba(255,255,255,0.05)",
-        "tabBgColorHover": "#194c8f",
-        "tabTextColorRest": "rgba(255,255,255,0.92)",
-        "tabTextColorActive": "#ffffff",
-        "sidebarResetUseCustomColors": false,
-        "sidebarResetBorderColor": "#3d77c9",
-        "sidebarResetBgColorRest": "rgba(255,255,255,0.05)",
-        "sidebarResetBgColorHover": "#1d3557",
-        "items": [
-          {
-            "id": "nav_prezzari",
-            "visible": true,
-            "order": 1,
-            "label": "Prezzari",
-            "hashPage": "page_26",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "home"
-          },
-          {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
-            "id": "nav_analisi",
-            "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
-            "hashPage": "page_29",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "dashboard"
-          },
-          {
-            "id": "nav_parametri",
-            "visible": true,
-            "order": 5,
-            "label": "Parametri",
-            "hashPage": "page_30",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN",
-              "RIA"
-            ],
-            "icon": "report"
-          },
-          {
-            "id": "nav_consultazione",
-            "visible": true,
-            "order": 6,
-            "label": "Consultazione",
-            "hashPage": "page_31",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "mappa"
-          }
-        ]
-      },
-      "id": "widget_1115"
-    },
-    "widget_1116": {
-      "uri": "widgets/gii-gestione-nuovi-prezzi/",
-      "version": "1.0.0",
-      "label": "GII - Gestione Nuovi Prezzi",
-      "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
-        "detailTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "titleColor": "#1F4E79",
-        "toolbarLabelColor": "#03264f",
-        "sectionTitleColor": "#03264f",
-        "recordsCardBackgroundColor": "#ffffff",
-        "title": "Gestione Nuovi Prezzi",
-        "subtitleFontSize": 12,
-        "titleFontSize": 16,
-        "titleIconSize": 22,
-        "titleDividerWidth": 1,
-        "showTitleSubtitle": false,
-        "showTitleDivider": false,
-        "showTitleIcon": false
-      },
-      "id": "widget_1116",
-      "style": {
-        "background": {
-          "color": "#eef4fb",
-          "fillType": "fill",
-          "image": {
-            "url": ""
-          }
-        },
-        "textColor": "#161c21",
-        "borderRadius": {
-          "number": [
-            15,
-            15,
-            15,
-            15
-          ],
-          "unit": "px"
-        }
-      }
-    },
     "widget_1117": {
       "uri": "widgets/gii-analisi-nuovi-prezzi/",
       "version": "1.0.0",
-      "label": "GII - Analisi Nuovi Prezzi",
+      "label": "Gestione prezzario interno",
       "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "parentTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
+        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ANALISI/FeatureServer",
+        "parentTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "regionalTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
         "internalTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "generalDataUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_DATI_GENERALI/FeatureServer",
         "titleColor": "#1F4E79",
         "toolbarLabelColor": "#03264f",
         "sectionTitleColor": "#03264f",
-        "title": "Analisi nuovi prezzi",
+        "title": "Gestione prezzario interno",
         "detailCardBackgroundColor": "#e5f2ff",
         "subtitleFontSize": 12,
         "titleFontSize": 16,
@@ -13625,7 +12725,8 @@
         "titleDividerWidth": 1,
         "showTitleDivider": false,
         "showTitleSubtitle": false,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer"
       },
       "id": "widget_1117",
       "style": {
@@ -13651,7 +12752,7 @@
     "widget_1118": {
       "uri": "widgets/gii-caricatore-prezzari/",
       "version": "1.0.0",
-      "label": "GII - Caricatore Prezzari",
+      "label": "Caricamento prezzari",
       "config": {
         "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
         "regionaleArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
@@ -13659,7 +12760,7 @@
         "internoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "internoAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ANALISI/FeatureServer",
         "titleColor": "#1F4E79",
-        "title": "Caricatore Prezzari",
+        "title": "Caricamento prezzari",
         "detailCardBackgroundColor": "#e5f2ff",
         "recordsCardBackgroundColor": "#ffffff",
         "titleIconSize": 22,
@@ -13756,9 +12857,6 @@
       "version": "1.0.0",
       "label": "GII - Consultazione Prezzario 3",
       "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_VOCI/FeatureServer",
-        "prezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARI_CARICATI/FeatureServer",
-        "analisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_ANALISI/FeatureServer",
         "titleColor": "#1F4E79",
         "sectionTitleColor": "#1f4e79",
         "title": "Consultazione prezzari",
@@ -13771,9 +12869,6 @@
         "regionaleAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_REGIONALE_ANALISI/FeatureServer",
         "internoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "internoAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ANALISI/FeatureServer",
-        "nuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_NUOVI_PREZZI/FeatureServer",
-        "nuoviPrezziAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "datiGeneraliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_DATI_GENERALI_PREZZARI/FeatureServer",
         "attrezzatureParametriUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_PARAMETRI_ART30/FeatureServer",
         "titleFontSize": 16,
         "subtitleFontSize": 0,
@@ -13783,7 +12878,10 @@
         "showTitleDivider": false,
         "subtitleText": "",
         "titleContentGap": 0,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
+        "onlyActiveAnnualities": true,
+        "browserPageId": "page_38"
       },
       "id": "widget_1242",
       "style": {
@@ -14094,7 +13192,7 @@
             "id": "nav_custom_1775500543254",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -14516,7 +13614,6 @@
         "nsImportPrezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
         "nsPrezzarioRegionaleArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
         "nsPrezzarioInternoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
-        "nsNuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
         "nsNotaSpeseDettaglioUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_NOTA_SPESE_DETTAGLIO/FeatureServer",
         "nsParametriUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PARAMETRI_NOTA_SPESE/FeatureServer",
         "anteprimaPdfPaddingX": 0,
@@ -16172,7 +15269,7 @@
             "id": "nav_custom_1775500543254",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -16550,7 +15647,6 @@
         "nsImportPrezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
         "nsPrezzarioRegionaleArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
         "nsPrezzarioInternoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
-        "nsNuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
         "nsNotaSpeseDettaglioUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_NOTA_SPESE_DETTAGLIO/FeatureServer",
         "nsParametriUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PARAMETRI_NOTA_SPESE/FeatureServer",
         "anteprimaPdfPaddingX": 0,
@@ -18387,7 +17483,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -18824,7 +17920,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -18963,8 +18059,8 @@
       "version": "1.0.0",
       "label": "GII Report pratiche",
       "config": {
-        "title": "Elenco consultabile ed esportabile delle pratiche di competenza.",
-        "subtitle": "Elenco consultabile ed esportabile delle pratiche di competenza.",
+        "title": "Consultazione ed esportazione elenco pratiche",
+        "subtitle": "",
         "whereClause": "1=1",
         "pageSize": 2000,
         "staleDays": 15,
@@ -19273,7 +18369,7 @@
             "id": "nav_custom_1775500543254",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -20145,9 +19241,12 @@
         "polygonFillColor": "#00ff00",
         "polygonOutlineColor": "#eeff00",
         "polygonFillTransparency": 50,
-        "pointSize": 15,
-        "pointOutlineWidth": 2,
-        "maxDistinctValues": 5000
+        "pointSize": 9,
+        "pointOutlineWidth": 1.5,
+        "maxDistinctValues": 5000,
+        "paddingTop": 2,
+        "rowGap": 10,
+        "paddingBottom": 10
       },
       "id": "widget_1434",
       "style": {
@@ -20170,7 +19269,7 @@
         "direction": "VERTICAL",
         "collapseSide": "FIRST",
         "overlay": false,
-        "size": "90px",
+        "size": "105px",
         "divider": {
           "visible": true,
           "lineStyle": {
@@ -24188,7 +23287,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -24630,7 +23729,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -24763,7 +23862,8 @@
         "titleDividerWidth": 1,
         "showTitleSubtitle": false,
         "showTitleDivider": false,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "pdfUrl": "https://www.cbsm.it/media/acfupload/Regolamento_irriguo_CdD_007-2024.pdf"
       },
       "style": {
         "background": {
@@ -25052,7 +24152,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -25191,8 +24291,8 @@
       "version": "1.0.0",
       "label": "GII - Guida operativa",
       "config": {
-        "title": "Procedure e riferimenti per l'utilizzo del Gestionale Infrazioni Irrigue",
-        "subtitle": "Procedure e riferimenti per l'utilizzo del Gestionale Infrazioni Irrigue",
+        "title": "Procedure e riferimenti per l'utilizzo del gestionale",
+        "subtitle": "",
         "accentColor": "#1F4E79",
         "titleColor": "#1F4E79",
         "textColor": "#1f2937",
@@ -25579,7 +24679,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_30",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -26259,16 +25359,9 @@
   },
   "attributes": {
     "portalUrl": "https://cbsm-hub.maps.arcgis.com",
-    "enableA11yForWidgetSettings": false,
-    "isWebTier": false,
-    "clientId": "1t9qSylui7Nt4Hca",
-    "express": false,
-    "title": "Gestionale Verbali Dev",
-    "description": "",
-    "type": "Web Experience",
-    "thumbnail": null
+    "enableA11yForWidgetSettings": false
   },
-  "timestamp": 1792411482405,
+  "timestamp": 1793648709411,
   "sharedThemeVariables": {
     "header": {},
     "body": {},
@@ -26631,9 +25724,6 @@
       "page_26": []
     },
     {
-      "page_28": []
-    },
-    {
       "page_29": []
     },
     {
@@ -26729,18 +25819,5 @@
       "LARGE": 75
     }
   },
-  "controllerPanels": {},
-  "historyLabels": {
-    "pages": {
-      "page_3": [
-        "Home 3",
-        "Elenco Pratiche",
-        "Elenco Rapporti"
-      ],
-      "page_10": [
-        "Gestione Utenti"
-      ]
-    }
-  },
-  "publishTimestamp": 1792411485549
+  "controllerPanels": {}
 }
