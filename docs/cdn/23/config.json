@@ -5575,7 +5575,6 @@
       "label": "Testo",
       "config": {
         "text": "<h5><span style=\"font-size: 30px;\">Gestionale Infrazioni Irrigue</span></h5>",
-        "placeholder": "<h5>Titolo</h5>",
         "style": {
           "verticalAlign": "center",
           "wrap": true
@@ -25359,9 +25358,16 @@
   },
   "attributes": {
     "portalUrl": "https://cbsm-hub.maps.arcgis.com",
-    "enableA11yForWidgetSettings": false
+    "enableA11yForWidgetSettings": false,
+    "isWebTier": false,
+    "clientId": "1t9qSylui7Nt4Hca",
+    "express": false,
+    "title": "Gestionale Verbali Dev",
+    "description": "",
+    "type": "Web Experience",
+    "thumbnail": null
   },
-  "timestamp": 1793648709411,
+  "timestamp": 1797592858517,
   "sharedThemeVariables": {
     "header": {},
     "body": {},
@@ -25819,5 +25825,21 @@
       "LARGE": 75
     }
   },
-  "controllerPanels": {}
+  "controllerPanels": {},
+  "historyLabels": {
+    "pages": {
+      "page_3": [
+        "Home 3",
+        "Elenco Pratiche",
+        "Elenco Rapporti"
+      ],
+      "page_10": [
+        "Gestione Utenti"
+      ],
+      "page_29": [
+        "Analisi prezzi"
+      ]
+    }
+  },
+  "publishTimestamp": 1797592860518
 }
