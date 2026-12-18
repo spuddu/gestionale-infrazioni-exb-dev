@@ -76,19 +76,6 @@
       "header": true,
       "footer": false
     },
-    "page_28": {
-      "id": "page_28",
-      "mode": "FIT_WINDOW",
-      "type": "NORMAL",
-      "layout": {
-        "LARGE": "layout_515"
-      },
-      "isDefault": false,
-      "isVisible": false,
-      "label": "Voci interne",
-      "header": true,
-      "footer": false
-    },
     "page_29": {
       "id": "page_29",
       "mode": "FIT_WINDOW",
@@ -98,7 +85,7 @@
       },
       "isDefault": false,
       "isVisible": false,
-      "label": "Analisi prezzi",
+      "label": "Gestione",
       "header": true,
       "footer": false
     },
@@ -1521,7 +1508,8 @@
             15
           ],
           "unit": "px"
-        }
+        },
+        "space": 0
       }
     },
     "layout_489": {
@@ -1728,234 +1716,6 @@
         "5": {
           "type": "WIDGET",
           "widgetId": "widget_1118",
-          "bbox": {
-            "width": "1100px",
-            "height": "700px"
-          },
-          "setting": {
-            "autoProps": {
-              "height": "STRETCH"
-            }
-          }
-        }
-      },
-      "type": "COLUMN",
-      "label": "Default",
-      "order": [
-        "4",
-        "5"
-      ],
-      "setting": {
-        "space": 0,
-        "padding": {
-          "number": [
-            20,
-            20,
-            20,
-            20
-          ],
-          "unit": "px"
-        }
-      }
-    },
-    "layout_515": {
-      "type": "FIXED",
-      "content": {
-        "1": {
-          "type": "WIDGET",
-          "widgetId": "widget_1053",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "vCenter": false,
-            "hCenter": false,
-            "autoProps": {
-              "right": false,
-              "left": false,
-              "top": false,
-              "bottom": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            }
-          }
-        },
-        "2": {
-          "type": "WIDGET",
-          "widgetId": "widget_1065",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "vCenter": false,
-            "hCenter": false,
-            "autoProps": {
-              "top": false,
-              "bottom": false,
-              "left": false,
-              "right": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            }
-          }
-        }
-      },
-      "order": [
-        "2",
-        "1"
-      ]
-    },
-    "layout_516": {
-      "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_1054",
-          "bbox": {
-            "width": "800px",
-            "height": "400px"
-          },
-          "setting": {
-            "autoProps": {
-              "height": "STRETCH"
-            }
-          }
-        }
-      },
-      "type": "COLUMN",
-      "label": "Default",
-      "order": [
-        "0"
-      ],
-      "setting": {
-        "space": 10
-      }
-    },
-    "layout_517": {
-      "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_1055",
-          "setting": {
-            "autoProps": {
-              "height": "STRETCH"
-            }
-          },
-          "bbox": {
-            "left": 0,
-            "width": 12,
-            "height": "400px"
-          }
-        }
-      },
-      "type": "ROW",
-      "label": "Default",
-      "order": [
-        "0"
-      ],
-      "setting": {
-        "space": 10,
-        "style": {
-          "padding": {
-            "number": [
-              0,
-              0,
-              0,
-              0
-            ],
-            "unit": "px"
-          }
-        }
-      }
-    },
-    "layout_518": {
-      "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_1056",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0px",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "autoProps": {
-              "right": false,
-              "left": false,
-              "top": false,
-              "bottom": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            },
-            "vCenter": false,
-            "hCenter": false
-          }
-        }
-      },
-      "type": "FIXED",
-      "label": "Prima",
-      "order": [
-        "0"
-      ]
-    },
-    "layout_519": {
-      "content": {
-        "5": {
-          "type": "WIDGET",
-          "widgetId": "widget_1057",
-          "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": false,
-              "top": false,
-              "bottom": false,
-              "height": "STRETCH",
-              "width": "STRETCH"
-            },
-            "vCenter": false,
-            "hCenter": false
-          }
-        }
-      },
-      "type": "FIXED",
-      "label": "Secondo",
-      "order": [
-        "5"
-      ]
-    },
-    "layout_520": {
-      "content": {
-        "4": {
-          "type": "WIDGET",
-          "widgetId": "widget_1115",
-          "bbox": {
-            "width": "1659px",
-            "height": "60px"
-          }
-        },
-        "5": {
-          "type": "WIDGET",
-          "widgetId": "widget_1116",
           "bbox": {
             "width": "1100px",
             "height": "700px"
@@ -4786,12 +4546,12 @@
           "type": "WIDGET",
           "widgetId": "widget_1018",
           "bbox": {
-            "left": "0%",
-            "right": "0%",
-            "top": "0%",
-            "bottom": "0%",
-            "width": "100%",
-            "height": "100%"
+            "left": "45px",
+            "right": "0.0%",
+            "top": "0.0%",
+            "bottom": "0.0%",
+            "width": "97.2%",
+            "height": "100.0%"
           },
           "setting": {
             "autoProps": {
@@ -4805,12 +4565,34 @@
             "vCenter": false,
             "hCenter": false
           }
+        },
+        "1": {
+          "type": "WIDGET",
+          "widgetId": "widget_1500",
+          "bbox": {
+            "left": "0%",
+            "right": "96.2%",
+            "top": "0.0%",
+            "bottom": "0.0%",
+            "width": "45px",
+            "height": "100.0%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": true,
+              "bottom": false
+            },
+            "hCenter": false
+          }
         }
       },
       "type": "FIXED",
       "label": "Prima",
       "order": [
-        "0"
+        "0",
+        "1"
       ]
     },
     "layout_784": {
@@ -5720,6 +5502,62 @@
       "order": [
         "2",
         "1"
+      ]
+    },
+    "layout_820": {
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_1502",
+          "bbox": {
+            "width": "45px",
+            "height": "54px"
+          },
+          "setting": {
+            "autoProps": {
+              "height": "AUTO"
+            }
+          }
+        }
+      },
+      "type": "COLUMN",
+      "label": "Default",
+      "order": [
+        "0"
+      ],
+      "setting": {
+        "space": 10,
+        "padding": {
+          "number": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "unit": "px"
+        }
+      }
+    },
+    "layout_821": {
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_1501",
+          "bbox": {},
+          "setting": {}
+        },
+        "1": {
+          "type": "WIDGET",
+          "widgetId": "widget_1504",
+          "bbox": {},
+          "setting": {}
+        }
+      },
+      "type": "FIXED",
+      "label": "Controller layout",
+      "order": [
+        "1",
+        "0"
       ]
     }
   },
@@ -6689,6 +6527,12 @@
             "width": 90
           },
           {
+            "id": "col_1793648593595",
+            "label": "Origine",
+            "field": "__origine__",
+            "width": 50
+          },
+          {
             "id": "col_pratica",
             "label": "N. rapporto",
             "field": "__numero_pratica__",
@@ -6698,7 +6542,7 @@
             "id": "col_1780395912791",
             "label": "N. atto",
             "field": "__accertamento_numero_display__",
-            "width": 60
+            "width": 70
           },
           {
             "id": "col_data",
@@ -6728,7 +6572,7 @@
             "id": "col_mittente",
             "label": "Eseguito da",
             "field": "__mittente__",
-            "width": 160
+            "width": 170
           },
           {
             "id": "col_prossima",
@@ -6740,7 +6584,7 @@
             "id": "col_data_msg",
             "label": "Ultimo aggiornamento",
             "field": "__data_msg__",
-            "width": 130
+            "width": 140
           }
         ],
         "chipBgCeleste": "#38bdf8",
@@ -7249,7 +7093,7 @@
             "visible": true,
             "order": 8,
             "label": "Report",
-            "desc": "Consulta dati riepilogativi e statistiche",
+            "desc": "Consulta ed esporta l’elenco delle pratiche",
             "hashPage": "page_47",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7266,8 +7110,8 @@
             "id": "card_page_page_26",
             "visible": true,
             "order": 3,
-            "label": "Gestione prezzari",
-            "desc": "Gestisci voci, analisi e nuovi prezzi",
+            "label": "Prezzari",
+            "desc": "Carica, gestisci e consulta i prezzari",
             "hashPage": "page_26",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7285,8 +7129,8 @@
             "id": "card_page_page_29",
             "visible": false,
             "order": 14,
-            "label": "Analisi prezzi",
-            "desc": "Apri la pagina “Analisi prezzi”",
+            "label": "Gestione prezzario interno",
+            "desc": "Crea, modifica e analizza le voci del prezzario interno.",
             "hashPage": "page_29",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7295,7 +7139,7 @@
             "roles": [
               "*"
             ],
-            "icon": "nuova",
+            "icon": "prezzari",
             "colorBgSelected": "#194c8f",
             "colorAccentSelected": "#60A5FA"
           },
@@ -7332,24 +7176,6 @@
               "RIT",
               "RIA",
               "ADMIN"
-            ],
-            "icon": "nuova",
-            "colorBgSelected": "#194c8f",
-            "colorAccentSelected": "#60A5FA"
-          },
-          {
-            "id": "card_page_page_28",
-            "visible": false,
-            "order": 17,
-            "label": "Voci interne",
-            "desc": "Apri la pagina “Voci interne”",
-            "hashPage": "page_28",
-            "colorBg": "rgba(4,15,103,0.5)",
-            "colorAccent": "#60A5FA",
-            "colorBgRest": "#192e4d",
-            "colorBgHover": "",
-            "roles": [
-              "*"
             ],
             "icon": "nuova",
             "colorBgSelected": "#194c8f",
@@ -7435,25 +7261,25 @@
             "visible": true,
             "order": 9,
             "label": "Regolamento irriguo",
-            "desc": "Cerca e consulta le norme del servizio irriguo",
+            "desc": "Consulta le Norme generali sulla ditribuzione dell'acqua ad uso irriguo",
             "hashPage": "page_50",
-            "colorBg": "rgba(26,59,29,0.5)",
-            "colorAccent": "#96dc60",
+            "colorBg": "rgba(4,15,103,0.5)",
+            "colorAccent": "#60A5FA",
             "colorBgRest": "rgba(255,255,255,0.05)",
             "colorBgHover": "",
             "roles": [
               "*"
             ],
             "icon": "regolamento",
-            "colorBgSelected": "#117e1e",
-            "colorAccentSelected": "#96dc60"
+            "colorBgSelected": "#194c8f",
+            "colorAccentSelected": "#60A5FA"
           },
           {
             "id": "card_page_page_51",
             "visible": true,
             "order": 10,
             "label": "Guida operativa",
-            "desc": "Apri la pagina “Guida operativa”",
+            "desc": "Consulta la pagina “Guida operativa”",
             "hashPage": "page_51",
             "colorBg": "rgba(4,15,103,0.5)",
             "colorAccent": "#60A5FA",
@@ -7559,7 +7385,7 @@
         "logoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAABUCAYAAADTRSQCAAAACXBIWXMAAAsSAAALEgHS3X78AAAGP0lEQVR4nM2cT2zbdBTHv/boP21R2rVqJpGumcSBoUK7aUwwkJaU2ySWou2wGxaIQ07rgXJBaDnTHTJpUpB2MbcVDdECAnbBGdoGCGnLGGPSmNZkjaChoTSsUrtomjnk5ypJHfv3z44/UqQmjt/PX/1e3nt+v5+rmKYJWSh6KQ0AphZNSzMqCUWWUEUv9QMokLcxU4uuSTEsCVWiLR1AmLx0iXalIGVGFb0UB2C0fJwwtWhO2LgkhIUSl80DGG05VAQwERQXluG6aWwXCfJZWoJ9KQjNaBuXbSUQLswttCHKhl2+WkUAorCI6+pwFwkEJApzCVX00jSAJMMpSXJOx2B2XUUvTQDIgW42G6kCiJtaNM94nhR4ZlQHu0igwy7MJFTRSxkA4wLjjRMbvkPtupSphBbfUw6VUIfqhxffqyZa19UhTySILV2iPVdchSp6aQpsqYSWJLHtC46uy1D98OJb1eQ2ozq8Ewn4mHLazqjkKOuG51HYaUZ1Lwf2eyxboaTJJTPKujFqNda8Ypvr+hCA2uFpYLKb0Qz8FwkypmflYdOMKnopBmDRq8Hs6FaVjYODXZUjwz3d+0N/RN4zZuy+dgv1yiwHIGemjALrOK1CdQBv81wwK8eivUszY6GR+J6eps9fnHun/NvqYsTl9AUAGTNl5GjH2xJKfpv/sl0uO8m9feXM4XAktusZ2+Pzi1fx1ncf0Zq7AiBNI7jxN+ppB2Bk547KzeMRzE8OthUJAFP7XsdAT6hKafYoAEPJJjJKNtHv9MVGoRqlcWZOjPat/pqMDE3s7qL6/gcHTj1lHOI0gJyTWBXYKtw9yZuzh8KblxKDu/u76e/xTz03OcAx1DiAgpJNTNgdtEb35C5i9lB48/2xUC/rebHQHrwSeWGJY8gw2sysJTTOYdSRE6N9qzwiLZL7XtvFeaqtWJV09aS67cjOHZVLicHdIjY43ddiHC3LISo8mM0v3xgaErURC+1BuHunSLo7rWQTceuNCsD2x8tLcm9fmTa6urF/YHRd0ETa+kMFEBM01kTmcNitqqHm5eHnWdNMK0etWVVRT7pSOBbtXXIqBliZfPaAjNgxDchd2sfMWGhEpr3+Ht7A20RSySZi0oR2q8pGa4EeIOLShB4c7KrIsuUB8oQeGe7plmXLAyakCX1zpFdatPWAcanBKMioqLcpAslXhetlWbZU1HsxwrDchtFyfflOTZYtFfWGkzBrNdEiZjs3Vu4J18wW0oTKJvdnHrWnT/pk2VNNLVpAvasmhOwZnb15kefGuy3WD0u4cfz9X4+LojYsCo+W8c3Dn2WWk1dUACArWVdELP1SqUmLRtPXzkuLtoRC48WlRSzdrT6RUoHnK/exsHhNdvGR3xJKZvUcr6Vq7elAYf2J8BUd//ZDL2rmXKu7pSFQQFxc3BDq9J+8fGZ1af1vaSmFUDRTRr5JKFmyi6O+hMfMwsMN7tbH2fzc5ucPfhBqqLUhB9jceIuI/WmlNsLjvmfzc5szP37C3Rp1QQfadBjIxsQYONyYxX3XHq/j5OUzqx6KLFoLUG1TQsPMMgWoj28/okoz+cp9vPTZuxWP3NVCt/6g3SIXRz1QUTXSvpgcxNRe++qt8GgZ09fOlz1IIXYMmCljDWDcr0sEu25KHhvoKt9ORpqEzC9exYXfv16SXPE48amZMjTrDdeeerIFIE5eE7DZ2nrh1f9w959c+fryndqNlXtDMgt0SvY1bgGQ9shWK0o2ocOnbQI2NM0mILmv28I0OPOxIFXYrN57JpQEgU7sts5YAagRz1x3a4BsogD/dqEVzZQRszvgRxdQ82EM17E8F0oqE+EOBgULTttw/OrravA2MFXh4jm+CCXBwfFCBNHsAlAjvnXqzZQxD29ceIHYdsTvJQkN9UdBZFEEpaf4KtQDF3Z1WQvfF5lIZOTuTTVwjmt3p98o2UQe/M+53TJTBtNumk4uG2rgSzmuqcSOjgk1U0YefL3kNDmXiY657tYFZBPzoH8kbMFMGVwbNIOw4q2BzoW5XNai40JJeqCZpSnaVGJHx4UCVCmHKZXYEQihhDTsq6YiJPyHjsAIdaiaqKsfJwIjFLC9d3W8x2QhUEIJGuoRVijKthI4oQ1NNdsmFy//AwT9RB6GrOu/AAAAAElFTkSuQmCC",
         "logoSize": 56,
         "logoRadius": 10,
-        "logoPadding": 4,
+        "logoPadding": 6,
         "logoBgColor": "#000000",
         "logoBgGradient": true,
         "logoBgGradEnd": "#0048ad",
@@ -7568,6 +7394,10 @@
         "logoPulseOpacity": 60,
         "logoPulseSize": 8,
         "logoPulseDuration": 3,
+        "faviconOn": true,
+        "faviconUrl": "",
+        "windowTitleOn": true,
+        "windowTitle": "",
         "orgName": "Consorzio di Bonifica della Sardegna Meridionale",
         "orgNameFont": "'Trebuchet MS', sans-serif",
         "orgNameSize": 11,
@@ -7645,7 +7475,7 @@
         "alertsArchiveTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ALLARMI_ARCHIVIATI_AMM/FeatureServer/0",
         "alertsArchiveTableUrlTecnici": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ALLARMI_ARCHIVIATI_TEC/FeatureServer/0",
         "alertsWarningDays": 5,
-        "alertsPollSeconds": 60,
+        "alertsPollSeconds": 120,
         "alertsOpenPage": "page_3",
         "alertsHomePage": "page_14"
       },
@@ -7786,7 +7616,7 @@
             "id": "nav_custom_1775500454410",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -8258,7 +8088,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -10085,7 +9915,7 @@
               },
               "bg": {
                 "useTheme": false,
-                "color": "#031c3f"
+                "color": "#0b1a30"
               }
             },
             "hover": {
@@ -10262,7 +10092,7 @@
             "id": "nav_custom_1775500568152",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -10473,7 +10303,10 @@
       "version": "1.19.0",
       "label": "Colonna 146",
       "config": {
-        "space": 10,
+        "space": {
+          "distance": 0,
+          "unit": "px"
+        },
         "style": {
           "padding": {
             "number": [
@@ -10530,7 +10363,7 @@
           "canNavigation": false,
           "canLocate": false,
           "canCompass": true,
-          "canLayers": true,
+          "canLayers": false,
           "canBaseMap": true,
           "canMeasure": true,
           "canFullScreen": true,
@@ -10663,10 +10496,10 @@
       "style": {
         "borderRadius": {
           "number": [
-            10,
-            10,
-            10,
-            10
+            0,
+            0,
+            0,
+            0
           ],
           "unit": "px"
         }
@@ -10971,7 +10804,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -11104,418 +10937,6 @@
         "circleColorEnd": "#a78bfa"
       },
       "id": "widget_1026",
-      "style": {
-        "borderRadius": {
-          "number": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "unit": "px"
-        }
-      }
-    },
-    "widget_1053": {
-      "uri": "widgets/layout/column/",
-      "version": "1.19.0",
-      "label": "Colonna 152",
-      "config": {
-        "space": {
-          "distance": 10,
-          "unit": "px"
-        },
-        "style": {
-          "padding": {
-            "space": [
-              10
-            ],
-            "unit": "px"
-          },
-          "justifyContent": "flex-start",
-          "alignItems": "stretch"
-        }
-      },
-      "id": "widget_1053",
-      "layouts": {
-        "DEFAULT": {
-          "LARGE": "layout_516"
-        }
-      }
-    },
-    "widget_1054": {
-      "uri": "widgets/layout/row/",
-      "version": "1.19.0",
-      "label": "Riga 50",
-      "config": {
-        "space": 10,
-        "style": {
-          "padding": {
-            "number": [
-              10
-            ],
-            "unit": "px"
-          }
-        }
-      },
-      "id": "widget_1054",
-      "layouts": {
-        "DEFAULT": {
-          "LARGE": "layout_517"
-        }
-      }
-    },
-    "widget_1055": {
-      "uri": "widgets/layout/sidebar/",
-      "version": "1.19.0",
-      "label": "Barra laterale 19",
-      "config": {
-        "direction": "HORIZONTAL",
-        "collapseSide": "FIRST",
-        "overlay": false,
-        "size": "250px",
-        "divider": {
-          "visible": true,
-          "lineStyle": {
-            "type": "solid",
-            "color": "#3d77c9",
-            "width": "0px"
-          }
-        },
-        "resizable": false,
-        "toggleBtn": {
-          "visible": true,
-          "iconSource": 2,
-          "icon": "LEFT",
-          "offsetX": 20,
-          "offsetY": 0,
-          "position": "CENTER",
-          "iconSize": 14,
-          "width": 20,
-          "height": 60,
-          "border": {
-            "type": "solid",
-            "color": "#3d77c9",
-            "width": "1px"
-          },
-          "color": {
-            "normal": {
-              "icon": {
-                "useTheme": false,
-                "color": "var(--sys-color-error-text)"
-              },
-              "bg": {
-                "useTheme": false,
-                "color": "#0d213f"
-              }
-            },
-            "hover": {
-              "bg": {
-                "useTheme": false,
-                "color": "#013b77"
-              }
-            }
-          },
-          "expandStyle": {
-            "style": {
-              "borderRadius": "0 4px 4px 0"
-            }
-          },
-          "collapseStyle": {
-            "style": {
-              "borderRadius": "0 4px 4px 0"
-            }
-          },
-          "template": "rect"
-        },
-        "defaultState": 1,
-        "firstPanelStyle": {
-          "background": {
-            "color": "#0b1a30",
-            "fillType": "fill",
-            "image": {
-              "url": ""
-            }
-          },
-          "textColor": "#ffffff"
-        }
-      },
-      "id": "widget_1055",
-      "layouts": {
-        "FIRST": {
-          "LARGE": "layout_518"
-        },
-        "SECOND": {
-          "LARGE": "layout_519"
-        }
-      },
-      "style": {
-        "background": {
-          "color": "",
-          "fillType": "fill",
-          "image": {
-            "url": ""
-          }
-        }
-      }
-    },
-    "widget_1056": {
-      "uri": "widgets/gii-nav/",
-      "version": "1.0.0",
-      "label": "GII Navigazione 12",
-      "config": {
-        "direction": "vertical",
-        "gap": 8,
-        "initialPadding": 20,
-        "itemBorderRadius": 12,
-        "itemPadding": 14,
-        "labelSize": 14,
-        "labelWeight": 600,
-        "labelFont": "'Trebuchet MS', sans-serif",
-        "items": [
-          {
-            "id": "nav_home",
-            "visible": true,
-            "order": 1,
-            "label": "Home",
-            "hashPage": "page_14",
-            "colorBg": "#0d2444",
-            "colorAccent": "#60a5fa",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0d2444",
-            "roles": [
-              "*"
-            ],
-            "icon": "home"
-          },
-          {
-            "id": "nav_elenco",
-            "visible": true,
-            "order": 2,
-            "label": "Elenco pratiche",
-            "hashPage": "page_3",
-            "colorBg": "#0c329d",
-            "colorAccent": "#6fa5fb",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0c329dee",
-            "roles": [
-              "*"
-            ],
-            "icon": "elenco"
-          },
-          {
-            "id": "nav_nuova",
-            "visible": true,
-            "order": 4,
-            "label": "Mappa",
-            "hashPage": "page_25",
-            "colorBg": "#7c2d12",
-            "colorAccent": "#f97316",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#7c2d12ee",
-            "roles": [
-              "*"
-            ],
-            "icon": "mappa"
-          },
-          {
-            "id": "nav_mappa",
-            "visible": true,
-            "order": 3,
-            "label": "Nuova pratica",
-            "hashPage": "page_44",
-            "colorBg": "#14532d",
-            "colorAccent": "#22c55e",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#14532dee",
-            "roles": [
-              "IT",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
-            "id": "nav_dashboard",
-            "visible": true,
-            "order": 8,
-            "label": "Dashboard",
-            "hashPage": "page_46",
-            "colorBg": "#858519",
-            "colorAccent": "#fefe2a",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#858519ee",
-            "roles": [
-              "*"
-            ],
-            "icon": "dashboard"
-          },
-          {
-            "id": "nav_report",
-            "visible": true,
-            "order": 9,
-            "label": "Report",
-            "hashPage": "page_47",
-            "colorBg": "#4a1d96",
-            "colorAccent": "#b79ffe",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#4a1d96ee",
-            "roles": [
-              "*"
-            ],
-            "icon": "report"
-          },
-          {
-            "id": "nav_custom_1772208612930",
-            "visible": true,
-            "order": 10,
-            "label": "Gestione Utenti",
-            "hashPage": "page_10",
-            "colorBg": "#961d1d",
-            "colorAccent": "#fe9f9f",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#961d1dee",
-            "roles": [
-              "ADMIN"
-            ],
-            "icon": "utenti"
-          },
-          {
-            "id": "nav_custom_1775500624750",
-            "visible": true,
-            "order": 5,
-            "label": "Gestione Prezzari",
-            "hashPage": "page_28",
-            "colorBg": "#0f7375",
-            "colorAccent": "#1ed9dc",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0f7375ee",
-            "roles": [
-              "RIT",
-              "ADMIN"
-            ],
-            "icon": "prezzari"
-          },
-          {
-            "id": "nav_parametri_sanzionatori",
-            "visible": true,
-            "order": 6,
-            "label": "Parametri sanzionatori",
-            "hashPage": "page_30",
-            "colorBg": "#0f7375",
-            "colorAccent": "#1ed9dc",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#0f7375ee",
-            "roles": [
-              "RIA",
-              "ADMIN"
-            ],
-            "icon": "prezzari"
-          },
-          {
-            "id": "nav_rubrica",
-            "visible": true,
-            "order": 7,
-            "label": "Rubrica",
-            "hashPage": "page_49",
-            "colorBg": "#5b2c83",
-            "colorAccent": "#d4a8ff",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#5b2c83ee",
-            "roles": [
-              "RIA",
-              "ADMIN"
-            ],
-            "icon": "utenti"
-          },
-          {
-            "id": "nav_regolamento_irriguo",
-            "visible": true,
-            "order": 11,
-            "label": "Regolamento irriguo",
-            "hashPage": "page_50",
-            "colorBg": "#1e3a8a",
-            "colorAccent": "#93c5fd",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#1e3a8aee",
-            "roles": [
-              "*"
-            ],
-            "icon": "elenco"
-          }
-        ]
-      },
-      "id": "widget_1056",
-      "style": {
-        "background": {
-          "color": "",
-          "fillType": "fill",
-          "image": {
-            "url": ""
-          }
-        }
-      }
-    },
-    "widget_1057": {
-      "uri": "widgets/layout/column/",
-      "version": "1.19.0",
-      "label": "Colonna 153",
-      "config": {
-        "space": {
-          "distance": 0,
-          "unit": "px"
-        },
-        "style": {
-          "padding": {
-            "number": [
-              20,
-              20,
-              20,
-              20
-            ],
-            "unit": "px"
-          },
-          "justifyContent": "flex-start",
-          "alignItems": "stretch"
-        }
-      },
-      "id": "widget_1057",
-      "layouts": {
-        "DEFAULT": {
-          "LARGE": "layout_520"
-        }
-      },
-      "style": {
-        "borderRadius": {
-          "number": [
-            null,
-            null,
-            null,
-            null
-          ],
-          "unit": "px"
-        }
-      }
-    },
-    "widget_1065": {
-      "uri": "widgets/gii-background/",
-      "version": "1.0.0",
-      "label": "GII Sfondo 14",
-      "config": {
-        "bgGradStart": "#0d2343",
-        "bgGradMid": "#668ec7",
-        "bgGradEnd": "#0d2343",
-        "bgGradAngle": 0,
-        "showWave": true,
-        "showCircles": true,
-        "circleCount": 3,
-        "circleBaseSize": 700,
-        "circleThickness": 0.5,
-        "circleOpacity": 0.12,
-        "circleColor": "#c2ddff",
-        "circleGradient": false,
-        "circleColorEnd": "#a78bfa"
-      },
-      "id": "widget_1065",
       "style": {
         "borderRadius": {
           "number": [
@@ -11795,7 +11216,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_29",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -12207,7 +11628,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_30",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -12664,7 +12085,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_31",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -12782,9 +12203,6 @@
       "version": "1.0.0",
       "label": "GII - Consultazione Prezzario",
       "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_VOCI/FeatureServer",
-        "prezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARI_CARICATI/FeatureServer",
-        "analisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_ANALISI/FeatureServer",
         "titleColor": "#1F4E79",
         "sectionTitleColor": "#03264f",
         "title": "Consultazione prezzari",
@@ -12797,9 +12215,6 @@
         "regionaleAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_REGIONALE_ANALISI/FeatureServer",
         "internoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "internoAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ANALISI/FeatureServer",
-        "nuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_NUOVI_PREZZI/FeatureServer",
-        "nuoviPrezziAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "datiGeneraliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_DATI_GENERALI_PREZZARI/FeatureServer",
         "detailCardBackgroundColor": "#ffffff",
         "recordsCardBackgroundColor": "#ffffff",
         "leftPanelBackgroundColor": "#ffffff",
@@ -12810,7 +12225,9 @@
         "titleDividerWidth": 1,
         "showTitleSubtitle": false,
         "showTitleDivider": false,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
+        "onlyActiveAnnualities": false
       },
       "id": "widget_1102",
       "style": {
@@ -12899,7 +12316,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -12914,28 +12331,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -12952,7 +12351,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -12971,7 +12370,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13024,7 +12423,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13039,28 +12438,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13077,7 +12458,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13096,7 +12477,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13149,7 +12530,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13162,26 +12543,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13196,7 +12561,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13214,7 +12579,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13265,7 +12630,7 @@
             "id": "nav_prezzari",
             "visible": true,
             "order": 1,
-            "label": "Prezzari",
+            "label": "Caricamento",
             "hashPage": "page_26",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13280,28 +12645,10 @@
             "icon": "home"
           },
           {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
             "id": "nav_analisi",
             "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
+            "order": 2,
+            "label": "Gestione",
             "hashPage": "page_29",
             "colorBg": "rgba(255,255,255,0.05)",
             "colorAccent": "#5394ee",
@@ -13318,7 +12665,7 @@
           {
             "id": "nav_parametri",
             "visible": true,
-            "order": 5,
+            "order": 3,
             "label": "Parametri",
             "hashPage": "page_30",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13337,7 +12684,7 @@
           {
             "id": "nav_consultazione",
             "visible": true,
-            "order": 6,
+            "order": 4,
             "label": "Consultazione",
             "hashPage": "page_31",
             "colorBg": "rgba(255,255,255,0.05)",
@@ -13356,186 +12703,20 @@
       },
       "id": "widget_1113"
     },
-    "widget_1115": {
-      "uri": "widgets/gii-nav-orizzontale/",
-      "version": "1.0.0",
-      "label": "GII Nav Orizzontale 9",
-      "config": {
-        "sectionId": "",
-        "sidebarWidgetId": "",
-        "gap": 8,
-        "itemBorderRadius": 8,
-        "itemPaddingX": 14,
-        "itemPaddingY": 8,
-        "itemWidth": 180,
-        "itemHeight": 40,
-        "iconSize": 16,
-        "iconBoxSize": 24,
-        "labelSize": 14,
-        "labelWeight": 500,
-        "labelFont": "'Trebuchet MS', sans-serif",
-        "tabUseCustomColors": true,
-        "tabBorderColorRest": "rgba(255,255,255,0.10)",
-        "tabBorderColorActive": "#60a5fa",
-        "tabBgColorRest": "rgba(255,255,255,0.05)",
-        "tabBgColorHover": "#194c8f",
-        "tabTextColorRest": "rgba(255,255,255,0.92)",
-        "tabTextColorActive": "#ffffff",
-        "sidebarResetUseCustomColors": false,
-        "sidebarResetBorderColor": "#3d77c9",
-        "sidebarResetBgColorRest": "rgba(255,255,255,0.05)",
-        "sidebarResetBgColorHover": "#1d3557",
-        "items": [
-          {
-            "id": "nav_prezzari",
-            "visible": true,
-            "order": 1,
-            "label": "Prezzari",
-            "hashPage": "page_26",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "home"
-          },
-          {
-            "id": "nav_voci_int",
-            "visible": true,
-            "order": 3,
-            "label": "Voci interne",
-            "hashPage": "page_28",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "nuova"
-          },
-          {
-            "id": "nav_analisi",
-            "visible": true,
-            "order": 4,
-            "label": "Analisi prezzi",
-            "hashPage": "page_29",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "dashboard"
-          },
-          {
-            "id": "nav_parametri",
-            "visible": true,
-            "order": 5,
-            "label": "Parametri",
-            "hashPage": "page_30",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN",
-              "RIA"
-            ],
-            "icon": "report"
-          },
-          {
-            "id": "nav_consultazione",
-            "visible": true,
-            "order": 6,
-            "label": "Consultazione",
-            "hashPage": "page_31",
-            "colorBg": "rgba(255,255,255,0.05)",
-            "colorAccent": "#5394ee",
-            "colorBgRest": "rgba(255,255,255,0.05)",
-            "colorBgHover": "#194c8f",
-            "roles": [
-              "RIT",
-              "DT",
-              "DA",
-              "ADMIN"
-            ],
-            "icon": "mappa"
-          }
-        ]
-      },
-      "id": "widget_1115"
-    },
-    "widget_1116": {
-      "uri": "widgets/gii-gestione-nuovi-prezzi/",
-      "version": "1.0.0",
-      "label": "GII - Gestione Nuovi Prezzi",
-      "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
-        "detailTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "titleColor": "#1F4E79",
-        "toolbarLabelColor": "#03264f",
-        "sectionTitleColor": "#03264f",
-        "recordsCardBackgroundColor": "#ffffff",
-        "title": "Gestione Nuovi Prezzi",
-        "subtitleFontSize": 12,
-        "titleFontSize": 16,
-        "titleIconSize": 22,
-        "titleDividerWidth": 1,
-        "showTitleSubtitle": false,
-        "showTitleDivider": false,
-        "showTitleIcon": false
-      },
-      "id": "widget_1116",
-      "style": {
-        "background": {
-          "color": "#eef4fb",
-          "fillType": "fill",
-          "image": {
-            "url": ""
-          }
-        },
-        "textColor": "#161c21",
-        "borderRadius": {
-          "number": [
-            15,
-            15,
-            15,
-            15
-          ],
-          "unit": "px"
-        }
-      }
-    },
     "widget_1117": {
       "uri": "widgets/gii-analisi-nuovi-prezzi/",
       "version": "1.0.0",
-      "label": "GII - Analisi Nuovi Prezzi",
+      "label": "Gestione prezzario interno",
       "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "parentTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
+        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ANALISI/FeatureServer",
+        "parentTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "regionalTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
         "internalTableUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "generalDataUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_DATI_GENERALI/FeatureServer",
         "titleColor": "#1F4E79",
         "toolbarLabelColor": "#03264f",
         "sectionTitleColor": "#03264f",
-        "title": "Analisi nuovi prezzi",
+        "title": "Gestione prezzario interno",
         "detailCardBackgroundColor": "#e5f2ff",
         "subtitleFontSize": 12,
         "titleFontSize": 16,
@@ -13543,7 +12724,8 @@
         "titleDividerWidth": 1,
         "showTitleDivider": false,
         "showTitleSubtitle": false,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer"
       },
       "id": "widget_1117",
       "style": {
@@ -13569,7 +12751,7 @@
     "widget_1118": {
       "uri": "widgets/gii-caricatore-prezzari/",
       "version": "1.0.0",
-      "label": "GII - Caricatore Prezzari",
+      "label": "Caricamento prezzari",
       "config": {
         "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
         "regionaleArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
@@ -13577,7 +12759,7 @@
         "internoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "internoAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ANALISI/FeatureServer",
         "titleColor": "#1F4E79",
-        "title": "Caricatore Prezzari",
+        "title": "Caricamento prezzari",
         "detailCardBackgroundColor": "#e5f2ff",
         "recordsCardBackgroundColor": "#ffffff",
         "titleIconSize": 22,
@@ -13674,9 +12856,6 @@
       "version": "1.0.0",
       "label": "GII - Consultazione Prezzario 3",
       "config": {
-        "serviceUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_VOCI/FeatureServer",
-        "prezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARI_CARICATI/FeatureServer",
-        "analisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_ANALISI/FeatureServer",
         "titleColor": "#1F4E79",
         "sectionTitleColor": "#1f4e79",
         "title": "Consultazione prezzari",
@@ -13689,9 +12868,6 @@
         "regionaleAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_REGIONALE_ANALISI/FeatureServer",
         "internoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
         "internoAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PREZZARIO_INTERNO_ANALISI/FeatureServer",
-        "nuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_NUOVI_PREZZI/FeatureServer",
-        "nuoviPrezziAnalisiUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_ANALISI_NUOVI_PREZZI/FeatureServer",
-        "datiGeneraliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_DATI_GENERALI_PREZZARI/FeatureServer",
         "attrezzatureParametriUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_PARAMETRI_ART30/FeatureServer",
         "titleFontSize": 16,
         "subtitleFontSize": 0,
@@ -13701,7 +12877,10 @@
         "showTitleDivider": false,
         "subtitleText": "",
         "titleContentGap": 0,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "importUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
+        "onlyActiveAnnualities": true,
+        "browserPageId": "page_38"
       },
       "id": "widget_1242",
       "style": {
@@ -14012,7 +13191,7 @@
             "id": "nav_custom_1775500543254",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -14434,7 +13613,6 @@
         "nsImportPrezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
         "nsPrezzarioRegionaleArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
         "nsPrezzarioInternoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
-        "nsNuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
         "nsNotaSpeseDettaglioUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_NOTA_SPESE_DETTAGLIO/FeatureServer",
         "nsParametriUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PARAMETRI_NOTA_SPESE/FeatureServer",
         "anteprimaPdfPaddingX": 0,
@@ -14621,7 +13799,7 @@
       },
       "style": {
         "background": {
-          "color": "#0d2445",
+          "color": "#0b1a30",
           "fillType": "fill",
           "image": {
             "url": ""
@@ -14675,7 +13853,7 @@
             "showTooltip": true,
             "variant": {
               "default": {
-                "bg": "#0d2445"
+                "bg": "rgba(145,0,0,0)"
               },
               "active": {
                 "bg": "#ff6500"
@@ -14708,12 +13886,12 @@
           "color": ""
         }
       },
-      "label": "Interrogazione 7",
+      "label": "Ricerche",
       "config": {
         "queryItems": [
           {
             "configId": "5044303335836129",
-            "name": "Particelle",
+            "name": "Dati Catastali",
             "useDataSource": {
               "dataSourceId": "dataSource_45-19f644cbd57-layer-2-19f644f747f-layer-3",
               "mainDataSourceId": "dataSource_45-19f644cbd57-layer-2-19f644f747f-layer-3",
@@ -14829,6 +14007,497 @@
               "sup_geom",
               "provincia"
             ]
+          },
+          {
+            "configId": "18670304064139187",
+            "name": "Manufatti rete irrigua CBSM",
+            "useDataSource": {
+              "dataSourceId": "dataSource_47-8",
+              "mainDataSourceId": "dataSource_47-8",
+              "rootDataSourceId": "dataSource_47",
+              "fields": [
+                "Tipo",
+                "Sub_compre",
+                "Settore",
+                "Distretto",
+                "Comizio",
+                "ID"
+              ]
+            },
+            "outputDataSourceId": "widget_1361_output_18670304064139187",
+            "spatialRelationUseDataSources": [],
+            "sqlExprObj": {
+              "logicalOperator": "AND",
+              "parts": [
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Tipo",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "TIPO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "NONE"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Sub_compre",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SUBCOMPRENSORIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Settore",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SETTORE:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Distretto",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "DISTRETTO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Comizio",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "COMIZIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "ID",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "NUMERO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                }
+              ],
+              "sql": "",
+              "displaySQL": "(Tipo = ?) and (Subcomprensorio = ?) and (Settore = ?) and (Distretto irriguo = ?) and (Comizio = ?) and (Numero = ?)",
+              "sqlExpression": {
+                "logicalOperator": "AND",
+                "parts": [
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Tipo",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "TIPO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "NONE"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Sub_compre",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "SUBCOMPRENSORIO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Settore",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "SETTORE:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Distretto",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "DISTRETTO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Comizio",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "COMIZIO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "ID",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "NUMERO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  }
+                ],
+                "sql": "",
+                "displaySQL": "(Tipo = ?) and (Subcomprensorio = ?) and (Settore = ?) and (Distretto irriguo = ?) and (Comizio = ?) and (Numero = ?)"
+              }
+            },
+            "resultFieldsType": "SelectAttributes",
+            "resultDisplayFields": [
+              "Tipo",
+              "Sub_compre",
+              "Settore",
+              "Distretto",
+              "Comizio",
+              "ID",
+              "Diametro"
+            ]
+          },
+          {
+            "configId": "5916281800483477",
+            "name": "Rete irrigua CBSM",
+            "useDataSource": {
+              "dataSourceId": "dataSource_48-9",
+              "mainDataSourceId": "dataSource_48-9",
+              "rootDataSourceId": "dataSource_48",
+              "fields": [
+                "Tipo",
+                "Sub_compre",
+                "Settore",
+                "Distretto",
+                "Comizio"
+              ]
+            },
+            "outputDataSourceId": "widget_1361_output_5916281800483477",
+            "spatialRelationUseDataSources": [],
+            "sqlExprObj": {
+              "logicalOperator": "AND",
+              "parts": [
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Tipo",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "TIPO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "NONE"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Sub_compre",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SUBCOMPRENSORIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Settore",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SETTORE:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Distretto",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "DISTRETTO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Comizio",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "COMIZIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                }
+              ],
+              "sql": "",
+              "displaySQL": "(Tipo = ?) and (Sub_compre = ?) and (Settore = ?) and (Distretto = ?) and (Comizio = ?)"
+            }
+          },
+          {
+            "configId": "5117457994025969",
+            "name": "Distretti irrigui",
+            "useDataSource": {
+              "dataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+              "mainDataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+              "rootDataSourceId": "dataSource_45",
+              "fields": [
+                "Sub_compre",
+                "Settore",
+                "Nome"
+              ]
+            },
+            "outputDataSourceId": "widget_1361_output_5117457994025969",
+            "spatialRelationUseDataSources": [],
+            "sqlExprObj": {
+              "logicalOperator": "AND",
+              "parts": [
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Sub_compre",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SUBCOMPRENSORIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "NONE"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Settore",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SETTORE:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Nome",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "DISTRETTO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                }
+              ],
+              "sql": "",
+              "displaySQL": "(Subcomprensorio = ?) and (Settore = ?) and (Distretto = ?)"
+            }
           }
         ],
         "arrangeType": "POPPER",
@@ -14850,7 +14519,10 @@
       },
       "id": "widget_1361",
       "outputDataSources": [
-        "widget_1361_output_5044303335836129"
+        "widget_1361_output_5044303335836129",
+        "widget_1361_output_18670304064139187",
+        "widget_1361_output_5916281800483477",
+        "widget_1361_output_5117457994025969"
       ],
       "useDataSources": [
         {
@@ -14867,6 +14539,44 @@
             "sup_geom",
             "provincia"
           ]
+        },
+        {
+          "dataSourceId": "dataSource_47-8",
+          "mainDataSourceId": "dataSource_47-8",
+          "rootDataSourceId": "dataSource_47",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio",
+            "ID",
+            "Diametro"
+          ]
+        },
+        {
+          "dataSourceId": "dataSource_48-9",
+          "mainDataSourceId": "dataSource_48-9",
+          "rootDataSourceId": "dataSource_48",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio"
+          ],
+          "useFieldsInPopupInfo": true
+        },
+        {
+          "dataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "mainDataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "rootDataSourceId": "dataSource_45",
+          "fields": [
+            "Sub_compre",
+            "Settore",
+            "Nome"
+          ],
+          "useFieldsInPopupInfo": true
         }
       ],
       "dataActions": {
@@ -14951,7 +14661,7 @@
           "color": ""
         }
       },
-      "label": "Legenda 7",
+      "label": "Legenda",
       "config": {},
       "id": "widget_1362",
       "useMapWidgetIds": [
@@ -14972,10 +14682,17 @@
           "color": ""
         }
       },
-      "label": "Layer mappa 7",
+      "label": "Layer mappa",
       "config": {
         "useMapWidget": true,
-        "customizeLayerOptions": {}
+        "customizeLayerOptions": {},
+        "goto": true,
+        "label": true,
+        "popup": true,
+        "opacity": true,
+        "visibilityRange": true,
+        "showTables": false,
+        "layerBatchOptions": true
       },
       "id": "widget_1363",
       "useMapWidgetIds": [
@@ -15177,7 +14894,7 @@
               },
               "bg": {
                 "useTheme": false,
-                "color": "#0d2445"
+                "color": "#0b1a30"
               }
             },
             "hover": {
@@ -15551,7 +15268,7 @@
             "id": "nav_custom_1775500543254",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -15929,7 +15646,6 @@
         "nsImportPrezzariUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_IMPORT_PREZZARI/FeatureServer",
         "nsPrezzarioRegionaleArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_REGIONALE_ARTICOLI/FeatureServer",
         "nsPrezzarioInternoArticoliUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PREZZARIO_INTERNO_ARTICOLI/FeatureServer",
-        "nsNuoviPrezziUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_NUOVI_PREZZI/FeatureServer",
         "nsNotaSpeseDettaglioUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_NOTA_SPESE_DETTAGLIO/FeatureServer",
         "nsParametriUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_PARAMETRI_NOTA_SPESE/FeatureServer",
         "anteprimaPdfPaddingX": 0,
@@ -16173,7 +15889,7 @@
               },
               "bg": {
                 "useTheme": false,
-                "color": "#0d2445"
+                "color": "#0b1a30"
               }
             },
             "hover": {
@@ -16199,7 +15915,7 @@
         "secondPanelStyle": {
           "textColor": "#ffffff",
           "background": {
-            "color": "#0d2445",
+            "color": "#0b1a30",
             "fillType": "fill",
             "image": {
               "url": ""
@@ -16344,12 +16060,12 @@
           "color": ""
         }
       },
-      "label": "Interrogazione 8",
+      "label": "Ricerche",
       "config": {
         "queryItems": [
           {
             "configId": "5044303335836129",
-            "name": "Particelle",
+            "name": "Dati Catastali",
             "useDataSource": {
               "dataSourceId": "dataSource_45-19f644cbd57-layer-2-19f644f747f-layer-3",
               "mainDataSourceId": "dataSource_45-19f644cbd57-layer-2-19f644f747f-layer-3",
@@ -16463,6 +16179,500 @@
               "sup_geom",
               "provincia"
             ]
+          },
+          {
+            "configId": "7779061946621468",
+            "name": "Manufatti rete irrigua CBSM",
+            "useDataSource": {
+              "dataSourceId": "dataSource_47-8",
+              "mainDataSourceId": "dataSource_47-8",
+              "rootDataSourceId": "dataSource_47",
+              "fields": [
+                "Tipo",
+                "Sub_compre",
+                "Settore",
+                "Distretto",
+                "Comizio",
+                "ID"
+              ]
+            },
+            "outputDataSourceId": "widget_1380_output_7779061946621468",
+            "spatialRelationUseDataSources": [],
+            "sqlExprObj": {
+              "logicalOperator": "AND",
+              "parts": [
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Tipo",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "TIPO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "NONE"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Sub_compre",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SUBCOMPRENSORIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Settore",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SETTORE:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Distretto",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "DISTRETTO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Comizio",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "COMIZIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "ID",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "NUMERO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                }
+              ],
+              "sql": "",
+              "displaySQL": "(Tipo = ?) and (Subcomprensorio = ?) and (Settore = ?) and (Distretto irriguo = ?) and (Comizio = ?) and (Numero = ?)",
+              "sqlExpression": {
+                "logicalOperator": "AND",
+                "parts": [
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Tipo",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "TIPO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "NONE"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Sub_compre",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "SUBCOMPRENSORIO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Settore",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "SETTORE:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Distretto",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "DISTRETTO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "Comizio",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "COMIZIO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  },
+                  {
+                    "type": "SINGLE",
+                    "jimuFieldName": "ID",
+                    "operator": "STRING_OPERATOR_IS",
+                    "valueOptions": {
+                      "isValid": true,
+                      "sourceType": "UNIQUE",
+                      "inputEditor": "SIMPLE_SELECT",
+                      "value": null
+                    },
+                    "displayType": "USE_ASK_FOR_VALUE",
+                    "askForValueOptions": {
+                      "label": "NUMERO:",
+                      "display": "BLOCK",
+                      "hint": "",
+                      "cascade": "PREVIOUS"
+                    },
+                    "displayLabel": null,
+                    "caseSensitive": false
+                  }
+                ],
+                "sql": "",
+                "displaySQL": "(Tipo = ?) and (Subcomprensorio = ?) and (Settore = ?) and (Distretto irriguo = ?) and (Comizio = ?) and (Numero = ?)"
+              }
+            },
+            "useSpatialFilter": false,
+            "resultExpandByDefault": true,
+            "sortOptions": [],
+            "resultFieldsType": "SelectAttributes",
+            "resultDisplayFields": [
+              "Tipo",
+              "Sub_compre",
+              "Settore",
+              "Distretto",
+              "Comizio",
+              "ID",
+              "Diametro"
+            ]
+          },
+          {
+            "configId": "2835152774491474",
+            "name": "Rete irrigua CBSM",
+            "useDataSource": {
+              "dataSourceId": "dataSource_48-9",
+              "mainDataSourceId": "dataSource_48-9",
+              "rootDataSourceId": "dataSource_48",
+              "fields": [
+                "Tipo",
+                "Sub_compre",
+                "Settore",
+                "Distretto",
+                "Comizio"
+              ]
+            },
+            "outputDataSourceId": "widget_1380_output_2835152774491474",
+            "spatialRelationUseDataSources": [],
+            "sqlExprObj": {
+              "logicalOperator": "AND",
+              "parts": [
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Tipo",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "TIPO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "NONE"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Sub_compre",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SUBCOMPRENSORIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Settore",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SETTORE:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Distretto",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "DISTRETTO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Comizio",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "COMIZIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                }
+              ],
+              "sql": "",
+              "displaySQL": "(Tipo = ?) and (Sub_compre = ?) and (Settore = ?) and (Distretto = ?) and (Comizio = ?)"
+            }
+          },
+          {
+            "configId": "9716515924110509",
+            "name": "Distretti irrigui",
+            "useDataSource": {
+              "dataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+              "mainDataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+              "rootDataSourceId": "dataSource_45",
+              "fields": [
+                "Sub_compre",
+                "Settore",
+                "Nome"
+              ]
+            },
+            "outputDataSourceId": "widget_1380_output_9716515924110509",
+            "spatialRelationUseDataSources": [],
+            "sqlExprObj": {
+              "logicalOperator": "AND",
+              "parts": [
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Sub_compre",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SUBCOMPRENSORIO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "NONE"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Settore",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "SETTORE:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                },
+                {
+                  "type": "SINGLE",
+                  "jimuFieldName": "Nome",
+                  "operator": "STRING_OPERATOR_IS",
+                  "valueOptions": {
+                    "isValid": true,
+                    "sourceType": "UNIQUE",
+                    "inputEditor": "SIMPLE_SELECT",
+                    "value": null
+                  },
+                  "displayType": "USE_ASK_FOR_VALUE",
+                  "askForValueOptions": {
+                    "label": "DISTRETTO:",
+                    "display": "BLOCK",
+                    "hint": "",
+                    "cascade": "PREVIOUS"
+                  },
+                  "displayLabel": null,
+                  "caseSensitive": false
+                }
+              ],
+              "sql": "",
+              "displaySQL": "(Subcomprensorio = ?) and (Settore = ?) and (Distretto = ?)"
+            }
           }
         ],
         "arrangeType": "POPPER",
@@ -16484,7 +16694,10 @@
       },
       "id": "widget_1380",
       "outputDataSources": [
-        "widget_1380_output_5044303335836129"
+        "widget_1380_output_5044303335836129",
+        "widget_1380_output_7779061946621468",
+        "widget_1380_output_2835152774491474",
+        "widget_1380_output_9716515924110509"
       ],
       "useDataSources": [
         {
@@ -16501,6 +16714,44 @@
             "sup_geom",
             "provincia"
           ]
+        },
+        {
+          "dataSourceId": "dataSource_47-8",
+          "mainDataSourceId": "dataSource_47-8",
+          "rootDataSourceId": "dataSource_47",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio",
+            "ID",
+            "Diametro"
+          ]
+        },
+        {
+          "dataSourceId": "dataSource_48-9",
+          "mainDataSourceId": "dataSource_48-9",
+          "rootDataSourceId": "dataSource_48",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio"
+          ],
+          "useFieldsInPopupInfo": true
+        },
+        {
+          "dataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "mainDataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "rootDataSourceId": "dataSource_45",
+          "fields": [
+            "Sub_compre",
+            "Settore",
+            "Nome"
+          ],
+          "useFieldsInPopupInfo": true
         }
       ],
       "dataActions": {
@@ -16585,7 +16836,7 @@
           "color": ""
         }
       },
-      "label": "Legenda 8",
+      "label": "Legenda",
       "config": {},
       "id": "widget_1381",
       "useMapWidgetIds": [
@@ -16606,11 +16857,17 @@
           "color": ""
         }
       },
-      "label": "Layer mappa 8",
+      "label": "Layer mappa",
       "config": {
         "useMapWidget": true,
         "customizeLayerOptions": {},
-        "goto": true
+        "goto": true,
+        "label": true,
+        "popup": true,
+        "opacity": true,
+        "visibilityRange": true,
+        "information": false,
+        "layerBatchOptions": true
       },
       "id": "widget_1382",
       "useMapWidgetIds": [
@@ -17225,7 +17482,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -17364,8 +17621,8 @@
       "version": "1.0.0",
       "label": "GII Dashboard",
       "config": {
-        "title": "Riepilogo operativo in base al profilo utente corrente",
-        "subtitle": "Riepilogo operativo in base al profilo utente corrente",
+        "title": "Stato operativo e statistiche delle pratiche",
+        "subtitle": "",
         "whereClause": "1=1",
         "pageSize": 2000,
         "staleDays": 15,
@@ -17662,7 +17919,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -17801,8 +18058,8 @@
       "version": "1.0.0",
       "label": "GII Report pratiche",
       "config": {
-        "title": "Elenco consultabile ed esportabile delle pratiche di competenza.",
-        "subtitle": "Elenco consultabile ed esportabile delle pratiche di competenza.",
+        "title": "Consultazione ed esportazione elenco pratiche",
+        "subtitle": "",
         "whereClause": "1=1",
         "pageSize": 2000,
         "staleDays": 15,
@@ -18111,7 +18368,7 @@
             "id": "nav_custom_1775500543254",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -18810,7 +19067,8 @@
                 "cascade": true
               }
             ],
-            "searchType": "generic"
+            "searchType": "generic",
+            "ignoreMapFilter": false
           },
           {
             "id": "ricerca_mq2hj3i8_bwevip",
@@ -18849,7 +19107,115 @@
                 "cascade": true
               }
             ],
-            "searchType": "generic"
+            "searchType": "generic",
+            "ignoreMapFilter": false
+          },
+          {
+            "id": "ricerca_mvcpp3az_005neg",
+            "title": "Manufatti",
+            "layerKey": "dataSource_45-19f64534e7b-layer-11-1a143639360-layer-24-1a143629c99-layer-23|https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Manufatti_rete_irrigua_CBSM/FeatureServer/8|8",
+            "layerId": "dataSource_45-19f64534e7b-layer-11-1a143639360-layer-24-1a143629c99-layer-23",
+            "layerLayerId": "8",
+            "layerUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Manufatti_rete_irrigua_CBSM/FeatureServer/8",
+            "layerTitle": "Idranti",
+            "fields": [
+              {
+                "id": "campo_mvcptpug_1aooo3",
+                "fieldName": "Distretto",
+                "label": "Distretto",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvcpy906_rarw4q",
+                "fieldName": "Comizio",
+                "label": "Comizio",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvcppily_uppns8",
+                "fieldName": "Tipo",
+                "label": "Tipo",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvcps43f_sy7sck",
+                "fieldName": "ID",
+                "label": "Numero",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              }
+            ],
+            "searchType": "generic",
+            "ignoreMapFilter": true
+          },
+          {
+            "id": "ricerca_mvdqffl9_n81qxf",
+            "title": "Rete irrigua",
+            "layerKey": "dataSource_45-19f64534e7b-layer-11-1a14369a103-layer-32-1a1436cdd49-layer-34|https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Rete_irrigua_CBSM/FeatureServer/9|9",
+            "layerId": "dataSource_45-19f64534e7b-layer-11-1a14369a103-layer-32-1a1436cdd49-layer-34",
+            "layerLayerId": "9",
+            "layerUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Rete_irrigua_CBSM/FeatureServer/9",
+            "layerTitle": "Condotte principali",
+            "fields": [
+              {
+                "id": "campo_mvdqhiz4_jg1tff",
+                "fieldName": "Tipo",
+                "label": "Tipo",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvdqhy46_357pfr",
+                "fieldName": "Sub_compre",
+                "label": "Subcomprensorio",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvdqinqm_rwv2iw",
+                "fieldName": "Settore",
+                "label": "Settore",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvdqizdj_fm58un",
+                "fieldName": "Distretto",
+                "label": "Distretto",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              },
+              {
+                "id": "campo_mvdqjfih_c9w8l8",
+                "fieldName": "Comizio",
+                "label": "Comizio",
+                "controlType": "combo",
+                "operator": "equals",
+                "required": false,
+                "cascade": true
+              }
+            ],
+            "searchType": "generic",
+            "ignoreMapFilter": true
           },
           {
             "id": "pratica_mq453pw7_0jul4p",
@@ -18860,7 +19226,8 @@
             "layerUrl": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_INFRAZIONI_VIEW_ALL/FeatureServer/0",
             "layerTitle": "Localizzazione infrazioni",
             "fields": [],
-            "searchType": "pratica"
+            "searchType": "pratica",
+            "ignoreMapFilter": false
           }
         ],
         "selectedSearchId": "ricerca_mq23fi8s_3obfrm",
@@ -18871,10 +19238,14 @@
         "colorBackground": "#eef4fb",
         "colorBorder": "#eef4fb",
         "polygonFillColor": "#00ff00",
-        "polygonOutlineColor": "#000080",
+        "polygonOutlineColor": "#eeff00",
         "polygonFillTransparency": 50,
-        "pointSize": 15,
-        "pointOutlineWidth": 2
+        "pointSize": 9,
+        "pointOutlineWidth": 1.5,
+        "maxDistinctValues": 5000,
+        "paddingTop": 2,
+        "rowGap": 10,
+        "paddingBottom": 10
       },
       "id": "widget_1434",
       "style": {
@@ -18897,7 +19268,7 @@
         "direction": "VERTICAL",
         "collapseSide": "FIRST",
         "overlay": false,
-        "size": "90px",
+        "size": "105px",
         "divider": {
           "visible": true,
           "lineStyle": {
@@ -18930,7 +19301,7 @@
               },
               "bg": {
                 "useTheme": false,
-                "color": "#0d2445"
+                "color": "#0b1a30"
               }
             },
             "hover": {
@@ -19959,7 +20330,7 @@
               },
               "bg": {
                 "useTheme": false,
-                "color": "#0d2445"
+                "color": "#0b1a30"
               }
             },
             "hover": {
@@ -19990,6 +20361,17 @@
         },
         "SECOND": {
           "LARGE": "layout_784"
+        }
+      },
+      "style": {
+        "borderRadius": {
+          "number": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "unit": "px"
         }
       }
     },
@@ -22381,7 +22763,7 @@
                     "esriType": "esriFieldTypeString",
                     "alias": "Area",
                     "format": null,
-                    "editAuthority": true,
+                    "editAuthority": false,
                     "editable": true,
                     "visible": true
                   },
@@ -22392,7 +22774,7 @@
                     "esriType": "esriFieldTypeString",
                     "alias": "Settore",
                     "format": null,
-                    "editAuthority": true,
+                    "editAuthority": false,
                     "editable": true,
                     "visible": true
                   },
@@ -22403,7 +22785,7 @@
                     "esriType": "esriFieldTypeString",
                     "alias": "Tecnico rilevatore",
                     "format": null,
-                    "editAuthority": true,
+                    "editAuthority": false,
                     "editable": true,
                     "visible": true
                   },
@@ -22417,7 +22799,7 @@
                       "dateFormat": "shortDateShortTime",
                       "digitSeparator": false
                     },
-                    "editAuthority": true,
+                    "editAuthority": false,
                     "editable": true,
                     "visible": true
                   },
@@ -22428,7 +22810,7 @@
                     "esriType": "esriFieldTypeString",
                     "alias": "Numero rapporto tecnico",
                     "format": null,
-                    "editAuthority": true,
+                    "editAuthority": false,
                     "editable": true,
                     "visible": true
                   },
@@ -22442,7 +22824,7 @@
                       "dateFormat": "shortDateShortTime",
                       "digitSeparator": false
                     },
-                    "editAuthority": true,
+                    "editAuthority": false,
                     "editable": true,
                     "visible": true
                   }
@@ -22471,7 +22853,8 @@
                   "wrapText": false,
                   "textAlign": "start"
                 },
-                "layerHonorMode": "WEBMAP"
+                "layerHonorMode": "CUSTOM",
+                "frozenFields": []
               }
             ]
           }
@@ -22581,7 +22964,15 @@
           "dataSourceId": "dataSource_45-19f8376cb53-layer-23",
           "mainDataSourceId": "dataSource_45-19f8376cb53-layer-23",
           "rootDataSourceId": "dataSource_45",
-          "useFieldsInPopupInfo": true
+          "useFieldsInPopupInfo": false,
+          "fields": [
+            "area_cod",
+            "settore_cod",
+            "tecnico_rilevatore",
+            "data_rilevazione",
+            "numero_rapporto_tecnico",
+            "data_rapporto_tecnico"
+          ]
         }
       ],
       "style": {
@@ -22895,7 +23286,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -23337,7 +23728,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -23470,7 +23861,8 @@
         "titleDividerWidth": 1,
         "showTitleSubtitle": false,
         "showTitleDivider": false,
-        "showTitleIcon": false
+        "showTitleIcon": false,
+        "pdfUrl": "https://www.cbsm.it/media/acfupload/Regolamento_irriguo_CdD_007-2024.pdf"
       },
       "style": {
         "background": {
@@ -23759,7 +24151,7 @@
             "id": "nav_custom_1775500585128",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_26",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -23898,8 +24290,8 @@
       "version": "1.0.0",
       "label": "GII - Guida operativa",
       "config": {
-        "title": "Procedure e riferimenti per l'utilizzo del Gestionale Infrazioni Irrigue",
-        "subtitle": "Procedure e riferimenti per l'utilizzo del Gestionale Infrazioni Irrigue",
+        "title": "Procedure e riferimenti per l'utilizzo del gestionale",
+        "subtitle": "",
         "accentColor": "#1F4E79",
         "titleColor": "#1F4E79",
         "textColor": "#1f2937",
@@ -24286,7 +24678,7 @@
             "id": "nav_custom_1775500624750",
             "visible": true,
             "order": 5,
-            "label": "Gestione Prezzari",
+            "label": "Prezzari",
             "hashPage": "page_30",
             "colorBg": "#0f7375",
             "colorAccent": "#1ed9dc",
@@ -24443,6 +24835,148 @@
           "unit": "px"
         }
       }
+    },
+    "widget_1500": {
+      "uri": "widgets/layout/column/",
+      "version": "1.19.0",
+      "label": "Colonna 222",
+      "config": {
+        "space": {
+          "distance": 10,
+          "unit": "px"
+        },
+        "style": {
+          "padding": {
+            "number": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "unit": "px"
+          },
+          "justifyContent": "flex-start",
+          "alignItems": "stretch"
+        }
+      },
+      "id": "widget_1500",
+      "layouts": {
+        "DEFAULT": {
+          "LARGE": "layout_820"
+        }
+      },
+      "style": {
+        "background": {
+          "color": "#0b1a30",
+          "fillType": "fill",
+          "image": {
+            "url": ""
+          }
+        },
+        "textColor": "#ffffff"
+      }
+    },
+    "widget_1501": {
+      "uri": "widgets/arcgis/map-layers/",
+      "version": "1.19.0",
+      "icon": {
+        "svg": "${appResourceUrl}/images/icon_picker_in_setting/1771868029788.png",
+        "properties": {
+          "filename": "1771868029788.png",
+          "originalName": "1687635493593.png",
+          "path": "${appResourceUrl}/images/icon_picker_in_setting/1771868029788.png",
+          "inlineSvg": false,
+          "isUploaded": true,
+          "color": ""
+        }
+      },
+      "label": "Layer mappa",
+      "config": {
+        "useMapWidget": true,
+        "goto": true,
+        "label": true,
+        "popup": true,
+        "opacity": true,
+        "visibilityRange": true,
+        "layerBatchOptions": true
+      },
+      "id": "widget_1501",
+      "useMapWidgetIds": [
+        "widget_1018"
+      ],
+      "dataActions": {
+        "addToTable": {
+          "enabled": false
+        }
+      }
+    },
+    "widget_1502": {
+      "uri": "widgets/common/controller/",
+      "version": "1.19.0",
+      "offPanel": true,
+      "label": "Controllore del widget 9",
+      "config": {
+        "behavior": {
+          "onlyOpenOne": true,
+          "openStarts": [],
+          "displayType": "STACK",
+          "vertical": true,
+          "size": {}
+        },
+        "appearance": {
+          "space": 0,
+          "advanced": true,
+          "card": {
+            "showLabel": false,
+            "labelGrowth": 0,
+            "avatar": {
+              "type": "primary",
+              "size": "default",
+              "shape": "rectangle"
+            },
+            "showIndicator": false,
+            "variant": {
+              "default": {
+                "bg": "rgba(145,0,0,0)"
+              },
+              "active": {
+                "bg": "#ff6500"
+              },
+              "hover": {
+                "bg": "#ff6500"
+              }
+            },
+            "showTooltip": true
+          }
+        }
+      },
+      "id": "widget_1502",
+      "layouts": {
+        "controller": {
+          "LARGE": "layout_821"
+        }
+      }
+    },
+    "widget_1504": {
+      "uri": "widgets/arcgis/legend/",
+      "version": "1.19.0",
+      "icon": {
+        "svg": "${appResourceUrl}/images/icon_picker_in_setting/1771868012211.png",
+        "properties": {
+          "filename": "1771868012211.png",
+          "originalName": "1687635481587.png",
+          "path": "${appResourceUrl}/images/icon_picker_in_setting/1771868012211.png",
+          "inlineSvg": false,
+          "isUploaded": true,
+          "color": ""
+        }
+      },
+      "label": "Legenda",
+      "config": {},
+      "id": "widget_1504",
+      "useMapWidgetIds": [
+        "widget_1018"
+      ]
     }
   },
   "widgetsManifest": {},
@@ -24824,16 +25358,10 @@
   },
   "attributes": {
     "portalUrl": "https://cbsm-hub.maps.arcgis.com",
-    "enableA11yForWidgetSettings": false,
-    "isWebTier": false,
     "clientId": "1t9qSylui7Nt4Hca",
-    "express": false,
-    "title": "Gestionale Verbali Dev",
-    "description": "",
-    "type": "Web Experience",
-    "thumbnail": null
+    "enableA11yForWidgetSettings": false
   },
-  "timestamp": 1791957741790,
+  "timestamp": 1793648709411,
   "sharedThemeVariables": {
     "header": {},
     "body": {},
@@ -24934,7 +25462,7 @@
     },
     "widget_1361_output_5044303335836129": {
       "id": "widget_1361_output_5044303335836129",
-      "label": "Risultato Particelle",
+      "label": "Risultato Dati Catastali",
       "type": "FEATURE_LAYER",
       "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Particelle/FeatureServer/131",
       "itemId": "6b2531f59615466a93566be63526759c",
@@ -24961,7 +25489,7 @@
     },
     "widget_1380_output_5044303335836129": {
       "id": "widget_1380_output_5044303335836129",
-      "label": "Risultato Particelle",
+      "label": "Risultato Dati Catastali",
       "type": "FEATURE_LAYER",
       "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Particelle/FeatureServer/131",
       "itemId": "6b2531f59615466a93566be63526759c",
@@ -25000,6 +25528,174 @@
       "itemId": "e8f800e24313415b94dab7cc513e69af",
       "portalUrl": "https://cbsm-hub.maps.arcgis.com",
       "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_AMM_ALL/FeatureServer"
+    },
+    "dataSource_47": {
+      "id": "dataSource_47",
+      "type": "FEATURE_SERVICE",
+      "sourceLabel": "Manufatti rete irrigua CBSM",
+      "itemId": "b87ee2e87c8e4ccf8fad8a40893d65ee",
+      "portalUrl": "https://cbsm-hub.maps.arcgis.com",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Manufatti_rete_irrigua_CBSM/FeatureServer"
+    },
+    "widget_1361_output_18670304064139187": {
+      "id": "widget_1361_output_18670304064139187",
+      "label": "Risultato Manufatti rete irrigua CBSM",
+      "type": "FEATURE_LAYER",
+      "geometryType": "esriGeometryPoint",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Manufatti_rete_irrigua_CBSM/FeatureServer/8",
+      "itemId": "b87ee2e87c8e4ccf8fad8a40893d65ee",
+      "portalUrl": "https://cbsm-hub.maps.arcgis.com",
+      "originDataSources": [
+        {
+          "dataSourceId": "dataSource_47-8",
+          "mainDataSourceId": "dataSource_47-8",
+          "rootDataSourceId": "dataSource_47",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio",
+            "ID",
+            "Diametro"
+          ]
+        }
+      ],
+      "layerId": "8",
+      "isOutputFromWidget": true
+    },
+    "widget_1380_output_7779061946621468": {
+      "id": "widget_1380_output_7779061946621468",
+      "label": "Risultato Manufatti rete irrigua CBSM",
+      "type": "FEATURE_LAYER",
+      "geometryType": "esriGeometryPoint",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Manufatti_rete_irrigua_CBSM/FeatureServer/8",
+      "itemId": "b87ee2e87c8e4ccf8fad8a40893d65ee",
+      "portalUrl": "https://cbsm-hub.maps.arcgis.com",
+      "originDataSources": [
+        {
+          "dataSourceId": "dataSource_47-8",
+          "mainDataSourceId": "dataSource_47-8",
+          "rootDataSourceId": "dataSource_47",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio",
+            "ID",
+            "Diametro"
+          ]
+        }
+      ],
+      "layerId": "8",
+      "isOutputFromWidget": true
+    },
+    "dataSource_48": {
+      "id": "dataSource_48",
+      "type": "FEATURE_SERVICE",
+      "sourceLabel": "Rete irrigua CBSM",
+      "itemId": "53dbc0da2d6843ec9844ef3c18392750",
+      "portalUrl": "https://cbsm-hub.maps.arcgis.com",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Rete_irrigua_CBSM/FeatureServer"
+    },
+    "widget_1361_output_5916281800483477": {
+      "id": "widget_1361_output_5916281800483477",
+      "label": "Risultato Rete irrigua CBSM",
+      "type": "FEATURE_LAYER",
+      "geometryType": "esriGeometryPolyline",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Rete_irrigua_CBSM/FeatureServer/9",
+      "itemId": "53dbc0da2d6843ec9844ef3c18392750",
+      "portalUrl": "https://cbsm-hub.maps.arcgis.com",
+      "originDataSources": [
+        {
+          "dataSourceId": "dataSource_48-9",
+          "mainDataSourceId": "dataSource_48-9",
+          "rootDataSourceId": "dataSource_48",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio"
+          ],
+          "useFieldsInPopupInfo": true
+        }
+      ],
+      "layerId": "9",
+      "isOutputFromWidget": true
+    },
+    "widget_1361_output_5117457994025969": {
+      "id": "widget_1361_output_5117457994025969",
+      "label": "Risultato Distretti irrigui",
+      "type": "FEATURE_LAYER",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Distretti_irrigui/FeatureServer/16",
+      "itemId": "028fc80659a44d1a9cc40cf49dafcd90",
+      "portalUrl": "https://www.arcgis.com",
+      "originDataSources": [
+        {
+          "dataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "mainDataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "rootDataSourceId": "dataSource_45",
+          "fields": [
+            "Sub_compre",
+            "Settore",
+            "Nome"
+          ],
+          "useFieldsInPopupInfo": true
+        }
+      ],
+      "layerId": "16",
+      "isOutputFromWidget": true
+    },
+    "widget_1380_output_2835152774491474": {
+      "id": "widget_1380_output_2835152774491474",
+      "label": "Risultato Rete irrigua CBSM",
+      "type": "FEATURE_LAYER",
+      "geometryType": "esriGeometryPolyline",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Rete_irrigua_CBSM/FeatureServer/9",
+      "itemId": "53dbc0da2d6843ec9844ef3c18392750",
+      "portalUrl": "https://cbsm-hub.maps.arcgis.com",
+      "originDataSources": [
+        {
+          "dataSourceId": "dataSource_48-9",
+          "mainDataSourceId": "dataSource_48-9",
+          "rootDataSourceId": "dataSource_48",
+          "fields": [
+            "Tipo",
+            "Sub_compre",
+            "Settore",
+            "Distretto",
+            "Comizio"
+          ],
+          "useFieldsInPopupInfo": true
+        }
+      ],
+      "layerId": "9",
+      "isOutputFromWidget": true
+    },
+    "widget_1380_output_9716515924110509": {
+      "id": "widget_1380_output_9716515924110509",
+      "label": "Risultato Distretti irrigui",
+      "type": "FEATURE_LAYER",
+      "url": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/Distretti_irrigui/FeatureServer/16",
+      "itemId": "028fc80659a44d1a9cc40cf49dafcd90",
+      "portalUrl": "https://www.arcgis.com",
+      "originDataSources": [
+        {
+          "dataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "mainDataSourceId": "dataSource_45-19f64593143-layer-22-19f6458d675-layer-19",
+          "rootDataSourceId": "dataSource_45",
+          "fields": [
+            "Sub_compre",
+            "Settore",
+            "Nome"
+          ],
+          "useFieldsInPopupInfo": true
+        }
+      ],
+      "layerId": "16",
+      "isOutputFromWidget": true
     }
   },
   "pageStructure": [
@@ -25026,9 +25722,6 @@
     },
     {
       "page_26": []
-    },
-    {
-      "page_28": []
     },
     {
       "page_29": []
@@ -25136,8 +25829,11 @@
       ],
       "page_10": [
         "Gestione Utenti"
+      ],
+      "page_29": [
+        "Analisi prezzi"
       ]
     }
   },
-  "publishTimestamp": 1791978124777
+  "publishTimestamp": 1797587047393
 }
