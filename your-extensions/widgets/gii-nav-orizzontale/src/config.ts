@@ -71,8 +71,8 @@ export const defaultConfig: Config = {
   sidebarResetBgColorRest: 'rgba(255,255,255,0.05)',
   sidebarResetBgColorHover: '#1d3557',
   items: [
-    { id:'nav_prezzari',      visible:true, order:1, label:'Prezzari',      hashPage:'Gestione Prezzari', section:'',           colorBg:'#1d4f82', colorAccent:'#3d77c9', colorBgRest:'#1d4f82', colorBgHover:'#2563a7', roles:['RIT','DT','DA','ADMIN'], icon:'home'      },
-    { id:'nav_analisi',       visible:true, order:2, label:'Nuovi prezzi',hashPage:'Nuovi prezzi', section:'', colorBg:'rgba(255,255,255,0.05)', colorAccent:'#3d77c9', colorBgRest:'rgba(255,255,255,0.05)', colorBgHover:'#1d3557', roles:['RIT','DT','DA','ADMIN'], icon:'dashboard' },
+    { id:'nav_prezzari',      visible:true, order:1, label:'Caricamento',      hashPage:'page_26', section:'',           colorBg:'#1d4f82', colorAccent:'#3d77c9', colorBgRest:'#1d4f82', colorBgHover:'#2563a7', roles:['RIT','DT','DA','ADMIN'], icon:'home'      },
+    { id:'nav_analisi',       visible:true, order:2, label:'Gestione',hashPage:'page_29', section:'', colorBg:'rgba(255,255,255,0.05)', colorAccent:'#3d77c9', colorBgRest:'rgba(255,255,255,0.05)', colorBgHover:'#1d3557', roles:['RIT','DT','DA','ADMIN'], icon:'dashboard' },
     { id:'nav_parametri',     visible:true, order:3, label:'Parametri',     hashPage:'Gestione Parametri', section:'',         colorBg:'rgba(255,255,255,0.05)', colorAccent:'#3d77c9', colorBgRest:'rgba(255,255,255,0.05)', colorBgHover:'#1d3557', roles:['RIT','DT','DA','ADMIN'], icon:'report'    },
     { id:'nav_consultazione', visible:true, order:4, label:'Consultazione', hashPage:'Consultazione Prezzario', section:'',    colorBg:'rgba(255,255,255,0.05)', colorAccent:'#3d77c9', colorBgRest:'rgba(255,255,255,0.05)', colorBgHover:'#1d3557', roles:['RIT','DT','DA','ADMIN'], icon:'mappa'     }
   ]

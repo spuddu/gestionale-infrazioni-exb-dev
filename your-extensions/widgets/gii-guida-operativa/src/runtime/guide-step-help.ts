@@ -31,7 +31,7 @@ const exactHelp: Record<string, GuideStepHelp> = {
   },
   'Consultare la Nota spese.': {
     paragraphs: [
-      'Con la pratica selezionata nell’Elenco pratiche, aprire la scheda Nota spese nel pannello Dettaglio pratica selezionata. Vengono mostrati i costi già registrati, il riepilogo delle categorie e, quando presenti, le informazioni specifiche delle casistiche collegate all’art. 30. Per la compilazione della Nota spese vedere Cap. 18.'
+      'Con la pratica selezionata nell’Elenco pratiche, aprire la scheda Nota spese nel pannello Dettaglio pratica selezionata. Vengono mostrati i costi già registrati, il riepilogo delle categorie e, quando presenti, i dati delle attrezzature interessate dalla violazione dell’art. 30. Per la compilazione della Nota spese vedere Cap. 18.'
     ]
   },
   'Consultare e aprire gli allegati.': {
@@ -250,33 +250,33 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
       'La procedura è descritta nel paragrafo 17.3.'
     ] }
   }
-  if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare prezzari.') {
+  if (chapter.startsWith('19. prezzari') && lower === 'aprire prezzari e selezionare caricamento.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Prezzari.',
+      'Aprire la vista Prezzari dalla Home oppure dal menu laterale e selezionare la sezione Caricamento.',
       'La sezione contiene i campi per importare un nuovo prezzario e la tabella dei prezzari già importati.'
     ] }
   }
-  if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare analisi prezzi.') {
+  if (chapter.startsWith('19. prezzari') && lower === 'aprire prezzari e selezionare gestione.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Nuovi prezzi.',
+      'Aprire la vista Prezzari dalla Home oppure dal menu laterale e selezionare la sezione Gestione.',
       'Il nuovo prezzo si crea con il pulsante Nuovo prezzo della sezione.'
     ] }
   }
-  if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari, selezionare analisi prezzi e creare un nuovo prezzo.') {
+  if (chapter.startsWith('19. prezzari') && lower === 'aprire prezzari, selezionare gestione e creare un nuovo prezzo.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale, selezionare la sezione Nuovi prezzi e premere il pulsante Nuovo prezzo.',
+      'Aprire la vista Prezzari dalla Home oppure dal menu laterale, selezionare la sezione Gestione e premere il pulsante Nuovo prezzo.',
       'Nel modulo che si apre scegliere ANALIZZATA nel campo Tipologia; i dati dell’intestazione vanno salvati prima di inserire le righe dell’analisi.'
     ] }
   }
-  if (chapter.startsWith('19. prezzari') && lower === 'aprire gestione prezzari e selezionare voci interne.') {
+  if (chapter.startsWith('19. prezzari') && lower === 'aprire prezzari e selezionare gestione.') {
     return { paragraphs: [
-      'Aprire la vista Gestione prezzari dalla Home oppure dal menu laterale e selezionare la sezione Nuovi prezzi.',
+      'Aprire la vista Prezzari dalla Home oppure dal menu laterale e selezionare la sezione Gestione.',
       'Utilizzare la ricerca per individuare il nuovo prezzo già esistente che deve essere modificato, quindi selezionare la relativa riga.'
     ] }
   }
-  if (chapter.startsWith('19. prezzari') && lower.startsWith('il responsabile dell’istruttoria tecnica apre gestione prezzari')) {
+  if (chapter.startsWith('19. prezzari') && lower.startsWith('il responsabile dell’istruttoria tecnica apre prezzari')) {
     return { paragraphs: [
-      'Il Responsabile dell’istruttoria tecnica apre Gestione prezzari dalla Home o dal menu laterale e seleziona Parametri; da qui può gestire Parametri nota spese e Prezzi delle attrezzature.',
+      'Il Responsabile dell’istruttoria tecnica apre Prezzari dalla Home o dal menu laterale e seleziona Parametri; da qui può gestire Parametri nota spese e Prezzi delle attrezzature.',
       'Il Responsabile dell’istruttoria amministrativa apre invece Parametri sanzionatori, dove sono disponibili Sanzioni, riduzioni e cauzione. In entrambi i casi selezionare quindi l’archivio da consultare o modificare.'
     ] }
   }
@@ -519,8 +519,8 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     if (section.includes('creare un nuovo prezzo elementare')) {
       if (lower.startsWith('creare un nuovo prezzo e scegliere tipologia')) {
         return { paragraphs: [
-          'Nella sezione Nuovi prezzi premere il pulsante Nuovo prezzo. Nel menu a tendina Tipologia scegliere ELEMENTARE: il prezzo viene inserito a mano e le righe di analisi non sono disponibili.',
-          'Impostare quindi Anno listino e la gerarchia Super capitolo, Capitolo e Sub capitolo. Il Codice voce viene generato dal gestionale e resta in sola lettura.'
+          'Nella sezione Gestione premere il pulsante Nuovo prezzo. Nel menu a tendina Tipologia scegliere ELEMENTARE: il prezzo viene inserito a mano e le righe di analisi non sono disponibili.',
+          'Impostare Anno prezzario, Famiglia, Capitolo e Sottocapitolo. Scegliere una classificazione esistente o crearne una nuova. Il Codice articolo viene generato dal gestionale e resta in sola lettura.'
         ] }
       }
       if (lower === 'salvare.' || lower === 'salvare il nuovo prezzo elementare.') {
@@ -532,14 +532,14 @@ function getReviewedStepHelp(text: string, sectionTitle = '', chapterTitle = '')
     }
     if (section.includes('creare un nuovo prezzo analizzato') && lower.startsWith('salvare l’intestazione')) {
       return { paragraphs: [
-        'Dopo avere impostato Tipologia ANALIZZATA e compilato Anno listino, gerarchia, Descrizione, Unità di misura e Note, utilizzare il pulsante Salva per creare la testata del nuovo prezzo.',
+        'Dopo avere impostato Tipologia ANALIZZATA e compilato Anno prezzario, gerarchia, Descrizione, Unità di misura e Note, utilizzare il pulsante Salva per creare la testata del nuovo prezzo.',
         'Il Prezzo unitario non va inserito manualmente: dopo il salvataggio si abilita la sezione delle righe di analisi e il prezzo complessivo viene calcolato dalla somma degli importi delle componenti.'
       ] }
     }
-    if (section.includes('modificare un nuovo prezzo esistente')) {
+    if (section.includes('modificare una voce esistente')) {
       if (lower.startsWith('cercare/selezionare')) {
         return { paragraphs: [
-          'Nella sezione Nuovi prezzi scrivere nel campo Filtro codice / descrizione il codice o una parte della descrizione e individuare la riga del nuovo prezzo da modificare.',
+          'Nella sezione Gestione scrivere nel campo Cerca voce il codice o una parte della descrizione e individuare la voce da modificare.',
           'Controllare codice e tipologia prima di intervenire: per un prezzo ELEMENTARE è modificabile anche il prezzo unitario; per un prezzo ANALIZZATO il prezzo resta calcolato dall’analisi.'
         ] }
       }
@@ -809,19 +809,19 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
   'Aprire la pratica nella lavorazione tecnica e selezionare la scheda Nota spese.':
     'Aprire la pratica tecnica e la sezione Nota spese.',
   'Selezionare la violazione alla quale associare la spesa. Per l’Art. 30, quando richiesto, selezionare anche l’attrezzatura interessata.':
-    'Selezionare la violazione/casistica cui associare la spesa. Per l’Art. 30, selezionare anche l’attrezzatura interessata quando richiesto.',
+    'Selezionare la violazione cui associare la spesa. Per l’Art. 30, selezionare anche l’attrezzatura interessata quando richiesto.',
   'Utilizzare il comando Sfoglia prezzario. Il comando è disponibile soltanto dopo il primo salvataggio della pratica e soltanto se è stata selezionata una violazione che prevede la Nota spese; non è utilizzabile quando la pratica è in sola lettura.':
-    'Usare Sfoglia prezzario. Il comando è disponibile dopo il primo salvataggio della pratica e soltanto quando esiste una casistica pertinente; non è utilizzabile in sola lettura.',
+    'Usare Sfoglia prezzario. Il comando è disponibile dopo il primo salvataggio della pratica e soltanto quando almeno una violazione prevede la nota spese; non è utilizzabile in sola lettura.',
   'Scegliere il prezzario da consultare e cercare la voce per codice, per descrizione oppure attraverso la struttura gerarchica delle voci.':
-    'Scegliere il prezzario/sorgente disponibile e cercare per codice, descrizione o struttura gerarchica.',
+    'Scegliere il prezzario da consultare e cercare per codice, descrizione o struttura gerarchica.',
   'Selezionare una voce e utilizzare il comando Aggiungi. La stessa voce non può essere aggiunta due volte al carrello.':
     'Selezionare una voce e usare Aggiungi. La stessa voce non può essere aggiunta due volte al carrello.',
   'Controllare il numero delle voci presenti nel carrello.':
     'Controllare il numero delle voci aggiunte.',
   'Utilizzare il comando Conferma, che riporta tra parentesi il numero delle voci selezionate, per inserire le voci nella Nota spese; utilizzare il comando Annulla per uscire senza applicare la selezione.':
     'Usare Conferma (#) per riportare le voci nella Nota spese; usare Annulla per uscire senza applicare la selezione.',
-  'Aprire la vista Gestione prezzari e selezionare la sezione Prezzari.':
-    'Aprire Gestione prezzari e selezionare Prezzari.',
+  'Aprire la vista Prezzari e selezionare la sezione Caricamento.':
+    'Aprire Prezzari e selezionare Caricamento.',
   'Controllare o compilare i campi Anno e Descrizione; il gestionale può proporre questi valori leggendo il contenuto del file. L’anno deve essere indicato nel formato richiesto dal campo.':
     'Controllare/compilare Anno e Descrizione; il sistema può proporli in base al file. L’anno deve essere nel formato valido previsto.',
   'Scegliere se rendere attivo il prezzario subito dopo l’importazione.':
@@ -832,26 +832,26 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Usare il comando di attivazione per rendere attivo il prezzario desiderato. Il sistema mantiene una sola importazione attiva per tipo.',
   'Per eliminare un prezzario importato, disattivarlo e quindi confermare l’eliminazione.':
     'Per eliminare un import, disattivarlo e quindi confermare l’eliminazione.',
-  'Creare un nuovo prezzo e, nel menu a tendina Tipologia, selezionare il valore ELEMENTARE.':
-    'Creare un nuovo prezzo e scegliere Tipologia = ELEMENTARE.',
-  'Compilare il campo Anno listino.':
-    'Indicare Anno listino.',
-  'Compilare i campi Descrizione, Unità di misura e Prezzo unitario e aggiungere le eventuali Note.':
+  'Creare un nuovo prezzo e, nel menu a tendina Tipologia di prezzo, selezionare il valore ELEMENTARE.':
+    'Creare un nuovo prezzo e scegliere Tipologia di prezzo = ELEMENTARE.',
+  'Compilare il campo Anno prezzario.':
+    'Indicare Anno prezzario.',
+  'Compilare i campi Descrizione, Unità di misura e Prezzo unitario e aggiungere le eventuali Note. I riferimenti contrattuali sono facoltativi e possono essere compilati nell’apposita sezione espandibile.':
     'Compilare Descrizione, Unità di misura e Prezzo unitario; aggiungere eventuali Note.',
   'Lasciare selezionata l’opzione Attivo se la voce deve essere subito utilizzabile come componente di altri prezzi.':
     'Lasciare Attivo se la voce deve essere immediatamente utilizzabile come componente.',
-  'Aprire la vista Gestione prezzari, selezionare la sezione Nuovi prezzi e creare un nuovo prezzo.':
-    'Aprire Gestione prezzari, selezionare Nuovi prezzi e creare un nuovo prezzo.',
-  'Nel menu a tendina Tipologia selezionare il valore ANALIZZATA.':
-    'Scegliere Tipologia = ANALIZZATA.',
-  'Compilare Anno listino, la classificazione (Super capitolo, Capitolo e Sub capitolo), Descrizione, Unità di misura e Note. Il Prezzo unitario non deve essere inserito manualmente, perché viene calcolato dal gestionale come somma degli importi delle righe dell’analisi.':
-    'Compilare Anno listino, gerarchia, Descrizione, Unità di misura e Note. Il Prezzo unitario non si digita manualmente: è calcolato dalla somma delle righe dell’analisi.',
+  'Aprire la vista Prezzari, selezionare la sezione Gestione e creare un nuovo prezzo.':
+    'Aprire Prezzari, selezionare Gestione e creare un nuovo prezzo.',
+  'Nel menu a tendina Tipologia di prezzo selezionare il valore ANALIZZATA.':
+    'Scegliere Tipologia di prezzo = ANALIZZATA.',
+  'Compilare Anno prezzario, Famiglia, Capitolo, Sottocapitolo, Descrizione, Unità di misura e Note. Se necessario, creare un nuovo capitolo o sottocapitolo. Il Prezzo unitario non deve essere inserito manualmente, perché viene calcolato dal gestionale come somma degli importi delle righe dell’analisi.':
+    'Compilare Anno prezzario, Famiglia, Capitolo, Sottocapitolo, Descrizione, Unità di misura e Note. Se necessario, creare un nuovo capitolo o sottocapitolo. Il Prezzo unitario non si digita manualmente: è calcolato dalla somma delle righe dell’analisi.',
   'Salvare i dati generali per creare il nuovo prezzo.':
     'Salvare l’intestazione per ottenere il nuovo prezzo.',
   'Nella sezione dell’analisi utilizzare il comando Nuova riga.':
     'Usare Nuova riga nell’analisi.',
-  'Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).':
-    'Scegliere l’Origine della componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).',
+  'Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE oppure INTERNO.':
+    'Scegliere l’Origine della componente: REGIONALE oppure INTERNO.',
   'Cercare la voce da utilizzare digitando almeno il numero di caratteri richiesto, selezionarla e verificare il codice, la descrizione, l’unità di misura e il prezzo unitario proposti.':
     'Cercare la voce sorgente digitando almeno i caratteri richiesti, selezionarla e verificare codice, descrizione, UM e prezzo unitario proposti.',
   'Inserire una Quantità maggiore di zero e, se utile, le Note. Salvare la riga; l’importo della riga viene calcolato come Quantità × Prezzo unitario.':
@@ -860,22 +860,22 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Ripetere per tutte le componenti. È possibile modificare/eliminare le righe e spostarle su/giù per cambiarne l’ordine.',
   'Controllare il Prezzo unitario del nuovo prezzo, che viene ricalcolato come somma degli importi di tutte le righe.':
     'Controllare il Prezzo unitario complessivo del nuovo prezzo, ricalcolato come somma degli importi delle righe.',
-  'Aprire la vista Gestione prezzari e selezionare la sezione Nuovi prezzi.':
-    'Aprire Gestione prezzari e selezionare Nuovi prezzi.',
-  'Cercare e selezionare il nuovo prezzo da modificare.':
-    'Cercare/selezionare il nuovo prezzo da modificare.',
+  'Aprire la vista Prezzari e selezionare la sezione Gestione.':
+    'Aprire Prezzari e selezionare Gestione.',
+  'Cercare e selezionare la voce da modificare.':
+    'Cercare/selezionare la voce da modificare.',
   'Per eliminare la voce utilizzare il comando Elimina. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.':
     'Per eliminare la voce usare Elimina; se la voce è già utilizzata come componente di altre analisi, il sistema blocca l’eliminazione.',
-  'Il Responsabile dell’istruttoria tecnica apre la vista Gestione prezzari e seleziona la sezione Parametri; il Responsabile dell’istruttoria amministrativa apre la vista Parametri sanzionatori.':
-    'Il Responsabile dell’istruttoria tecnica apre Gestione prezzari e seleziona Parametri; il Responsabile dell’istruttoria amministrativa apre Parametri sanzionatori.',
+  'Il Responsabile dell’istruttoria tecnica apre la vista Prezzari e seleziona la sezione Parametri; il Responsabile dell’istruttoria amministrativa apre la vista Parametri sanzionatori.':
+    'Il Responsabile dell’istruttoria tecnica apre Prezzari e seleziona Parametri; il Responsabile dell’istruttoria amministrativa apre Parametri sanzionatori.',
   'Selezionare l’archivio di parametri da consultare.':
     'Selezionare l’archivio da consultare.',
   'Utilizzare il comando Nuovo per creare un parametro oppure il comando Modifica sulla riga di un parametro esistente.':
     'Usare Nuovo per creare un parametro oppure Modifica su una riga esistente.',
   'Compilare la descrizione, l’anno di riferimento, il valore numerico o testuale previsto per il tipo di parametro, l’opzione Attivo, il periodo di validità e le note.':
     'Compilare descrizione, anno di riferimento, valore numerico o testuale secondo il tipo, stato Attivo, periodo di validità e note.',
-  'Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno (comprese le voci elaborate nel GII) oppure Attrezzature (risarcimento Art. 30).':
-    'Selezionare la sorgente disponibile: Prezzario regionale, Prezzario interno (comprese le voci elaborate nel GII) oppure Attrezzature (risarcimento Art. 30).',
+  'Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno oppure Attrezzature (risarcimento Art. 30).':
+    'Selezionare la sorgente disponibile: Prezzario regionale, Prezzario interno oppure Attrezzature (risarcimento Art. 30).',
   'Selezionare la famiglia, il capitolo o il sottocapitolo per restringere l’elenco; per tornare all’elenco completo utilizzare il comando Tutte le voci.':
     'Selezionare famiglia/capitolo/sottocapitolo per restringere l’elenco; usare Tutte le voci per tornare all’insieme completo.',
   'Se utile, ordinare l’elenco per codice, descrizione, unità di misura o prezzo.':
@@ -991,7 +991,7 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
   'Leggere i campi Avviato da e Trasmesso a per individuare chi ha trasmesso la pratica e a chi è passata la responsabilità.':
     'Leggere Avviato da e Trasmesso a per capire il passaggio di responsabilità.',
   'Controllare l’elenco Campi modificati per individuare quali dati della pratica sono stati inseriti o modificati.':
-    'Controllare Campi modificati per vedere quali dati sostanziali sono stati valorizzati o cambiati.',
+    'Controllare Campi modificati per vedere quali dati sostanziali sono stati inseriti o modificati.',
   'Controllare le modifiche apportate agli allegati.':
     'Controllare le modifiche agli allegati.',
   'Utilizzare il comando Gestisci istruttoria nell’area Azioni e scegliere l’azione “… non competente”.':
@@ -1028,8 +1028,8 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Se la segnalazione non è fondata, rimandare la pratica all’Istruttore tecnico indicando la motivazione.',
   'Esaminare l’istruttoria nel Dettaglio pratica selezionata e nel fascicolo.':
     'Consultare il fascicolo tecnico e l’Iter per verificare il percorso già svolto dalla pratica.',
-  'Quando sono previsti per il tipo di infrazione, valorizzare Occorrenza e Gravità nella lavorazione tecnica e premere il pulsante Salva.':
-    'Quando previsti per il tipo di infrazione, aprire la lavorazione tecnica, valorizzare Occorrenza e Grado di gravità e premere il pulsante Salva.',
+  'Quando sono previsti per il tipo di infrazione, compilare Occorrenza e Gravità nella lavorazione tecnica e premere il pulsante Salva.':
+    'Quando previsti per il tipo di infrazione, aprire la lavorazione tecnica, compilare Occorrenza e Grado di gravità e premere il pulsante Salva.',
   'Se sono necessarie correzioni, rimandare la pratica all’Istruttore tecnico.':
     'Se servono integrazioni, rimandare la pratica all’Istruttore tecnico con motivazione. Il Responsabile dell’istruttoria tecnica non dispone di un respingimento finale analogo a quello del Direttore tecnico.',
   'Esaminare l’istruttoria tecnica nel Dettaglio pratica selezionata e nel fascicolo.':
@@ -1123,9 +1123,9 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
   'Nella sezione Incasso compilare insieme i campi Importo incassato, Data incasso ed Estremi incasso.':
     'Nella sezione Incasso compilare insieme l’importo incassato, la data e i riferimenti. Il gestionale richiede che i tre dati siano compilati insieme e non accetta che ne venga compilato uno solo.',
   'Aprire il prezzario con il pulsante Sfoglia prezzario.':
-    'Usare Sfoglia prezzario. Il comando è disponibile dopo il primo salvataggio della pratica e soltanto quando esiste una casistica pertinente; non è utilizzabile in sola lettura.',
+    'Usare Sfoglia prezzario. Il comando è disponibile dopo il primo salvataggio della pratica e soltanto quando almeno una violazione prevede la nota spese; non è utilizzabile in sola lettura.',
   'Scegliere il prezzario e cercare la voce.':
-    'Scegliere il prezzario/sorgente disponibile e cercare per codice, descrizione o struttura gerarchica.',
+    'Scegliere il prezzario da consultare e cercare per codice, descrizione o struttura gerarchica.',
   'Selezionare una voce e aggiungerla al carrello con il pulsante Aggiungi.':
     'Selezionare una voce e usare Aggiungi. La stessa voce non può essere aggiunta due volte al carrello.',
   'Controllare le voci presenti nel carrello.':
@@ -1142,13 +1142,13 @@ const PASSAGGI_RISCRITTI: Record<string, string> = {
     'Per eliminare un import, disattivarlo e quindi confermare l’eliminazione.',
   'Confermare le modifiche con il pulsante Aggiorna.':
     'Salvare le modifiche.',
-  'Per eliminare la voce premere il pulsante Elimina Nuovo Prezzo. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.':
+  'Per eliminare la voce premere il pulsante Elimina voce. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.':
     'Per eliminare la voce usare Elimina; se la voce è già utilizzata come componente di altre analisi, il sistema blocca l’eliminazione.',
   'Premere il pulsante Nuovo parametro oppure, sulla riga di un parametro esistente, il pulsante Modifica parametro.':
     'Usare Nuovo per creare un parametro oppure Modifica su una riga esistente.',
   'Restringere l’elenco con il pannello Navigazione livelli; per tornare all’elenco completo premere Tutte le voci.':
     'Selezionare famiglia/capitolo/sottocapitolo per restringere l’elenco; usare Tutte le voci per tornare all’insieme completo.',
-  'Aprire la sezione Consultazione della vista Gestione prezzari.':
+  'Aprire la sezione Consultazione della vista Prezzari.':
     'Aprire Consultazione prezzari.',
   'Consultare i risultati e la particella evidenziata sulla mappa. Prima di eseguire una nuova ricerca, cancellare i criteri impostati con il pulsante Annulla.':
     'Consultare i risultati e la geometria evidenziata sulla mappa; azzerare i criteri per una nuova ricerca.',
@@ -1175,6 +1175,10 @@ const AIUTI_DEDICATI: Record<string, GuideStepHelp> = {
 }
 
 export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle = ''): GuideStepHelp | null {
+  // Le schede operative dei capitoli 18 e 19 usano la stessa fonte della ricerca.
+  if (chapterTitle === '18. Nota spese' || chapterTitle === '19. Prezzari e parametri') {
+    return { paragraphs: text.split('\n').map(part => part.trim()).filter(Boolean) }
+  }
   const dedicato = AIUTI_DEDICATI[text]
   if (dedicato) return dedicato
   text = PASSAGGI_RISCRITTI[text] || text
@@ -1261,7 +1265,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('compilare la nota spese')) {
       return {
         paragraphs: [
-          'Dopo il primo salvataggio, utilizzare la scheda Nota spese quando la violazione selezionata prevede una delle casistiche abilitate. Selezionare la violazione o la casistica cui associare la spesa e, quando richiesto, l’attrezzatura interessata.',
+          'Dopo il primo salvataggio aprire la scheda Nota spese. Selezionare la violazione a cui si riferisce la spesa e, quando richiesto, l’attrezzatura interessata.',
           'Utilizzare il comando Sfoglia prezzario, cercare e selezionare le voci necessarie e confermarle. Nella Nota spese indicare quindi le quantità e gli eventuali dati specifici richiesti e controllare il riepilogo economico.',
           'La compilazione completa della Nota spese, comprese categorie di costo, attrezzature, regole delle voci e controlli finali, è descritta nel Cap. 18.'
         ]
@@ -1381,10 +1385,10 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
         ]
       }
     }
-    if (chapter.startsWith('7.') && lower.includes('valorizzare occorrenza e grado di gravità')) {
+    if (chapter.startsWith('7.') && lower.includes('compilare occorrenza e grado di gravità')) {
       return {
         paragraphs: [
-          'Con la pratica selezionata e in carico, premere nell’area Azioni il pulsante con l’icona della matita: si apre la lavorazione tecnica. Aprire la scheda Violazione. Il menu a tendina Occorrenza, presente per le violazioni dell’Art. 15, consente di scegliere tra Prima contestazione e Recidiva. Nella sezione Gravità compare un menu a tendina, con i valori da 1 a 4, per ciascun articolo violato che richiede il grado di gravità. I campi ancora da valorizzare sono evidenziati.',
+          'Con la pratica selezionata e in carico, premere nell’area Azioni il pulsante con l’icona della matita: si apre la lavorazione tecnica. Aprire la scheda Violazione. Il menu a tendina Occorrenza, presente per le violazioni dell’Art. 15, consente di scegliere tra Prima contestazione e Recidiva. Nella sezione Gravità compare un menu a tendina, con i valori da 1 a 4, per ciascun articolo violato che richiede il grado di gravità. I campi ancora da compilare sono evidenziati.',
           'Premere il pulsante Salva e quindi il pulsante Chiudi per tornare all’Elenco pratiche. Tutti gli altri campi della lavorazione tecnica sono in sola lettura: se occorre correggerli, la pratica deve essere rimandata all’Istruttore tecnico (passaggio 6).'
         ]
       }
@@ -1702,7 +1706,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('usare sfoglia prezzario')) {
       return {
         paragraphs: [
-          'Nella barra dei comandi della lavorazione tecnica premere il pulsante con l’icona dell’elenco puntato, «Sfoglia prezzario»: si apre la pagina Browser nota spese, riferita alla casistica selezionata.',
+          'Nella barra dei comandi della lavorazione tecnica premere il pulsante con l’icona dell’elenco puntato, «Sfoglia prezzario»: si apre la pagina Browser nota spese, riferita alla violazione selezionata.',
           'Il pulsante è disattivato finché la pratica non è stata salvata almeno una volta e finché non è stata selezionata una violazione che prevede la Nota spese; in quest’ultimo caso il suo nome indica «Seleziona prima una violazione collegabile alla nota spese.»'
         ]
       }
@@ -1718,7 +1722,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('dopo aver confermato le voci nel browser nota spese')) {
       return {
         paragraphs: [
-          'Dopo la conferma, ogni voce selezionata compare nella scheda Nota spese, nella relativa categoria. Per ciascuna voce indicare la quantità e gli eventuali dati richiesti dalla casistica: il gestionale ne calcola l’importo.',
+          'Dopo la conferma, ogni voce selezionata compare nella scheda Nota spese, nella relativa categoria. Per ciascuna voce indicare la quantità e gli altri dati richiesti per quella violazione. Il gestionale ne calcola l’importo.',
           'Il riepilogo per categoria e il totale si controllano al passaggio successivo.'
         ]
       }
@@ -1745,7 +1749,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('avviare un nuovo record') || lower.includes('creare un nuovo record')) {
       return {
         paragraphs: [
-          'Nella sezione Nuovi prezzi utilizzare il comando per creare una nuova voce. Nel pannello di inserimento scegliere la Tipologia richiesta prima di compilare gli altri campi.',
+          'Nella sezione Gestione utilizzare il comando per creare una nuova voce. Nel pannello di inserimento scegliere la Tipologia richiesta prima di compilare gli altri campi.',
           'La scelta ELEMENTARE consente di indicare direttamente il prezzo unitario; con ANALIZZATA il prezzo deriva dalle righe dell’analisi. Il nuovo prezzo analizzato resta non selezionabile finché è privo di componenti.'
         ]
       }
@@ -1954,7 +1958,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('controllare campi modificati')) {
       return {
         paragraphs: [
-          'Nel blocco dell’Iter interessato espandere o leggere Campi modificati. L’elenco mostra i dati sostanziali che sono stati valorizzati o cambiati durante quel passaggio.',
+          'Nel blocco dell’Iter interessato espandere o leggere Campi modificati. L’elenco mostra i dati sostanziali che sono stati inseriti o modificati durante quel passaggio.',
           'Utilizzare queste informazioni insieme alle variazioni degli allegati e alla motivazione dei rimandi per ricostruire cosa è cambiato nella pratica.'
         ]
       }
@@ -2088,7 +2092,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('se la verifica è superata')) {
       return {
         paragraphs: [
-          'Dopo il caricamento controllare il messaggio di esito. Se tutti i controlli sono superati, il gestionale sostituisce nel fascicolo le copie non protocollate con quelle protocollate e valorizza gli estremi acquisiti.',
+          'Dopo il caricamento controllare il messaggio di esito. Se tutti i controlli sono superati, il gestionale sostituisce nel fascicolo le copie non protocollate con quelle protocollate e riporta gli estremi di protocollo.',
           'Verificare i dati mostrati nella sezione prima di utilizzare il comando Salva.'
         ]
       }
@@ -2319,16 +2323,16 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('aprire la pratica tecnica e la sezione nota spese')) {
       return {
         paragraphs: [
-          'Con la pratica selezionata e in carico, aprire la lavorazione tecnica con il pulsante con l’icona della matita dell’area Azioni e selezionare la scheda Nota spese dalla barra delle schede. La scheda mostra le casistiche attivate dalle violazioni selezionate nella scheda Violazione.',
-          'Se la scheda non presenta casistiche, nessuna delle violazioni selezionate prevede la Nota spese.'
+          'Con la pratica selezionata e in carico, aprire la lavorazione tecnica con il pulsante con l’icona della matita dell’area Azioni e selezionare la scheda Nota spese dalla barra delle schede. La scheda elenca solo le violazioni per le quali è prevista una nota spese.',
+          'Se l’elenco è vuoto, nessuna delle violazioni selezionate prevede la Nota spese.'
         ]
       }
     }
-    if (lower.startsWith('selezionare la violazione/casistica')) {
+    if (lower.startsWith('selezionare la violazione')) {
       return {
         paragraphs: [
-          'Nella scheda Nota spese selezionare la casistica alla quale attribuire i costi. Per l’Art. 30, quando richiesto, scegliere anche l’attrezzatura interessata.',
-          'La casistica selezionata è quella alla quale verranno attribuite le voci scelte dal prezzario.'
+          'Nella scheda Nota spese selezionare la violazione alla quale attribuire i costi. Per l’Art. 30, quando richiesto, scegliere anche l’attrezzatura interessata.',
+          'La violazione selezionata è quella alla quale verranno attribuite le voci scelte dal prezzario.'
         ]
       }
     }
@@ -2418,24 +2422,24 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('per eliminare un import')) {
       return {
         paragraphs: [
-          'Esportare prima il prezzario completo. Disattivarlo, premere Elimina sulla stessa riga e confermare nel popup del GII.',
+          'Esportare prima il prezzario completo. Disattivarlo, premere Elimina sulla stessa riga e confermare nella finestra di conferma.',
           'L’eliminazione riguarda tutte le voci e le analisi della tipologia e annualità, anche quelle elaborate nel GII.'
         ]
       }
     }
-    if (lower.startsWith('indicare anno listino')) {
+    if (lower.startsWith('indicare anno prezzario')) {
       return {
         paragraphs: [
-          'Nel modulo del nuovo prezzo compilare Anno listino con l’anno cui deve appartenere la voce. Il valore concorre alla classificazione e alla costruzione del codice del nuovo prezzo.',
-          'Selezionare quindi, nei rispettivi menu a tendina, Super capitolo, Capitolo e Sub capitolo.'
+          'Nel modulo del nuovo prezzo compilare Anno prezzario con l’anno cui deve appartenere la voce. Il valore concorre alla classificazione e alla costruzione del codice del nuovo prezzo.',
+          'Selezionare quindi Famiglia, Capitolo e Sottocapitolo. Per una classificazione non ancora presente, utilizzare Nuovo capitolo o Nuovo sottocapitolo e indicarne la denominazione.'
         ]
       }
     }
-    if (lower.startsWith('selezionare super capitolo')) {
+    if (lower.startsWith('selezionare famiglia, capitolo e sottocapitolo')) {
       return {
         paragraphs: [
-          'Aprire in sequenza Super capitolo, Capitolo e Sub capitolo e scegliere i valori coerenti con la voce da creare. Le opzioni disponibili dipendono dalla classificazione configurata.',
-          'Dopo la selezione il Codice del nuovo prezzo viene costruito dal gestionale e resta in sola lettura.'
+          'Aprire in sequenza Famiglia, Capitolo e Sottocapitolo e scegliere i valori del prezzario interno dell’annualità indicata. Se la classificazione non esiste, crearla tramite Nuovo capitolo o Nuovo sottocapitolo e indicarne la denominazione.',
+          'Il Codice articolo viene generato automaticamente con il progressivo successivo al massimo già utilizzato nel sottocapitolo e resta in sola lettura.'
         ]
       }
     }
@@ -2451,7 +2455,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
       return {
         paragraphs: [
           'Mantenere Attivo quando il nuovo prezzo deve essere disponibile subito nelle funzioni che lo utilizzano. Disattivare l’opzione soltanto se la voce deve essere conservata ma non ancora resa selezionabile.',
-          'Lo stato può essere modificato in un secondo momento dalla sezione Nuovi prezzi.'
+          'Lo stato può essere modificato in un secondo momento dalla sezione Gestione.'
         ]
       }
     }
@@ -2466,7 +2470,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('compilare anno listino, gerarchia')) {
       return {
         paragraphs: [
-          'Compilare Anno listino, classificazione gerarchica, Descrizione, Unità di misura e Note. Per un prezzo ANALIZZATO lasciare il prezzo unitario al calcolo automatico del gestionale.',
+          'Compilare Anno prezzario, classificazione gerarchica, Descrizione, Unità di misura e Note. Per un prezzo ANALIZZATO lasciare il prezzo unitario al calcolo automatico del gestionale.',
           'Salvare l’intestazione per rendere disponibili i comandi dell’analisi.'
         ]
       }
@@ -2474,7 +2478,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('scegliere l’origine della componente')) {
       return {
         paragraphs: [
-          'Nel pannello Nuova riga aprire il menu a tendina Origine e scegliere da quale archivio proviene la componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).',
+          'Nel pannello Nuova riga aprire il menu a tendina Origine e scegliere da quale archivio proviene la componente: REGIONALE oppure INTERNO.',
           'La scelta determina l’insieme di voci nel quale verrà eseguita la ricerca successiva.'
         ]
       }
@@ -2514,7 +2518,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     if (lower.startsWith('per eliminare la voce usare elimina')) {
       return {
         paragraphs: [
-          'Sulla riga del nuovo prezzo premere il pulsante Elimina Nuovo Prezzo e confermare. Se il nuovo prezzo è già utilizzato come componente di un’altra analisi, il gestionale non consente l’eliminazione.',
+          'Sulla riga del nuovo prezzo premere il pulsante Elimina voce e confermare. Se il nuovo prezzo è già utilizzato come componente di un’altra analisi, il gestionale non consente l’eliminazione.',
           'In caso di blocco valutare la disattivazione della voce invece dell’eliminazione.'
         ]
       }
@@ -2539,14 +2543,14 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
       return {
         paragraphs: [
           'Nell’archivio Prezzi delle attrezzature scegliere nel menu a tendina Tipo di attrezzatura l’attrezzatura (ad esempio Tessera elettronica, Paratoia, Sifone o Curva di derivazione) e compilare il campo Valore unitario (€).',
-          'Il valore viene utilizzato nelle casistiche di risarcimento previste per l’art. 30.'
+          'Il valore viene utilizzato per i risarcimenti previsti per l’art. 30.'
         ]
       }
     }
     if (lower.startsWith('aprire consultazione prezzari')) {
       return {
         paragraphs: [
-          'Aprire la vista Gestione prezzari e selezionare la sezione Consultazione. La vista consente di esaminare le sorgenti disponibili senza modificarle.',
+          'Aprire la vista Prezzari e selezionare la sezione Consultazione. La vista consente di esaminare le sorgenti disponibili senza modificarle.',
           'La sezione è divisa in tre pannelli: a sinistra Navigazione livelli, al centro Elenco voci e a destra Dettaglio voce.'
         ]
       }
@@ -2910,7 +2914,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
     }
   }
 
-  if (lower.startsWith('aprire ') && includesAny(lower, ['dalla home', 'dal menu', 'dal navigatore', 'gestione prezzari', 'report', 'rubrica', 'gestione utenti', 'regolamento irriguo', 'dashboard', 'mappa'])) {
+  if (lower.startsWith('aprire ') && includesAny(lower, ['dalla home', 'dal menu', 'dal navigatore', 'prezzari', 'report', 'rubrica', 'gestione utenti', 'regolamento irriguo', 'dashboard', 'mappa'])) {
     const m = text.match(/^Aprire\s+([^.;]+)/i)
     const view = m ? m[1].replace(/\s+dalla Home.*$/i, '').replace(/\s+dal menu.*$/i, '') : 'la vista indicata'
     return {
@@ -3115,7 +3119,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (lower.startsWith('nella sezione ')) {
     return {
       paragraphs: [
-        'Raggiungere la sezione indicata nella pratica e compilare i campi richiamati dal passaggio. I campi che devono essere valorizzati insieme vanno completati prima del salvataggio.',
+        'Raggiungere la sezione indicata nella pratica e compilare i campi richiamati dal passaggio. Prima di salvare, verificare di aver compilato tutti i campi richiesti.',
         'Controllare gli eventuali messaggi di validazione prima di proseguire.'
       ]
     }
@@ -3219,7 +3223,7 @@ export function getGuideStepHelp(text: string, sectionTitle = '', chapterTitle =
   if (lower.startsWith('aprire consultazione prezzari')) {
     return {
       paragraphs: [
-        'Aprire la vista Gestione prezzari e accedere alla sezione Consultazione. Da qui è possibile scegliere la sorgente da esaminare e cercare le relative voci senza modificarle.',
+        'Aprire la vista Prezzari e accedere alla sezione Consultazione. Da qui è possibile scegliere il prezzario da esaminare e cercare le relative voci senza modificarle.',
         'Utilizzare i criteri di ricerca o l’albero di classificazione per restringere l’elenco.'
       ]
     }

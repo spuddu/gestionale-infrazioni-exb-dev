@@ -3087,6 +3087,10 @@ type NsDetailRow = {
   descrizione_snapshot: string
   unita_misura_snapshot: string
   prezzo_unitario_snapshot: number
+  prezzo_unitario_netto_snapshot?: number | null
+  base_iva_unitaria_snapshot?: number | null
+  iva_perc_snapshot?: number | null
+  importo_iva_snapshot?: number | null
   quantita: number
   importo_riga: number
   anno_prezzario_snapshot?: number | null
@@ -3165,6 +3169,29 @@ const EMPTY_NS_ROWS_BY_CATEGORY: Record<NsCategory, NsDetailRow[]> = {
   RA: []
 }
 
+function nsIvaNullable (v: any): number | null {
+  return v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v)
+}
+
+const NS_IVA_FIELDS = ['prezzo_unitario_netto_snapshot', 'base_iva_unitaria_snapshot', 'iva_perc_snapshot', 'importo_iva_snapshot'] as const
+function nsCartIva (item: any, cat: NsCategory) {
+  if (cat === 'RA') return {}
+  return {
+    prezzo_unitario_netto_snapshot: nsIvaNullable(item?.iva?.prezzo_unitario_netto_snapshot),
+    base_iva_unitaria_snapshot: nsIvaNullable(item?.iva?.base_iva_unitaria_snapshot),
+    iva_perc_snapshot: nsIvaNullable(item?.iva?.iva_perc_snapshot),
+    importo_iva_snapshot: nsIvaNullable(item?.iva?.importo_iva_snapshot)
+  }
+}
+
+function nsCartIvaValid (item: any, cat: NsCategory): boolean {
+  if (cat === 'RA') return true
+  return nsIvaNullable(item?.iva?.prezzo_unitario_netto_snapshot) != null &&
+    nsIvaNullable(item?.iva?.base_iva_unitaria_snapshot) != null &&
+    nsIvaNullable(item?.iva?.prezzo_unitario_lordo) != null &&
+    nsIvaNullable(item?.iva?.importo_iva_snapshot) != null
+}
+
 function nsCloneRow (row: NsDetailRow): NsDetailRow {
   return {
     objectid: row.objectid,
@@ -3174,6 +3201,10 @@ function nsCloneRow (row: NsDetailRow): NsDetailRow {
     descrizione_snapshot: row.descrizione_snapshot,
     unita_misura_snapshot: row.unita_misura_snapshot,
     prezzo_unitario_snapshot: nsRound(nsSafeNum(row.prezzo_unitario_snapshot, 0), 4),
+    prezzo_unitario_netto_snapshot: nsIvaNullable(row.prezzo_unitario_netto_snapshot),
+    base_iva_unitaria_snapshot: nsIvaNullable(row.base_iva_unitaria_snapshot),
+    iva_perc_snapshot: nsIvaNullable(row.iva_perc_snapshot),
+    importo_iva_snapshot: nsIvaNullable(row.importo_iva_snapshot),
     quantita: nsRound(nsSafeNum(row.quantita, 0), 4),
     importo_riga: nsRound(nsSafeNum(row.importo_riga, 0), 2),
     anno_prezzario_snapshot: row.anno_prezzario_snapshot != null ? Math.trunc(nsSafeNum(row.anno_prezzario_snapshot, 0)) : null,
@@ -3235,6 +3266,10 @@ function nsRowSignature (row: NsDetailRow): string {
     descrizione_snapshot: String(row.descrizione_snapshot || '').trim(),
     unita_misura_snapshot: String(row.unita_misura_snapshot || '').trim(),
     prezzo_unitario_snapshot: nsRound(nsSafeNum(row.prezzo_unitario_snapshot, 0), 4),
+    prezzo_unitario_netto_snapshot: nsIvaNullable(row.prezzo_unitario_netto_snapshot),
+    base_iva_unitaria_snapshot: nsIvaNullable(row.base_iva_unitaria_snapshot),
+    iva_perc_snapshot: nsIvaNullable(row.iva_perc_snapshot),
+    importo_iva_snapshot: nsIvaNullable(row.importo_iva_snapshot),
     quantita: nsRound(nsSafeNum(row.quantita, 0), 4),
     importo_riga: nsRound(nsSafeNum(row.importo_riga, 0), 2),
     anno_prezzario_snapshot: row.anno_prezzario_snapshot != null ? Math.trunc(nsSafeNum(row.anno_prezzario_snapshot, 0)) : null,
@@ -3777,6 +3812,10 @@ async function queryNotaSpeseRows (detailUrl: string, parentGlobalId: string, ca
       descrizione_snapshot: String(r?.descrizione_snapshot || '').trim(),
       unita_misura_snapshot: String(r?.unita_misura_snapshot || '').trim(),
       prezzo_unitario_snapshot: nsRound(nsSafeNum(r?.prezzo_unitario_snapshot ?? r?.costo_unitario_snapshot, 0), 4),
+      prezzo_unitario_netto_snapshot: nsIvaNullable(r.prezzo_unitario_netto_snapshot),
+      base_iva_unitaria_snapshot: nsIvaNullable(r.base_iva_unitaria_snapshot),
+      iva_perc_snapshot: nsIvaNullable(r.iva_perc_snapshot),
+      importo_iva_snapshot: nsIvaNullable(r.importo_iva_snapshot),
       quantita: nsRound(nsSafeNum(r?.quantita, 0), 4),
       importo_riga: nsRound(nsSafeNum(r?.importo_riga, 0), 2),
       anno_prezzario_snapshot: r?.anno_prezzario_snapshot != null ? Math.trunc(nsSafeNum(r?.anno_prezzario_snapshot, 0)) : null,
@@ -3790,6 +3829,16 @@ async function queryNotaSpeseRows (detailUrl: string, parentGlobalId: string, ca
   }).filter((row) => row !== null) as NsDetailRow[]
 }
 
+
+function nsValidateIvaDraft (draft: NsDetailRow[], fieldNames: Set<string>) {
+  const newOrdinary = draft.filter(row => row.objectid <= 0 && row.categoria_costo !== 'RA')
+  if ((newOrdinary.length || draft.some(row => row.prezzo_unitario_netto_snapshot != null)) && NS_IVA_FIELDS.some(k => !fieldNames.has(k))) {
+    throw new Error('I campi IVA non sono disponibili nella vista di modifica della nota spese.')
+  }
+  if (newOrdinary.some(row => row.prezzo_unitario_netto_snapshot == null || row.base_iva_unitaria_snapshot == null || row.importo_iva_snapshot == null)) {
+    throw new Error('Le nuove voci prive del calcolo IVA devono essere eliminate e selezionate nuovamente dal consultatore.')
+  }
+}
 
 async function syncNotaSpeseDraftToTable (detailUrl: string, parentGlobalId: string, baselineRowsByCategory: Record<NsCategory, NsDetailRow[]>, draftRowsByCategory: Record<NsCategory, NsDetailRow[]>): Promise<void> {
   const fl = await getFeatureLayerByUrl(detailUrl)
@@ -3806,6 +3855,7 @@ async function syncNotaSpeseDraftToTable (detailUrl: string, parentGlobalId: str
     put('descrizione_snapshot', row.descrizione_snapshot)
     put('unita_misura_snapshot', row.unita_misura_snapshot)
     put('prezzo_unitario_snapshot', nsRound(nsSafeNum(row.prezzo_unitario_snapshot, 0), 4))
+    NS_IVA_FIELDS.forEach(k => put(k, nsIvaNullable(row[k])))
     put('quantita', nsRound(nsSafeNum(row.quantita, 0), 4))
     put('importo_riga', nsRound(nsSafeNum(row.importo_riga, 0), 2))
     put('anno_prezzario_snapshot', row.anno_prezzario_snapshot != null ? Math.trunc(nsSafeNum(row.anno_prezzario_snapshot, 0)) : null)
@@ -3818,6 +3868,7 @@ async function syncNotaSpeseDraftToTable (detailUrl: string, parentGlobalId: str
   }
   const baseline = nsRowsByCategoryToFlat(baselineRowsByCategory)
   const draft = nsRowsByCategoryToFlat(draftRowsByCategory)
+  nsValidateIvaDraft(draft, fieldNames)
   const baselineByOid = new Map<number, NsDetailRow>()
   const draftByOid = new Map<number, NsDetailRow>()
   baseline.forEach((row) => { const oid = Math.trunc(nsSafeNum(row.objectid, 0)); if (oid > 0) baselineByOid.set(oid, nsCloneRow(row)) })
@@ -3981,6 +4032,9 @@ function NoteSpeseManager (props: NsManagerProps) {
         const qty = nsRound(nsSafeNum(String(editQty).replace(',', '.'), 0), 4)
         updated.quantita = qty
         updated.importo_riga = nsRound(qty * nsSafeNum(r.prezzo_unitario_snapshot, 0), 2)
+        if (r.prezzo_unitario_netto_snapshot != null && r.categoria_costo !== 'RA') {
+          updated.importo_iva_snapshot = nsRound(updated.importo_riga - nsRound(qty * r.prezzo_unitario_netto_snapshot, 2), 2)
+        }
       }
       return updated
     })
@@ -5755,6 +5809,10 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
       const effectiveRiferimentoId = requiresRiferimentoEffective ? currentActiveAttrezzaturaRiferimentoId : ''
       let cartItems: any[] = []
       try { cartItems = JSON.parse(raw) } catch { cartItems = [] }
+      if (Array.isArray(cartItems) && cartItems.some(item => { const cat = nsNormalizeCategory(item?.famiglia); return cat && !nsCartIvaValid(item, cat) })) {
+        setNoteSpeseMsg({ ok: false, text: 'Calcolo IVA non disponibile: selezionare nuovamente le voci dal consultatore.' })
+        cartItems = []
+      }
       if (Array.isArray(cartItems) && cartItems.length > 0) {
         const existingCodes = new Set<string>()
         const activeCasisticaCode = String(effectiveNotaSpeseCasistica || '').trim()
@@ -5776,7 +5834,7 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
           if (!cat) return
           const isTesseraCartItem = cat === 'RA' && attrezzaturaTipo(item.descrizione)?.key === 'TESSERA_ELETTRONICA'
           if (existingCodes.has(codiceVoce) && !isTesseraCartItem) return
-          const prezzoCart = nsRound(nsSafeNum(item.prezzo_unitario, 0), 4)
+          const prezzoCart = nsRound(nsSafeNum(cat === 'RA' ? item.prezzo_unitario : item.iva.prezzo_unitario_lordo, 0), 4)
           maxOrdine += 10
           draft[cat].push({
             objectid: 0,
@@ -5786,6 +5844,7 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
             descrizione_snapshot: String(item.descrizione || ''),
             unita_misura_snapshot: String(item.unita_misura || ''),
             prezzo_unitario_snapshot: prezzoCart,
+            ...nsCartIva(item, cat),
             quantita: isTesseraCartItem ? 1 : 0,
             importo_riga: isTesseraCartItem ? prezzoCart : 0,
             anno_prezzario_snapshot: nsSafeNum(item.anno_riferimento, 0) > 0 ? Math.trunc(nsSafeNum(item.anno_riferimento, 0)) : null,
@@ -5855,6 +5914,10 @@ React.useEffect(() => {
     let cartItems: any[] = []
     try { cartItems = JSON.parse(raw) } catch { return }
     if (!Array.isArray(cartItems) || cartItems.length === 0) return
+    if (cartItems.some(item => { const cat = nsNormalizeCategory(item?.famiglia); return cat && !nsCartIvaValid(item, cat) })) {
+      setNoteSpeseMsg({ ok: false, text: 'Calcolo IVA non disponibile: selezionare nuovamente le voci dal consultatore.' })
+      return
+    }
     setNoteSpeseRowsDraft((prev) => {
       const existingCodes = new Set<string>()
       const activeCasisticaCode = String(activeNotaSpeseCasistica || '').trim()
@@ -5877,7 +5940,7 @@ React.useEffect(() => {
         if (!cat) return
         const isTesseraCartItem = cat === 'RA' && attrezzaturaTipo(item.descrizione)?.key === 'TESSERA_ELETTRONICA'
         if (existingCodes.has(codiceVoce) && !isTesseraCartItem) return
-        const prezzoCart = nsRound(nsSafeNum(item.prezzo_unitario, 0), 4)
+        const prezzoCart = nsRound(nsSafeNum(cat === 'RA' ? item.prezzo_unitario : item.iva.prezzo_unitario_lordo, 0), 4)
         maxOrdine += 10
         draft[cat].push({
           objectid: 0, categoria_costo: cat,
@@ -5886,6 +5949,7 @@ React.useEffect(() => {
           descrizione_snapshot: String(item.descrizione || ''),
           unita_misura_snapshot: String(item.unita_misura || ''),
           prezzo_unitario_snapshot: prezzoCart,
+          ...nsCartIva(item, cat),
           quantita: isTesseraCartItem ? 1 : 0, importo_riga: isTesseraCartItem ? prezzoCart : 0,
           anno_prezzario_snapshot: nsSafeNum(item.anno_riferimento, 0) > 0 ? Math.trunc(nsSafeNum(item.anno_riferimento, 0)) : null,
           ordine: maxOrdine, note: '',
@@ -7372,6 +7436,10 @@ React.useEffect(() => {
         const changedFields = Object.keys(cleanAttrs).filter((k) => normalizeLogValue(prevAttrs?.[k]) !== normalizeLogValue(cleanAttrs[k]))
         const hasAttachmentOps = !isRitAgrTecLimitedEdit && (attachmentFiles.length > 0 || pendingDeleteAttachmentIds.length > 0 || Object.keys(pendingReplaceAttachments).length > 0 || Object.keys(pendingAttachmentRotations).length > 0)
         const hasNoteSpeseOps = !isRitAgrTecLimitedEdit && noteSpeseDraftDirty
+        if (hasNoteSpeseOps && currentGlobalId && noteSpeseMissing.length === 0) {
+          const detail = await getFeatureLayerByUrl(noteSpeseCfg.detailUrlWrite)
+          nsValidateIvaDraft(nsRowsByCategoryToFlat(noteSpeseRowsDraft), new Set<string>((detail.fields || []).map((f: any) => String(f.name))))
+        }
         if (changedFields.length === 0 && !geom && !hasAttachmentOps && !hasNoteSpeseOps) {
           setSaving(false)
           setMsg({ kind: 'ok', text: 'Nessuna modifica da salvare.' })

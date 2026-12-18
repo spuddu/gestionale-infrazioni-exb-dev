@@ -10,7 +10,7 @@ export type GuideBlock =
 export interface GuideChapter { id: string; order: number; title: string; roles: GuideRole[]; blocks: GuideBlock[] }
 export interface GuideQuickLink { label: string; description: string; targetChapterId: string }
 
-export const GUIDE_VERSION = '11 novembre 2026'
+export const GUIDE_VERSION = '17 dicembre 2026'
 
 export const GUIDE_CHAPTERS: GuideChapter[] = [
   {
@@ -35,7 +35,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Nella colonna di sinistra, sotto il titolo «Indice guida», si trovano gli strumenti per spostarsi nella guida. Nel campo «Cerca nella guida…» è possibile scrivere una o più parole per trovare i capitoli e i paragrafi che le contengono. Il menu a tendina dei ruoli consente di mostrare soltanto i capitoli che riguardano un determinato ruolo: la voce «Il mio ruolo» seleziona il ruolo dell’utente collegato e il pulsante Tutti ripristina l’elenco completo. Il pulsante Indice mostra l’elenco dei capitoli, mentre il pulsante «Come faccio a…» mostra l’indice rapido delle attività più frequenti, descritto nel Cap. 26."
+        "text": "Per trovare un argomento, scrivere una o più parole in «Cerca nella guida…», a sinistra. Il filtro «Il mio ruolo» mostra i capitoli che riguardano il proprio incarico. Premere Tutti per vedere anche gli altri. Per cercare una procedura partire da «Come faccio a…» (Cap. 26). Premere Indice per tornare all’elenco dei capitoli."
       },
       {
         "type": "paragraph",
@@ -85,7 +85,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Responsabile dell’istruttoria tecnica",
-            "Valorizza i dati di Occorrenza e Grado di gravità, quando previsti per il tipo di infrazione, valida l’istruttoria tecnica e la trasmette al Direttore tecnico. Può richiedere integrazioni."
+            "Compila i campi Occorrenza e Grado di gravità, quando previsti per il tipo di infrazione, valida l’istruttoria tecnica e la trasmette al Direttore tecnico. Può richiedere integrazioni."
           ],
           [
             "Direttore tecnico",
@@ -197,7 +197,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
             "Tutti i ruoli"
           ],
           [
-            "Gestione prezzari",
+            "Prezzari",
             "Responsabile dell’istruttoria tecnica"
           ],
           [
@@ -233,7 +233,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Accesso alle schermate di istruttoria",
-        "text": "Le schermate in cui si svolgono l’istruttoria tecnica e l’istruttoria amministrativa non compaiono come voci del menu. Per aprirle, selezionare la pratica nell’Elenco pratiche e utilizzare il pulsante con l’icona della matita, in basso a destra nell’area Azioni: si apre la lavorazione tecnica o la lavorazione amministrativa, secondo il proprio ruolo. Se la pratica non è nella disponibilità del proprio ruolo, la schermata si apre in sola consultazione; se la pratica deve ancora essere presa in carico, il pulsante non è attivo finché non la si prende in carico."
+        "text": "Nell’Elenco pratiche selezionare la pratica e premere la matita in basso a destra, nell’area Azioni. Il GII apre l’istruttoria tecnica o amministrativa in base al ruolo. Se la matita è disabilitata, verificare se occorre prima prendere in carico la pratica. Quando il passaggio spetta a un altro ruolo, la schermata si apre in sola lettura."
       }
     ]
   },
@@ -277,7 +277,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "bullet",
-        "text": "A sinistra si trova la tabella delle pratiche. In alto sono presenti le tre schede In attesa mia, In attesa di altri e Tutte le pratiche, descritte nella tabella seguente; accanto al nome di ciascuna scheda è indicato il numero di pratiche che contiene. Sotto le schede si trova la fascia dei filtri (Tipo, Numero, Origine, Area, Settore, Dal, Al e Stato), che si apre e si chiude con il pulsante Filtri. Ogni riga della tabella corrisponde a una pratica e ne riporta il numero di rilevazione, l’origine, il numero del rapporto tecnico e dell’atto, la data di rilevazione, lo stato e l’ultimo passaggio dell’iter, cioè chi lo ha eseguito e a chi la pratica è stata trasmessa."
+        "text": "Le schede In attesa mia, In attesa di altri e Tutte le pratiche indicano quante pratiche contiene ciascun elenco. Premere Filtri per mostrare o nascondere i criteri di ricerca. Si può cercare per tipo, numero, origine, area, settore, intervallo di date e stato. Ogni riga identifica una pratica e riporta i numeri della rilevazione, del rapporto e dell’atto, la data, l’origine, lo stato e l’ultimo passaggio."
       },
       {
         "type": "bullet",
@@ -318,12 +318,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Nella tabella, la colonna Il mio stato indica la posizione della pratica rispetto all’utente collegato, ad esempio Da prendere in carico, In carico o Trasmesso. La colonna Fase istruttoria indica se la pratica si trova nella fase tecnica o in quella amministrativa. La colonna Stato pratica riporta l’ultimo passaggio registrato nell’Iter, ad esempio RILEVAZIONE TRASMESSA, ISTRUITA, VERIFICATA, VALIDATA o APPROVATA. Le colonne Eseguito da e Trasmesso a indicano chi ha eseguito l’ultimo passaggio e a chi la pratica è stata trasmessa, con il relativo ruolo; la colonna Ultimo agg. riporta la data e l’ora dell’ultimo aggiornamento."
+        "text": "Per capire a chi spetta il prossimo passaggio, consultare Il mio stato e le colonne che indicano chi ha trasmesso la pratica e chi l’ha ricevuta. Fase istruttoria distingue la fase tecnica da quella amministrativa. Stato pratica riporta l’ultimo passaggio registrato nell’Iter. Ultimo agg. indica quando la pratica è stata aggiornata."
       },
       {
         "type": "callout",
         "title": "La colonna Il mio stato",
-        "text": "La colonna Il mio stato può assumere i seguenti valori: Da prendere in carico, quando la pratica è stata assegnata o trasmessa all’utente, che deve prenderla in carico prima di poterla lavorare; In carico, quando l’utente l’ha presa in carico e può lavorarla; Istruttoria assegnata, quando il Capo Settore o il Responsabile dell’istruttoria amministrativa ha assegnato la pratica a un istruttore; Trasmesso, quando l’utente ha completato il proprio passaggio e la pratica si trova presso un altro ruolo; Rimandato, quando la pratica è stata rimandata per integrazione; Respinto, quando la pratica è stata respinta. Il filtro Stato utilizza gli stessi valori. Le pratiche archiviate sono visibili soltanto all’Amministratore del sistema e riportano, nella colonna Stato pratica, il valore ARCHIVIATA."
+        "text": "Se compare Da prendere in carico, prendere in carico la pratica prima di modificarla. In carico indica che si può procedere. Istruttoria assegnata indica che il Capo Settore o il Responsabile dell’istruttoria amministrativa ha scelto l’istruttore. Trasmesso indica che il passaggio successivo spetta a un altro ruolo. Rimandato indica una richiesta di integrazione e Respinto indica che la pratica è stata respinta. Il filtro Stato usa le stesse diciture. Solo l’Amministratore vede le pratiche con Stato pratica ARCHIVIATA."
       },
       {
         "type": "heading3",
@@ -609,7 +609,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "I passaggi descritti nelle tabelle si eseguono dall’Elenco pratiche: selezionata la pratica, si utilizza il pulsante Gestisci istruttoria nell’area Azioni. Fa eccezione l’Istruttore amministrativo, che esprime l’esito e trasmette il fascicolo con i comandi della scheda Iter approvativo della lavorazione amministrativa (Cap. 11). Nel pannello che si apre, il menu a tendina Azione (per il Responsabile dell’istruttoria tecnica e il Direttore tecnico, Esito verifica) elenca soltanto gli esiti consentiti al proprio ruolo in quel passaggio; quando l’esito lo richiede, il pannello chiede di indicare la motivazione o gli aspetti da integrare. I comandi da utilizzare in ciascun passaggio sono descritti nei capitoli dedicati ai singoli ruoli."
+        "text": "Nell’Elenco pratiche selezionare la pratica e premere Gestisci istruttoria nell’area Azioni. Scegliere uno degli esiti disponibili nel menu Azione. Per il Responsabile dell’istruttoria tecnica e il Direttore tecnico il menu si chiama Esito verifica. Quando richiesto, indicare il motivo della decisione o gli aspetti da integrare. L’Istruttore amministrativo esprime l’esito e trasmette il fascicolo dalla scheda Iter approvativo (Cap. 11)."
       },
       {
         "type": "paragraph",
@@ -618,7 +618,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Regola delle integrazioni",
-        "text": "Nella fase tecnica il Capo Settore, il Responsabile dell’istruttoria tecnica e il Direttore tecnico possono richiedere integrazioni nei passaggi di propria competenza. L’Istruttore tecnico svolge l’istruttoria e risponde alle richieste ricevute, ma non può aprire a sua volta una richiesta di integrazione. Nella fase amministrativa l’Istruttore amministrativo e il Responsabile dell’istruttoria amministrativa possono richiedere integrazioni nei passaggi di propria competenza. Quando una richiesta comporta il ritorno della pratica a un ruolo precedente, dopo la correzione l’esito viene trasmesso attraverso i passaggi previsti fino al ruolo che aveva richiesto l’integrazione. Nei passaggi intermedi l’Iter registra l’evento “Esito integrazione trasmesso”. Quando l’esito torna al ruolo che aveva richiesto l’integrazione, questo riprende la propria verifica, validazione o approvazione."
+        "text": "Nella fase tecnica possono chiedere integrazioni il Capo Settore, il Responsabile dell’istruttoria tecnica e il Direttore tecnico. L’Istruttore tecnico risponde alle richieste ricevute. Nella fase amministrativa possono chiederle sia l’Istruttore sia il Responsabile dell’istruttoria amministrativa. Dopo le correzioni, ogni operatore trasmette l’esito al successivo. L’Iter registra «Esito integrazione trasmesso» a ogni passaggio intermedio. Chi ha chiesto l’integrazione riprende la verifica, la validazione o l’approvazione quando riceve l’esito."
       }
     ]
   },
@@ -638,7 +638,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "La rilevazione effettuata dal Tecnico rilevatore tramite l’applicazione Esri Survey123, con il rilevamento “Infrazioni”, viene trasmessa al gestionale e indirizzata al Capo Settore del Settore individuato dalla posizione del punto. I Dati tecnici rilevati, cioè il distretto in cui ricade il punto e gli elementi di rete e i manufatti presenti entro 2 metri dal punto, vengono acquisiti automaticamente e determinano il Settore di competenza. Se dai Dati tecnici risultano più Settori, il Tecnico rilevatore sceglie il Settore a cui inviare la rilevazione. Se non risulta alcun Settore, perché il punto ricade fuori dal comprensorio e non sono presenti reti o manufatti del Consorzio entro 2 metri, la rilevazione non può essere inviata. Quando il Settore di destinazione è stato acquisito correttamente e la rilevazione è stata correttamente trasmessa, il gestionale ricava automaticamente i dati catastali dalla posizione del punto. Il Capo Settore riceve l’allarme “Nuova rilevazione ricevuta”."
+        "text": "Nel modulo «Infrazioni» di Esri Survey123 il punto indicato sulla mappa determina il Settore di destinazione. Il sistema identifica il distretto e cerca reti e manufatti del Consorzio entro 2 metri. Se risultano più Settori, il Tecnico rilevatore sceglie a quale inviare la rilevazione. Se il punto è fuori dal comprensorio e non risultano reti o manufatti entro 2 metri, l’invio è bloccato. Dopo l’invio il GII ricava i dati catastali dal punto e avvisa il Capo Settore con l’allarme «Nuova rilevazione ricevuta»."
       },
       {
         "type": "figure",
@@ -977,7 +977,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Capo Settore riceve l’allarme «Nuova rilevazione ricevuta» in due casi: quando il Tecnico rilevatore invia una rilevazione, che deve essere assegnata a un Istruttore tecnico (Cap. 4.1), e quando un Istruttore tecnico trasmette una pratica che ha creato e istruito lui stesso, che deve invece essere verificata. Riceve invece l’allarme «Nuova istruttoria ricevuta» quando un Istruttore tecnico gli trasmette l’istruttoria di una rilevazione che gli era stata assegnata. Questo capitolo descrive la verifica dell’istruttoria e il trasferimento di una rilevazione a un altro Settore."
+        "text": "Quando compare «Nuova rilevazione ricevuta», controllare chi ha inviato la pratica. Se proviene dal Tecnico rilevatore, assegnarla a un Istruttore tecnico (Cap. 4.1). Se un Istruttore tecnico ha creato e istruito direttamente la pratica, verificarla. L’allarme «Nuova istruttoria ricevuta» indica invece che l’istruttore ha completato una pratica ricevuta in assegnazione. Anche in questo caso occorre verificarla."
       },
       {
         "type": "heading2",
@@ -1098,7 +1098,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Cosa accade dopo",
-        "text": "Con il trasferimento i dati inseriti durante l’istruttoria vengono persi (modifiche ai dati, Nota spese, allegati aggiunti e spostamento del punto) e vengono ripristinati i valori inviati dal Tecnico rilevatore. La pratica passa al Settore indicato e non è più assegnata all’Istruttore tecnico. Il Capo Settore del Settore di destinazione riceve l’allarme “Nuova rilevazione ricevuta”, con l’indicazione “Trasferita da” seguita dal nominativo di chi ha trasferito la rilevazione, e la assegna come una nuova rilevazione secondo la procedura descritta nel Cap. 4.1. L’Iter registra l’evento “Rilevazione trasferita ad altro Settore”."
+        "text": "Il trasferimento ripristina i dati inviati dal Tecnico rilevatore. Si perdono le modifiche apportate durante l’istruttoria, compresi la Nota spese, gli allegati aggiunti e lo spostamento del punto. La pratica non è più assegnata all’Istruttore tecnico. Il nuovo Capo Settore riceve «Nuova rilevazione ricevuta», vede chi ha eseguito il trasferimento alla voce «Trasferita da» e assegna la pratica come indicato nel Cap. 4.1. L’Iter registra «Rilevazione trasferita ad altro Settore»."
       },
       {
         "type": "bullet",
@@ -1117,7 +1117,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Responsabile dell’istruttoria tecnica riceve la pratica dopo la verifica del Capo Settore, con l’allarme «Nuova istruttoria ricevuta». Esamina l’istruttoria e, quando sono previsti per il tipo di infrazione, valorizza nella lavorazione tecnica i dati di Occorrenza e Gravità; tutti gli altri dati della lavorazione tecnica sono per lui in sola lettura. Conclusa la verifica, trasmette la pratica al Direttore tecnico oppure la rimanda all’Istruttore tecnico per integrazione; non può respingerla."
+        "text": "Dopo la verifica del Capo Settore, il Responsabile dell’istruttoria tecnica riceve l’allarme «Nuova istruttoria ricevuta». Può compilare soltanto Occorrenza e Grado di gravità, quando previsti per la violazione. Dopo il controllo trasmette la pratica al Direttore tecnico oppure la rimanda all’Istruttore tecnico per integrazione. Non può respingerla."
       },
       {
         "type": "heading3",
@@ -1139,8 +1139,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 3,
-        "text": "Quando sono previsti per il tipo di infrazione, valorizzare Occorrenza e Gravità nella lavorazione tecnica e premere il pulsante Salva.",
-        "label": "Valorizzare Occorrenza e Grado di gravità"
+        "text": "Quando sono previsti per il tipo di infrazione, compilare Occorrenza e Gravità nella lavorazione tecnica e premere il pulsante Salva.",
+        "label": "Compilare Occorrenza e Grado di gravità"
       },
       {
         "type": "step",
@@ -1243,7 +1243,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Quando il Capo Settore, il Responsabile dell’istruttoria tecnica, il Direttore tecnico o il Responsabile dell’istruttoria amministrativa rimanda la pratica per integrazione, la pratica torna al ruolo che deve eseguire le correzioni. Eseguite le correzioni, quel ruolo trasmette l’esito dell’integrazione al ruolo successivo; ogni ruolo intermedio lo trasmette a sua volta, finché l’esito non raggiunge il ruolo che aveva richiesto l’integrazione, il quale riprende la propria verifica. La tabella riporta, per ciascun richiedente, il percorso seguito dall’esito."
+        "text": "La pratica torna a chi deve correggerla. Dopo la correzione, l’operatore trasmette l’esito al collega che segue nell’iter. Ogni destinatario lo inoltra fino a quando chi ha chiesto l’integrazione lo riceve e riprende la verifica. La tabella indica il percorso da seguire in base a chi ha fatto la richiesta."
       },
       {
         "type": "table",
@@ -1404,7 +1404,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "L’Istruttore amministrativo lavora soltanto le pratiche che gli sono state assegnate dal Responsabile dell’istruttoria amministrativa, e soltanto dopo averle prese in carico. Lavora nella lavorazione amministrativa, che si apre dall’Elenco pratiche con il pulsante con l’icona della matita nell’area Azioni. Le schede Trasgressore, Contestazioni, Riapertura e Dati generali sono per lui in sola lettura: se i dati del trasgressore o le contestazioni devono essere corretti, occorre una non conformità (passaggio 5). Dopo la trasmissione del fascicolo al Responsabile dell’istruttoria amministrativa, la lavorazione diventa in sola lettura; se la pratica gli viene restituita, l’Istruttore amministrativo deve prenderla nuovamente in carico prima di modificarla."
+        "text": "L’Istruttore amministrativo prende in carico la pratica assegnata dal Responsabile dell’istruttoria amministrativa. Nell’Elenco pratiche preme la matita nell’area Azioni. Le schede Trasgressore, Contestazioni, Riapertura e Dati generali sono in sola lettura. Per chiedere la correzione dei dati del trasgressore o delle contestazioni, scegliere Non conforme al passaggio 5. Dopo la trasmissione al Responsabile è possibile solo consultare il fascicolo. Se la pratica ritorna, prenderla di nuovo in carico per modificarla."
       },
       {
         "type": "paragraph",
@@ -1486,7 +1486,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "Il Responsabile dell’istruttoria amministrativa riceve, con l’allarme «Nuovo fascicolo ricevuto», il fascicolo predisposto dall’Istruttore amministrativo, e decide se validarlo o se richiedere correzioni. Se le correzioni riguardano aspetti amministrativi, la pratica torna all’Istruttore amministrativo. Se riguardano aspetti tecnici, la pratica viene trasmessa al Responsabile dell’istruttoria tecnica e, completati i passaggi tecnici necessari, torna al Responsabile dell’istruttoria amministrativa, che riprende la propria verifica."
+        "text": "Con l’allarme «Nuovo fascicolo ricevuto» il Responsabile dell’istruttoria amministrativa esamina il fascicolo e decide se validarlo o chiedere correzioni. Per gli aspetti amministrativi la pratica torna all’Istruttore amministrativo. Per quelli tecnici passa al Responsabile dell’istruttoria tecnica. Al termine delle correzioni tecniche il Responsabile dell’istruttoria amministrativa riprende la verifica."
       },
       {
         "type": "heading3",
@@ -1546,7 +1546,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Quando l’Istruttore amministrativo esprime l’esito Non conforme (Cap. 11, passaggio 5), la pratica passa al Responsabile dell’istruttoria amministrativa. Il Responsabile prende in carico la pratica, esamina la non conformità segnalata e restituisce la pratica all’Istruttore amministrativo con la voce «Trasmetti esito integrazione» del menu a tendina Azione del pannello Gestisci istruttoria, descrivendo l’esito nel campo di testo. L’Istruttore amministrativo prende di nuovo in carico la pratica ed esprime un nuovo esito. La pratica resta assegnata allo stesso Istruttore amministrativo."
+        "text": "Se l’Istruttore amministrativo sceglie Non conforme (Cap. 11, passaggio 5), il Responsabile dell’istruttoria amministrativa prende in carico la pratica ed esamina la segnalazione. In Gestisci istruttoria sceglie «Trasmetti esito integrazione» dal menu Azione e descrive l’esito nel campo di testo. La pratica torna allo stesso istruttore, che la prende nuovamente in carico ed esprime un nuovo esito."
       },
       {
         "type": "heading2",
@@ -1577,7 +1577,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "La barra Azioni dei documenti",
-        "text": "Le operazioni sui documenti si eseguono con la barra Azioni della scheda Iter approvativo, per la determinazione, e della scheda Notifica, per l’Atto di accertamento. Oltre al pulsante Gestisci istruttoria, la barra contiene quattro pulsanti a icona: la matita su un foglio genera o rigenera il documento Word; la freccia verso l’alto carica un PDF; l’aeroplanino di carta trasmette la pratica al Responsabile dell’istruttoria amministrativa; la busta prepara l’e-mail per il protocollo o per il Direttore. Il nome dell’operazione eseguita da ciascun pulsante cambia secondo la fase e compare portando il puntatore del mouse sul pulsante; il pulsante dell’operazione da eseguire è segnalato da un indicatore animato. Le e-mail vengono preparate come file .eml, che il gestionale scarica sul computer: aprire il file con il programma di posta elettronica, controllarlo e inviarlo."
+        "text": "Per la determinazione aprire Iter approvativo. Per l’Atto di accertamento aprire Notifica. Nella barra Azioni, accanto a Gestisci istruttoria, la matita sul foglio genera o rigenera il file Word, la freccia verso l’alto carica il PDF, l’aeroplanino invia la pratica al Responsabile dell’istruttoria amministrativa e la busta prepara l’e-mail per il protocollo o il Direttore. Seguire l’indicatore animato e passare il puntatore sull’icona per leggere il comando disponibile. Per inviare l’e-mail, aprire il file .eml scaricato con il programma di posta, controllare il messaggio e inviarlo."
       },
       {
         "type": "heading2",
@@ -2381,7 +2381,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "La Nota spese si utilizza per i casi collegati agli artt. 8, 27, 30 e 39 del Regolamento. Non è un semplice campo in cui inserire un importo: si compone con voci di prezzario, quantità e regole specifiche per le attrezzature."
+        "text": "Per le violazioni degli artt. 8, 27, 30 e 39, l’Istruttore tecnico registra i costi sostenuti dal Consorzio. Se la pratica richiede più note spese, selezionare la violazione a cui attribuire la spesa prima di aggiungere la voce."
       },
       {
         "type": "heading2",
@@ -2396,53 +2396,48 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Aprire la pratica nella lavorazione tecnica e selezionare la scheda Nota spese.",
+        "text": "Aprire la pratica in modifica e selezionare Nota spese. Per una nuova pratica, salvare prima i dati iniziali per abilitare Sfoglia prezzario.",
         "label": "Aprire la Nota spese"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Selezionare la violazione alla quale associare la spesa. Per l’Art. 30, quando richiesto, selezionare anche l’attrezzatura interessata.",
-        "label": "Selezionare la casistica"
+        "text": "Selezionare la violazione a cui attribuire le spese. Per l’art. 30 indicare se l’attrezzatura è recuperabile e, per la riparazione, selezionare quella interessata.",
+        "label": "Scegliere la violazione a cui si riferisce la spesa"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Aprire il prezzario con il pulsante Sfoglia prezzario.",
-        "label": "Aprire il prezzario"
+        "text": "Premere Sfoglia prezzario. Scegliere il listino da consultare in base al tipo (interno o regionale) e all’anno.",
+        "label": "Aprire il consultatore"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Nel Browser nota spese cercare le voci, aggiungerle al carrello e confermare la selezione.",
-        "label": "Selezionare le voci di prezzario"
+        "text": "Nel Browser nota spese selezionare le voci, aggiungerle al carrello e premere Conferma. Per i comandi del carrello vedere il Cap. 18.3.",
+        "label": "Trasferire le voci"
       },
       {
         "type": "step",
         "number": 5,
-        "text": "Dopo aver confermato le voci nel Browser nota spese, inserire nella Nota spese le quantità e completare gli eventuali dati specifici richiesti.",
-        "label": "Compilare quantità e dati specifici"
+        "text": "Nella categoria di costo interessata modificare la riga, inserire una quantità positiva nell’unità di misura indicata e confermare la modifica. Per correggere una quantità intervenire sulla riga esistente. Per le tessere completare i dati previsti al Cap. 18.2.",
+        "label": "Indicare le quantità"
       },
       {
         "type": "step",
         "number": 6,
-        "text": "Controllare il riepilogo per categoria, le spese generali e il totale.",
-        "label": "Verificare il riepilogo"
-      },
-      {
-        "type": "step",
-        "number": 7,
-        "text": "Salvare la Nota spese."
+        "text": "Premere Salva nella lavorazione tecnica. La conferma del carrello e la modifica delle quantità aggiornano la bozza. Dopo il salvataggio, il documento è disponibile in Anteprima.",
+        "label": "Salvare la pratica"
       },
       {
         "type": "callout",
-        "title": "Cosa accade dopo",
-        "text": "Le voci selezionate vengono memorizzate nella Nota spese della pratica e sono consultabili anche dal Dettaglio pratica."
+        "title": "Perché una nota spese può contenere prezzi di annualità diverse",
+        "text": "Nella stessa nota spese si possono inserire voci di prezzari di anni diversi. Per ogni riga il GII conserva il prezzo e l’anno del listino di provenienza. Le righe restano consultabili nel Dettaglio pratica anche dopo la sostituzione o l’eliminazione del listino. Modificando la quantità, il GII usa il prezzo memorizzato. Eliminando e reinserendo la voce, si acquisisce il prezzo del listino selezionato."
       },
       {
         "type": "callout",
-        "title": "Consultazione del Responsabile dell’istruttoria tecnica",
-        "text": "Il Responsabile dell’istruttoria tecnica può consultare la Nota spese durante la propria fase di validazione, ma non può modificarne le categorie, le voci, le quantità o gli allegati."
+        "title": "Chi può modificare la nota spese",
+        "text": "La nota spese è modificabile solo dall’Istruttore tecnico durante la sua istruttoria. Gli altri utenti autorizzati possono consultarla in sola lettura. Anche per l’Istruttore tecnico la nota è in sola lettura al di fuori di questa fase."
       },
       {
         "type": "heading2",
@@ -2451,19 +2446,19 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "bullet",
-        "text": "Attrezzatura recuperabile: i costi di riparazione vengono calcolati per ciascuna attrezzatura. È possibile registrare più attrezzature dello stesso tipo, ciascuna con una propria numerazione."
+        "text": "Per un’attrezzatura recuperabile registrare l’attrezzatura e selezionarla prima di aggiungere i costi di riparazione. Se sono presenti più attrezzature dello stesso tipo, distinguerle mediante la numerazione assegnata."
       },
       {
         "type": "bullet",
-        "text": "La matricola della tessera elettronica deve essere composta da 5 cifre."
+        "text": "Per ogni tessera elettronica inserire una matricola di cinque cifre. La matricola è univoca e non può essere ripetuta nella stessa nota spese."
       },
       {
         "type": "bullet",
-        "text": "Quando è previsto dalla configurazione, il gestionale applica la decurtazione della cauzione e la evidenzia nel riepilogo."
+        "text": "Per detrarre la cauzione, selezionare Cauzione decurtata."
       },
       {
         "type": "bullet",
-        "text": "Attrezzatura non recuperabile: si seleziona l’attrezzatura interessata e, al posto dei costi di riparazione, si utilizza la voce di risarcimento dell’attrezzatura."
+        "text": "Per un’attrezzatura non recuperabile il consultatore propone Attrezzature (risarcimento Art. 30). Selezionare la voce corrispondente. L’importo deliberato comprende già l’IVA ed è escluso dalla base delle spese generali."
       },
       {
         "type": "bullet",
@@ -2482,39 +2477,125 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "step",
         "number": 1,
-        "text": "Scegliere il prezzario e cercare la voce.",
-        "label": "Scegliere il prezzario"
+        "text": "Al primo accesso scegliere il tipo e l’anno nel menu Prezzario. Sono disponibili al massimo un listino interno e uno regionale attivi. Possono riferirsi ad anni diversi. Per i risarcimenti dell’art. 30 il GII propone il listino dedicato.\nCercare per codice o descrizione, oppure restringere la ricerca per famiglia, capitolo e sottocapitolo.",
+        "label": "Scegliere il prezzario attivo"
       },
       {
         "type": "step",
         "number": 2,
-        "text": "Selezionare una voce e aggiungerla al carrello con il pulsante Aggiungi.",
+        "text": "Selezionare la riga in Elenco voci e premere Aggiungi. Il carrello accetta una sola volta lo stesso codice dello stesso prezzario. Per impiegare più unità, indicare la quantità dopo il trasferimento.",
         "label": "Aggiungere una voce"
       },
       {
         "type": "step",
         "number": 3,
-        "text": "Controllare le voci presenti nel carrello.",
-        "label": "Controllare il carrello"
+        "text": "Premere Voci aggiunte per aprire il carrello. I prezzi ordinari sono indicati al netto dell’IVA, ove prevista.",
+        "label": "Aprire il carrello"
       },
       {
         "type": "step",
         "number": 4,
-        "text": "Rimuovere le voci non necessarie con il pulsante Rimuovi voce oppure svuotare il carrello con il pulsante Svuota elenco.",
-        "label": "Rimuovere o svuotare le voci"
+        "text": "Usare Rimuovi voce per togliere una riga oppure Svuota elenco per cancellare l’intero contenuto del carrello. Le righe già inserite nella nota restano invariate.",
+        "label": "Correggere la selezione"
       },
       {
         "type": "step",
         "number": 5,
-        "text": "Utilizzare il comando Conferma, che riporta tra parentesi il numero delle voci selezionate, per inserire le voci nella Nota spese; utilizzare il comando Annulla per uscire senza applicare la selezione.",
-        "label": "Confermare la selezione"
+        "text": "Premere Conferma e attendere la fine del calcolo IVA. Il numero tra parentesi indica le voci del carrello. Se il calcolo si interrompe, leggere il messaggio e seguire le indicazioni del Cap. 18.5. Annulla riporta alla pratica senza trasferire le voci.\nSe il codice è già presente per la stessa violazione e per la stessa attrezzatura, il GII evita di duplicare la riga ordinaria. Le tessere elettroniche si distinguono mediante la matricola.",
+        "label": "Confermare o annullare"
+      },
+      {
+        "type": "heading2",
+        "id": "cap-18-calcolo-iva",
+        "text": "18.4 Prezzi finiti, IVA e spese generali"
+      },
+      {
+        "type": "paragraph",
+        "text": "Alla conferma del carrello il GII calcola il prezzo da riportare nella nota spese e nel PDF. L’operatore indica le quantità senza aggiungere l’IVA manualmente. Il documento mostra direttamente il prezzo finito."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Voce",
+          "Trattamento nella nota spese"
+        ],
+        "rows": [
+          [
+            "Voci elementari per mezzi e trasporti (AT) e materiali (PR)",
+            "L’IVA si applica al prezzo netto."
+          ],
+          [
+            "Voci elementari di manodopera consortile (RU)",
+            "Il costo resta invariato."
+          ],
+          [
+            "Prezzo analizzato, compreso il nolo a caldo",
+            "Il GII esamina le componenti fino alle voci elementari e applica l’IVA una sola volta alle quote soggette."
+          ],
+          [
+            "Risarcimento attrezzature (RA)",
+            "Il GII usa l’importo già comprensivo di IVA, senza spese generali."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Per ciascuna componente il GII usa l’aliquota vigente al 31 dicembre dell’anno del relativo prezzario. Se un’analisi interna comprende una voce del prezzario regionale di un anno precedente, le aliquote IVA applicabili alle singole componenti possono essere diverse. Per le voci del prezzario regionale il GII usa il prezzo al netto delle spese generali e degli utili di impresa, sia nella nota spese sia nelle analisi interne."
+      },
+      {
+        "type": "callout",
+        "title": "Esempio verificato · Escavatore a caldo",
+        "text": "Per un’ora di lavoro il mezzo costa 52,99 € e l’operaio 31,71 €. Con aliquota al 22% l’IVA sul mezzo è 11,6578 €. Il prezzo unitario finito è 96,3578 € e l’importo per un’ora è 96,36 €."
+      },
+      {
+        "type": "paragraph",
+        "text": "Il GII moltiplica il prezzo unitario a quattro decimali per la quantità e arrotonda l’importo della riga ai centesimi. Calcola le spese generali sul totale delle voci ordinarie, inclusa la manodopera e l’IVA già applicata. Alle spese generali non aggiunge altra IVA. Con la sola riga dell’esempio e spese generali al 15%, il totale è 96,36 € + 14,45 € = 110,81 €."
+      },
+      {
+        "type": "callout",
+        "title": "Dati conservati al salvataggio",
+        "text": "Per le nuove righe ordinarie il GII registra anche prezzo unitario netto, base unitaria soggetta a IVA, aliquota e importo IVA della riga. Con più aliquote il campo dell’aliquota unica resta vuoto. Per la sola manodopera base, aliquota e imposta valgono zero. Le righe precedenti all’introduzione del calcolo possono avere i quattro campi vuoti."
+      },
+      {
+        "type": "heading2",
+        "id": "cap-18-anomalie-carrello",
+        "text": "18.5 Se una voce manca o il trasferimento si interrompe"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Situazione",
+          "Come procedere"
+        ],
+        "rows": [
+          [
+            "Listino o voce assente",
+            "Verificare tipo, anno e filtri. Chiedere al responsabile di controllare lo stato sia del listino sia della voce."
+          ],
+          [
+            "Prezzo cambiato",
+            "Rimuovere la voce dal carrello e selezionarla di nuovo dal listino aggiornato."
+          ],
+          [
+            "Aliquota mancante o discordante",
+            "Verificare con il responsabile la validità di IVA_PERC per l’anno della componente segnalata."
+          ],
+          [
+            "Composizione non disponibile",
+            "Per i semilavorati (SL) e i prodotti finiti (PF) verificare che sia presente l’analisi. Se una voce AT, SL o PF proviene da un listino eliminato, chiedere al responsabile di ricaricarlo. Per materiali (PR) e manodopera (RU) il GII può riconoscere la famiglia dal codice."
+          ],
+          [
+            "Campi IVA mancanti al salvataggio",
+            "Segnalare all’amministratore la vista di modifica indicata nel messaggio. Attendere la conferma di salvataggio prima di lasciare la pratica."
+          ]
+        ]
       }
     ]
   },
   {
     "id": "cap-19-prezzari-e-nuovi-prezzi",
     "order": 19,
-    "title": "19. Prezzari, nuovi prezzi e parametri",
+    "title": "19. Prezzari e parametri",
     "roles": [
       "RIT",
       "RIA",
@@ -2523,7 +2604,32 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     "blocks": [
       {
         "type": "lead",
-        "text": "La Gestione prezzari è di competenza del Responsabile dell’istruttoria tecnica, mentre la gestione dei Parametri sanzionatori è di competenza del Responsabile dell’istruttoria amministrativa. Il capitolo riunisce le due funzioni perché entrambe concorrono alla determinazione degli importi utilizzati nel procedimento. I paragrafi 19.1, 19.2, 19.3 e 19.5 riguardano la Gestione prezzari; il paragrafo 19.4 indica quali parametri sono gestiti da ciascun ruolo."
+        "text": "Il Responsabile dell’istruttoria tecnica gestisce i prezzari e i parametri della nota spese nella pagina Prezzari. Per sanzioni, riduzioni e cauzione, il Responsabile dell’istruttoria amministrativa usa la pagina Parametri sanzionatori."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Scheda",
+          "Quando usarla"
+        ],
+        "rows": [
+          [
+            "Caricamento",
+            "Importare, attivare, esportare o eliminare un prezzario."
+          ],
+          [
+            "Gestione",
+            "Creare un’annualità del prezzario interno, modificare le voci e comporre le analisi."
+          ],
+          [
+            "Parametri",
+            "Impostare IVA, spese generali e importi per il risarcimento delle attrezzature."
+          ],
+          [
+            "Consultazione",
+            "Cercare una voce e aprirne il dettaglio, anche nei prezzari disattivati."
+          ]
+        ]
       },
       {
         "type": "heading2",
@@ -2533,225 +2639,261 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "heading3",
         "id": "cap-19-prezzari-e-nuovi-prezzi-rit-admin-importare-un-prezzario",
-        "text": "Responsabile dell’istruttoria tecnica — importare un prezzario"
+        "text": "Importare un prezzario regionale o interno"
       },
       {
         "type": "step",
-        "number": 1,
-        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Prezzari.",
-        "label": "Aprire la gestione dei prezzari"
+        "label": "Scegliere il file",
+        "text": "In Prezzari → Caricamento premere Scegli file. Per il prezzario regionale selezionare lo ZIP originale con i CSV degli articoli e delle analisi. Per il prezzario interno selezionare il modello Excel compilato o un file esportato dal GII.",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 2,
-        "text": "Selezionare il file ZIP/CSV o Excel (.xlsx). Il GII riconosce automaticamente il tipo e l’annualità dai codici articolo.",
-        "label": "Selezionare il file ZIP"
+        "label": "Indicare la descrizione",
+        "text": "Il GII ricava Tipo prezzario e Anno dai codici degli articoli. Questi due campi sono in sola lettura. Per correggere l’anno, modificare i codici nel file e selezionarlo di nuovo. In Descrizione prezzario si può modificare il nome proposto.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 3,
-        "text": "Controllare il tipo e l’annualità rilevati e la Descrizione prezzario.",
-        "label": "Verificare Anno e Descrizione"
+        "label": "Caricare il prezzario",
+        "text": "Per rendere subito disponibile il listino nelle note spese, selezionare Attiva dopo il caricamento. Premere Carica prezzario. Se esiste già un listino dello stesso tipo e anno, il GII propone le opzioni indicate di seguito.",
+        "number": 3
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Listino già presente",
+          "Effetto della scelta"
+        ],
+        "rows": [
+          [
+            "Regionale · Sostituisci",
+            "Sostituisce l’intera annualità. Se nel nuovo file manca una voce utilizzata in un’analisi interna, il GII blocca la sostituzione."
+          ],
+          [
+            "Interno · Sostituisci",
+            "Aggiunge le nuove voci e aggiorna quelle con lo stesso codice e le relative analisi. Le voci assenti dal file restano in archivio."
+          ],
+          [
+            "Interno · Mantieni",
+            "Aggiunge solo le nuove voci con le relative analisi. Conserva le voci già presenti e le loro analisi."
+          ],
+          [
+            "Annulla",
+            "Interrompe il caricamento."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Al termine, il riepilogo indica gli articoli e le righe di analisi caricati e gli eventuali ricalcoli. Premere Chiudi. Nell’elenco, la colonna Analisi riporta il numero di righe di analisi dell’intera annualità."
+      },
+      {
+        "type": "heading3",
+        "id": "cap-19-azioni-listino",
+        "text": "Operazioni su un prezzario caricato"
       },
       {
         "type": "step",
-        "number": 4,
-        "text": "Scegliere se rendere attivo il prezzario subito dopo l’importazione.",
-        "label": "Scegliere se attivare il prezzario"
+        "label": "Attivare o disattivare un prezzario",
+        "text": "Nella colonna Azioni usare l’interruttore sulla riga del prezzario. Attivando un’annualità si disattiva quella precedente dello stesso tipo per tutti gli utenti. Possono essere attivi insieme un prezzario interno e uno regionale, anche di anni diversi.",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 5,
-        "text": "Premere Carica prezzario. Per il regionale già presente si conferma la sostituzione integrale, con eliminazione della versione precedente dopo il caricamento. Per l’interno le nuove voci vengono accodate; in caso di duplicati scegliere se sostituire le voci esistenti, mantenerle escludendo quelle del file o annullare.",
-        "label": "Importare il prezzario"
+        "label": "Esportare una copia",
+        "text": "Nella colonna Azioni premere Esporta prezzario e scegliere Excel (.xlsx) o ZIP (CSV). Il file contiene i dati registrati nel GII. Per conservare tutte le colonne originali della Regione, tenere anche lo ZIP di origine.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 6,
-        "text": "Al termine dell’importazione, controllare nella tabella l’anno, il tipo, la descrizione, lo stato, il nome del file e il numero degli articoli e delle analisi importati.",
-        "label": "Verificare l’importazione"
+        "label": "Eliminare un prezzario",
+        "text": "Disattivare il prezzario e premere Elimina prezzario. Confermare con Elimina. Se altre analisi ne utilizzano le voci, il GII indica quante sono coinvolte. Scegliere Elimina comunque per procedere o Annulla per conservare il listino. L’eliminazione è definitiva.",
+        "number": 3
       },
       {
-        "type": "step",
-        "number": 7,
-        "text": "Attivare il prezzario con l’interruttore della colonna Azioni.",
-        "label": "Attivare il prezzario"
+        "type": "callout",
+        "title": "Effetti sulle analisi interne",
+        "text": "Un prezzario regionale disattivato resta consultabile e le sue voci si possono ancora usare nelle analisi interne. Se lo si elimina, ogni riga già inserita conserva codice, descrizione, unità di misura, quantità, prezzo e importo. Il totale resta invariato. L’analisi originale non è più consultabile e la colonna Tipologia può riportare «Non disponibile»."
       },
       {
-        "type": "step",
-        "number": 8,
-        "text": "Esportare il prezzario in Excel o ZIP prima di eliminarlo. Per eliminare un prezzario disattivarlo e premere Elimina: saranno rimosse tutte le voci e le analisi dell’annualità, comprese quelle elaborate nel GII.",
-        "label": "Eliminare un import"
+        "type": "paragraph",
+        "text": "Se per calcolare l’IVA occorre l’analisi eliminata, ricaricare il prezzario di provenienza. Il GII riconosce le voci dal codice e ricalcola le analisi interne collegate in caso di variazioni. Le note spese già salvate conservano gli importi originari."
+      },
+      {
+        "type": "heading3",
+        "id": "cap-19-modello-interno",
+        "text": "Compilare il modello Excel del prezzario interno"
+      },
+      {
+        "type": "paragraph",
+        "text": "In Caricamento premere Scarica modello prezzario interno. Indicare Anno del modello e premere Scarica Excel. Compilare un file per anno mantenendo i nomi dei fogli e le intestazioni. Per creare un’annualità direttamente nel GII, seguire il Cap. 19.2."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Foglio",
+          "Compilazione"
+        ],
+        "rows": [
+          [
+            "Classificazione",
+            "Per aggiungere un capitolo, inserire quattro celle nelle colonne A–D alla fine del gruppo della famiglia, spostando le celle in basso. Indicare sigla e denominazione della famiglia, codice libero di quattro cifre e denominazione. Per i materiali (PR) i codici da 0001 a 0006 sono riservati alle voci precedenti."
+          ],
+          [
+            "Nuovo sottocapitolo",
+            "Nelle colonne F–H inserire il riferimento al capitolo (ad esempio AT.0001), il codice del sottocapitolo e la denominazione. Tenere unite le righe dello stesso capitolo. Per un nuovo gruppo usare la prima riga libera. Al caricamento le aggiunte diventano disponibili per tutte le annualità."
+          ],
+          [
+            "Articoli",
+            "Scegliere in ordine la famiglia (codice e denominazione) nel campo Tipologia, il capitolo e il sottocapitolo. I tre campi sono obbligatori. Se si cambia famiglia, scegliere di nuovo capitolo e sottocapitolo. Inserire codice univoco, articolo, unità di misura e prezzo netto. Nel codice CBSM26_AT.0001.0002.0001, 26 indica l’anno 2026, AT la famiglia, 0001 il capitolo, 0002 il sottocapitolo e 0001 il progressivo."
+          ],
+          [
+            "Articoli · campi facoltativi",
+            "Si possono indicare CIG, RUP, data del contratto, anno di gara, fornitore e codice articolo contrattuale. Formattare CIG e codice contrattuale come testo. In Attivo inserire 1 per attivare la voce o 0 per disattivarla. Se il campo è vuoto, il GII usa 1. Nelle esportazioni da ricaricare conservare le Note."
+          ],
+          [
+            "Analisi",
+            "Inserire una riga per componente. In Codice analisi indicare la voce del foglio Articoli di cui si calcola il prezzo. In Codice dettaglio indicare la componente utilizzata. Compilare descrizione, unità di misura, quantità, prezzo unitario e importo. Se tutte le voci sono elementari, lasciare solo le intestazioni."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Inserire prezzi non negativi, al netto dell’IVA, senza aggiungere spese generali o utili d’impresa. Per ogni componente moltiplicare la quantità, maggiore di zero, per il prezzo unitario. La somma degli importi deve coincidere con il prezzo della voce nel foglio Articoli. Se si usano formule, ricalcolare il foglio e salvare il file prima di caricarlo."
       },
       {
         "type": "heading2",
         "id": "cap-19-prezzari-e-nuovi-prezzi-19-2-creare-un-nuovo-prezzo",
-        "text": "19.2 Creare un nuovo prezzo"
+        "text": "19.2 Creare una voce del prezzario interno"
       },
       {
-        "type": "lead",
-        "text": "I nuovi prezzi si creano e si gestiscono nella sezione Nuovi prezzi; vengono salvati nel prezzario interno della stessa annualità, insieme alle voci caricate da file."
+        "type": "paragraph",
+        "text": "In Prezzari → Gestione scegliere l’anno nel campo Anno prezzario e premere Nuovo prezzo. Se il pulsante è disabilitato perché è già selezionata una voce, premere × in Seleziona voce."
+      },
+      {
+        "type": "callout",
+        "title": "Creare un’annualità senza importare un file",
+        "text": "In Anno prezzario scegliere + Nuova annualità. Indicare l’anno nel modulo della nuova voce. Il GII crea il prezzario al primo salvataggio. Se è già attivo un altro prezzario interno, il nuovo listino resta disattivato. Dopo il salvataggio non si può cambiare l’anno della voce."
       },
       {
         "type": "heading3",
         "id": "cap-19-prezzari-e-nuovi-prezzi-rit-admin-creare-un-nuovo-prezzo-elementare",
-        "text": "Responsabile dell’istruttoria tecnica — creare un nuovo prezzo elementare"
+        "text": "Creare un prezzo elementare"
       },
       {
         "type": "step",
-        "number": 1,
-        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Nuovi prezzi.",
-        "label": "Aprire Nuovi prezzi"
+        "label": "Scegliere la tipologia",
+        "text": "In Tipologia di prezzo selezionare ELEMENTARE per inserire direttamente il prezzo unitario.",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 2,
-        "text": "Creare un nuovo prezzo e, nel menu a tendina Tipologia, selezionare il valore ELEMENTARE.",
-        "label": "Creare un prezzo elementare"
+        "label": "Assegnare la voce a un capitolo",
+        "text": "Selezionare Famiglia, Capitolo e Sottocapitolo. Per creare un livello scegliere + Nuovo capitolo o + Nuovo sottocapitolo e indicarne il nome. Il GII genera il codice articolo. I nuovi capitoli e sottocapitoli sono disponibili per tutte le annualità e nei modelli Excel scaricati successivamente.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 3,
-        "text": "Compilare il campo Anno listino.",
-        "label": "Indicare l’anno del listino"
+        "label": "Inserire il prezzo",
+        "text": "Compilare Descrizione e Unità di misura. In Prezzo unitario (€) indicare il prezzo di una sola unità al netto dell’IVA. Le Note sono facoltative. Per inserire i dati del contratto aprire Riferimenti contrattuali.",
+        "number": 3
       },
       {
         "type": "step",
-        "number": 4,
-        "text": "Selezionare Super capitolo, Capitolo e Sub capitolo tra i valori configurati nei rispettivi menu a tendina. Il gestionale genera il Codice del nuovo prezzo, che resta in sola lettura.",
-        "label": "Definire la classificazione"
-      },
-      {
-        "type": "step",
-        "number": 5,
-        "text": "Compilare i campi Descrizione, Unità di misura e Prezzo unitario e aggiungere le eventuali Note.",
-        "label": "Compilare i dati del prezzo"
-      },
-      {
-        "type": "step",
-        "number": 6,
-        "text": "Lasciare selezionata l’opzione Attivo se la voce deve essere subito utilizzabile come componente di altri prezzi.",
-        "label": "Impostare lo stato Attivo"
-      },
-      {
-        "type": "step",
-        "number": 7,
-        "text": "Salvare il nuovo prezzo elementare.",
-        "label": "Salvare il prezzo elementare"
+        "label": "Salvare la voce",
+        "text": "Premere Salva. La nuova voce elementare è attiva. Per disattivarla usare l’interruttore Stato.",
+        "number": 4
       },
       {
         "type": "callout",
-        "title": "Cosa accade dopo",
-        "text": "Il nuovo prezzo elementare diventa consultabile e, se è attivo, può essere selezionato come componente di altri prezzi analizzati."
+        "title": "Semilavorati e prodotti finiti",
+        "text": "Per inserire un semilavorato o un prodotto finito in una nota spese, il GII deve poter distinguere il costo della manodopera dalle altre componenti. Se manca l’analisi, il GII blocca il calcolo dell’IVA."
       },
       {
         "type": "heading3",
         "id": "cap-19-prezzari-e-nuovi-prezzi-rit-admin-creare-un-nuovo-prezzo-analizzato",
-        "text": "Responsabile dell’istruttoria tecnica — creare un nuovo prezzo analizzato"
+        "text": "Creare un prezzo analizzato"
       },
       {
         "type": "step",
-        "number": 1,
-        "text": "Aprire la vista Gestione prezzari, selezionare la sezione Nuovi prezzi e creare un nuovo prezzo.",
-        "label": "Creare un nuovo prezzo"
+        "label": "Inserire i dati della voce",
+        "text": "In Gestione scegliere l’anno, premere Nuovo prezzo e selezionare ANALIZZATA in Tipologia di prezzo. Compilare Famiglia, Capitolo, Sottocapitolo, Descrizione e Unità di misura. Il GII calcola il prezzo unitario sommando gli importi delle righe di analisi.",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 2,
-        "text": "Nel menu a tendina Tipologia selezionare il valore ANALIZZATA.",
-        "label": "Scegliere la tipologia Analizzata"
+        "label": "Salvare la voce e aprire la prima riga",
+        "text": "Premere Salva. La voce resta disattivata durante la compilazione. In Righe di analisi premere Nuova riga.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 3,
-        "text": "Compilare Anno listino, la classificazione (Super capitolo, Capitolo e Sub capitolo), Descrizione, Unità di misura e Note. Il Prezzo unitario non deve essere inserito manualmente, perché viene calcolato dal gestionale come somma degli importi delle righe dell’analisi.",
-        "label": "Compilare i dati generali"
+        "label": "Scegliere il prezzario di origine",
+        "text": "Per utilizzare una voce interna lasciare INTERNO nel campo Origine. L’anno coincide con quello della voce in preparazione e non è modificabile. Per una voce del prezzario regionale scegliere REGIONALE e selezionare Anno prezzario. Si può usare anche un’annualità precedente o disattivata. Le stesse regole sulle annualità valgono per le analisi importate.",
+        "number": 3
       },
       {
         "type": "step",
-        "number": 4,
-        "text": "Salvare i dati generali per creare il nuovo prezzo.",
-        "label": "Salvare l’intestazione"
+        "label": "Cercare la componente",
+        "text": "In Cerca voce sorgente digitare almeno due caratteri del codice o della descrizione e selezionare la voce. Per i codici CBSM scegliere l’origine INTERNO, per i codici SAR scegliere REGIONALE.",
+        "number": 4
       },
       {
         "type": "step",
-        "number": 5,
-        "text": "Nella sezione dell’analisi utilizzare il comando Nuova riga.",
-        "label": "Aggiungere una riga di analisi"
+        "label": "Aggiungere la riga",
+        "text": "In Quantità indicare quante unità della componente occorrono per una sola unità della voce analizzata. Inserire un valore maggiore di zero e premere Aggiungi. Ripetere da Nuova riga per ciascuna componente.",
+        "number": 5
       },
       {
         "type": "step",
-        "number": 6,
-        "text": "Nel menu a tendina Origine selezionare la provenienza della componente: REGIONALE oppure INTERNO (comprende anche i nuovi prezzi).",
-        "label": "Scegliere l’origine della componente"
-      },
-      {
-        "type": "step",
-        "number": 7,
-        "text": "Cercare la voce da utilizzare digitando almeno il numero di caratteri richiesto, selezionarla e verificare il codice, la descrizione, l’unità di misura e il prezzo unitario proposti.",
-        "label": "Selezionare la voce sorgente"
-      },
-      {
-        "type": "step",
-        "number": 8,
-        "text": "Inserire una Quantità maggiore di zero e, se utile, le Note. Salvare la riga; l’importo della riga viene calcolato come Quantità × Prezzo unitario.",
-        "label": "Compilare e salvare la riga"
-      },
-      {
-        "type": "step",
-        "number": 9,
-        "text": "Ripetere l’operazione per tutte le componenti. Le righe possono essere modificate, eliminate e spostate verso l’alto o verso il basso per cambiarne l’ordine.",
-        "label": "Completare le componenti"
-      },
-      {
-        "type": "step",
-        "number": 10,
-        "text": "Controllare il Prezzo unitario del nuovo prezzo, che viene ricalcolato come somma degli importi di tutte le righe.",
-        "label": "Verificare il prezzo complessivo"
+        "label": "Attivare la voce",
+        "text": "Azionare l’interruttore Stato e confermare con Riattiva. Per selezionare la voce nella nota spese devono essere attivi sia la voce sia il prezzario interno della relativa annualità.",
+        "number": 6
       },
       {
         "type": "callout",
-        "title": "Attenzione",
-        "text": "Un prezzo non può essere utilizzato come componente di sé stesso. Un nuovo prezzo non attivo resta consultabile, ma non può essere selezionato come nuova componente. Un prezzo già utilizzato come componente in altre analisi non può essere eliminato."
+        "title": "Quali voci si possono aggiungere",
+        "text": "La colonna Tipologia distingue le voci elementari da quelle analizzate. Una voce disattivata resta consultabile ma non si può aggiungere a una nuova analisi. Una voce non può includere sé stessa, neppure attraverso altre analisi."
       },
       {
         "type": "heading2",
         "id": "cap-19-prezzari-e-nuovi-prezzi-19-3-modificare-voci-interne",
-        "text": "19.3 Modificare i nuovi prezzi"
+        "text": "19.3 Modificare le voci del prezzario interno"
       },
       {
         "type": "heading3",
         "id": "cap-19-prezzari-e-nuovi-prezzi-rit-admin-modificare-un-nuovo-prezzo-esistente",
-        "text": "Responsabile dell’istruttoria tecnica — modificare un nuovo prezzo esistente"
+        "text": "Modificare una voce importata o creata nel GII"
       },
       {
         "type": "step",
-        "number": 1,
-        "text": "Aprire la vista Gestione prezzari e selezionare la sezione Nuovi prezzi.",
-        "label": "Aprire Nuovi prezzi"
+        "label": "Selezionare la voce",
+        "text": "In Prezzari → Gestione scegliere Anno prezzario. Usare Famiglia, Tipologia di prezzo o Cerca voce per restringere l’elenco. Scegliere la voce in Seleziona voce.",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 2,
-        "text": "Cercare e selezionare il nuovo prezzo da modificare.",
-        "label": "Selezionare il prezzo da modificare"
+        "label": "Modificare i dati della voce",
+        "text": "Premere Modifica voce. Si possono aggiornare descrizione, unità di misura, note e riferimenti contrattuali. Per una voce elementare si può modificare anche il prezzo netto. Cambiando famiglia, capitolo o sottocapitolo il GII genera un nuovo codice. Premere Salva modifiche.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 3,
-        "text": "Modificare Descrizione, Unità di misura, l’opzione Attivo e le Note. Per i prezzi ELEMENTARI è possibile modificare anche il prezzo unitario; per i prezzi ANALIZZATI il prezzo continua a essere calcolato dall’analisi.",
-        "label": "Modificare i dati del prezzo"
+        "label": "Modificare un prezzo analizzato",
+        "text": "In Righe di analisi selezionare la componente, premere Modifica riga e confermare con Aggiorna. Per rimuoverla usare Elimina riga. Le frecce nella colonna Ordina spostano la riga. Finché sono presenti righe di analisi, la voce non può diventare elementare.",
+        "number": 3
+      },
+      {
+        "type": "callout",
+        "title": "Ricalcolo dei prezzi",
+        "text": "Il GII aggiorna i riferimenti e ricalcola le analisi interne che utilizzano la voce, anche indirettamente. Se cambia l’unità di misura, le quantità restano invariate. Per adeguarle usare Modifica riga nelle analisi interessate. I prezzari regionali e le note spese già salvate restano invariati."
       },
       {
         "type": "step",
-        "number": 4,
-        "text": "Confermare le modifiche con il pulsante Aggiorna."
-      },
-      {
-        "type": "step",
-        "number": 5,
-        "text": "Per eliminare la voce premere il pulsante Elimina Nuovo Prezzo. Se la voce è già utilizzata come componente di altre analisi, il gestionale non consente l’eliminazione.",
-        "label": "Eliminare il prezzo"
+        "label": "Disattivare o eliminare la voce",
+        "text": "Per sospenderne l’uso, azionare l’interruttore Stato e confermare con Disattiva. Per eliminarla definitivamente insieme alle sue righe di analisi, premere Elimina voce e confermare. Se altre analisi utilizzano la voce, rimuoverla prima dalle relative righe.",
+        "number": 4
       },
       {
         "type": "heading2",
@@ -2760,48 +2902,86 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "La pagina Parametri mostra le categorie di parametri disponibili per il proprio ruolo. Il Responsabile dell’istruttoria tecnica gestisce i Parametri nota spese e i Prezzi delle attrezzature; il Responsabile dell’istruttoria amministrativa gestisce Sanzioni, riduzioni e cauzione."
+        "text": "Per le aliquote e gli importi delle attrezzature aprire Prezzari → Parametri. Per sanzioni, riduzioni e cauzione aprire Parametri sanzionatori e selezionare la categoria interessata."
+      },
+      {
+        "type": "heading3",
+        "id": "cap-19-classificazione-consortile",
+        "text": "Gestire la classificazione consortile"
+      },
+      {
+        "type": "paragraph",
+        "text": "In Prezzari → Parametri aprire Classificazione e scegliere la famiglia. Il repertorio è comune a tutte le annualità e può contenere capitoli e sottocapitoli senza articoli associati. Il filtro Stato mostra inizialmente le classificazioni attive. Selezionare Disattivati per visualizzare quelle escluse dalle nuove selezioni, oppure Tutti per consultare l’intera classificazione della famiglia."
+      },
+      {
+        "type": "paragraph",
+        "text": "Premere + Capitolo per creare un capitolo. Per creare un sottocapitolo selezionare il capitolo e premere + Sottocapitolo. Indicare la denominazione e confermare. Il GII assegna il codice."
+      },
+      {
+        "type": "paragraph",
+        "text": "Nella colonna Azioni premere l’icona Modifica della riga interessata per cambiarne la denominazione. Il codice rimane invariato. La nuova denominazione è disponibile per le nuove voci, mentre le voci già registrate conservano i propri dati."
+      },
+      {
+        "type": "paragraph",
+        "text": "Disattivare il toggle nella colonna Azioni per escludere una classificazione dalle nuove selezioni e dai modelli Excel scaricati successivamente. Disattivando un capitolo si escludono anche i suoi sottocapitoli, i cui toggle risultano disattivati e non modificabili. Riattivando il capitolo si ripristina lo stato individuale di ciascun sottocapitolo. Le voci già registrate rimangono in archivio."
+      },
+      {
+        "type": "paragraph",
+        "text": "Premere l’icona Elimina nella colonna Azioni per rimuovere una classificazione non associata a voci di prezzario o a note spese conservate di alcuna annualità. Un capitolo può essere eliminato quando non contiene sottocapitoli. La disattivazione non è un requisito per l’eliminazione."
+      },
+      {
+        "type": "paragraph",
+        "text": "Le nuove classificazioni introdotte nel modello XLSX vengono registrate durante il caricamento e sono disponibili per tutte le annualità. L’omissione di capitoli o sottocapitoli dal file Excel non li elimina dal GII. Per rinominare, disattivare o eliminare una classificazione già registrata utilizzare la scheda Classificazione."
       },
       {
         "type": "heading3",
         "id": "cap-19-prezzari-e-nuovi-prezzi-creare-o-modificare-un-parametro",
-        "text": "Creare o modificare un parametro"
+        "text": "Inserire e aggiornare i parametri"
       },
       {
         "type": "step",
-        "number": 1,
-        "text": "Il Responsabile dell’istruttoria tecnica apre la vista Gestione prezzari e seleziona la sezione Parametri; il Responsabile dell’istruttoria amministrativa apre la vista Parametri sanzionatori.",
-        "label": "Aprire la gestione dei parametri"
+        "label": "Aprire il modulo",
+        "text": "Nella scheda interessata premere Nuovo parametro. Per intervenire su un parametro esistente premere Modifica parametro sulla sua riga.",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 2,
-        "text": "Selezionare l’archivio di parametri da consultare.",
-        "label": "Selezionare l’archivio"
+        "label": "Nota spese · impostare IVA o spese generali",
+        "text": "Nella scheda Nota spese inserire «Aliquota IVA» o «Spese generali» in Descrizione parametro. Il GII genera rispettivamente i codici IVA_PERC e SPESE_GENERALI_PERC. In Aliquota (%) digitare il numero senza il simbolo della percentuale, ad esempio 22 o 15.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 3,
-        "text": "Premere il pulsante Nuovo parametro oppure, sulla riga di un parametro esistente, il pulsante Modifica parametro.",
-        "label": "Creare o modificare un parametro"
+        "label": "Attrezzature · inserire il risarcimento",
+        "text": "Nella scheda Attrezzature scegliere Tipo di attrezzatura. Il GII compila la descrizione. In Valore unitario (€) inserire l’importo deliberato per il risarcimento, comprensivo di IVA. A questo importo non si aggiungono spese generali.",
+        "number": 3
       },
       {
         "type": "step",
-        "number": 4,
-        "text": "Compilare la descrizione, l’anno di riferimento, il valore numerico o testuale previsto per il tipo di parametro, l’opzione Attivo, il periodo di validità e le note.",
-        "label": "Compilare i dati del parametro"
+        "label": "Parametri sanzionatori · inserire un valore",
+        "text": "Scegliere la categoria del parametro e compilare Descrizione parametro. Inserire il valore nel campo numerico o testuale previsto per il parametro.",
+        "number": 4
       },
       {
         "type": "step",
-        "number": 5,
-        "text": "Per i Prezzi delle attrezzature selezionare il tipo di attrezzatura e indicare il Valore unitario in euro.",
-        "label": "Compilare i prezzi delle attrezzature"
+        "label": "Salvare il parametro",
+        "text": "Indicare Anno e Valido da. Lasciare Valido a vuoto se non è prevista una scadenza. Impostare Attivo e premere Salva per un nuovo parametro o Aggiorna per una modifica.",
+        "number": 5
       },
       {
         "type": "step",
-        "number": 6,
-        "text": "Salvare il parametro ed eventualmente esportare l’elenco.",
-        "label": "Salvare il parametro"
+        "label": "Esportare l’elenco",
+        "text": "Premere Esporta CSV nella scheda interessata.",
+        "number": 6
+      },
+      {
+        "type": "callout",
+        "title": "Registrare una variazione dell’IVA",
+        "text": "Aprire il parametro precedente. In Valido a inserire il giorno prima della nuova decorrenza e premere Aggiorna. Lasciare attivo il periodo precedente per i prezzari degli anni passati. Creare un nuovo parametro con la nuova aliquota. Anno deve coincidere con l’anno di Valido da. Il GII impedisce la sovrapposizione di periodi IVA attivi."
+      },
+      {
+        "type": "paragraph",
+        "text": "Per ogni componente il GII applica l’aliquota IVA valida al 31 dicembre dell’anno del prezzario di provenienza. Per le spese generali usa la percentuale attiva più recente. Il Cap. 18.4 descrive il calcolo nella nota spese."
       },
       {
         "type": "heading2",
@@ -2811,42 +2991,41 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "heading3",
         "id": "cap-19-prezzari-e-nuovi-prezzi-consultare-una-voce-di-prezzario",
-        "text": "Consultare una voce di prezzario"
+        "text": "Cercare una voce e aprire il dettaglio"
       },
       {
         "type": "step",
-        "number": 1,
-        "text": "Aprire la sezione Consultazione della vista Gestione prezzari."
+        "label": "Scegliere il listino",
+        "text": "In Prezzari → Consultazione aprire il menu Prezzario e scegliere il tipo e l’anno. L’elenco comprende anche i listini disattivati. Per gli importi dell’art. 30 selezionare Attrezzature (risarcimento Art.30).",
+        "number": 1
       },
       {
         "type": "step",
-        "number": 2,
-        "text": "Selezionare il prezzario da consultare: Prezzario regionale, Prezzario interno (comprese le voci elaborate nel GII) oppure Attrezzature (risarcimento Art. 30).",
-        "label": "Scegliere la sorgente"
+        "label": "Cercare una voce",
+        "text": "Nel campo Cerca digitare il codice o parte della descrizione. Per cancellare il testo premere ×.",
+        "number": 2
       },
       {
         "type": "step",
-        "number": 3,
-        "text": "Cercare una voce di prezzario.",
-        "label": "Cercare una voce"
+        "label": "Filtrare per capitolo",
+        "text": "Nel pannello Navigazione livelli selezionare il ramo desiderato. Per rimuovere il filtro sul capitolo scegliere Tutte le voci.",
+        "number": 3
       },
       {
         "type": "step",
-        "number": 4,
-        "text": "Restringere l’elenco con il pannello Navigazione livelli; per tornare all’elenco completo premere Tutte le voci.",
-        "label": "Filtrare per classificazione"
+        "label": "Ordinare le voci",
+        "text": "In Elenco voci premere l’intestazione Codice, Descrizione, UM o Prezzo. Premere di nuovo la stessa intestazione per invertire l’ordine. Per tornare all’ordine iniziale usare Ripristina ordinamento predefinito.",
+        "number": 4
       },
       {
         "type": "step",
-        "number": 5,
-        "text": "Se utile, ordinare l’elenco per codice, descrizione, unità di misura o prezzo.",
-        "label": "Ordinare l’elenco"
+        "label": "Consultare il dettaglio",
+        "text": "In Elenco voci selezionare una riga per visualizzare descrizione, unità di misura e prezzo. Per le voci interne sono disponibili anche gli eventuali riferimenti contrattuali. Per le voci analizzate il dettaglio riporta componenti, quantità e importi.",
+        "number": 5
       },
       {
-        "type": "step",
-        "number": 6,
-        "text": "Selezionare una voce per aprirne il dettaglio. Se per la voce è disponibile l’analisi, è possibile consultarne le componenti e i relativi importi.",
-        "label": "Aprire il dettaglio della voce"
+        "type": "paragraph",
+        "text": "Per aggiungere una voce alla nota spese, aprire la pratica e usare Sfoglia prezzario nella scheda Nota spese, come descritto nel Cap. 18.3."
       }
     ]
   },
@@ -3389,7 +3568,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         "type": "callout",
         "title": "Ruoli apicali con titolare unico",
-        "text": "Per alcuni ruoli apicali il gestionale consente un solo titolare. In particolare può essere presente: un solo Capo Settore per ciascuna combinazione di Area e Settore; un solo Responsabile dell’istruttoria tecnica per l’Area Agraria e uno per l’Area Tecnica; un solo Responsabile dell’istruttoria amministrativa per l’Area Affari Generali e P.F.; un solo Direttore tecnico per l’Area Agraria e uno per l’Area Tecnica; un solo Direttore amministrativo nell’intero gestionale. Prima di attribuire uno di questi incarichi a un altro utente, occorre revocarlo al titolare attuale."
+        "text": "Prima di assegnare un incarico con un solo titolare, revocarlo al titolare attuale. Ogni Settore di ciascuna Area può avere un solo Capo Settore. L’Area Agraria e l’Area Tecnica possono avere ciascuna un Responsabile dell’istruttoria tecnica e un Direttore tecnico. L’Area Affari Generali e P.F. può avere un solo Responsabile dell’istruttoria amministrativa. Il Direttore amministrativo è unico per tutto il gestionale."
       },
       {
         "type": "heading2",
@@ -3502,7 +3681,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         "type": "paragraph",
-        "text": "Nella lavorazione tecnica, le modifiche agli allegati diventano definitive soltanto dopo il comando Salva. Nella lavorazione amministrativa gli allegati tecnici possono essere consultati ma non modificati; per gli allegati amministrativi ordinari, l’aggiunta, la sostituzione e l’eliminazione vengono applicate con il relativo comando, mentre l’eventuale rotazione di un’immagine viene registrata con il comando Salva. La Determinazione, l’Atto di accertamento, i documenti di protocollo e di notifica e gli avvisi pagoPA seguono invece le procedure descritte nei rispettivi capitoli."
+        "text": "Nell’istruttoria tecnica premere Salva per confermare le modifiche agli allegati. Nell’istruttoria amministrativa gli allegati tecnici sono in sola lettura. Per gli allegati amministrativi ordinari, i comandi di aggiunta, sostituzione ed eliminazione hanno effetto immediato. Dopo aver ruotato un’immagine, premere Salva. Per la Determinazione, l’Atto di accertamento, i documenti di protocollo e notifica e gli avvisi pagoPA seguire le procedure dei rispettivi capitoli."
       },
       {
         "type": "heading3",
@@ -3863,15 +4042,31 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
           ],
           [
             "Come preparo una Nota spese?",
-            "Cap. 18 — scelta della casistica, selezione delle voci con il pulsante Sfoglia prezzario e la pagina Browser nota spese, indicazione delle quantità e salvataggio con Salva."
+            "Cap. 18 — scelta della violazione, aggiunta delle voci con Sfoglia prezzario, inserimento delle quantità e salvataggio della pratica."
+          ],
+          [
+            "Come verifico IVA e spese generali?",
+            "Cap. 18.4 — prezzi finiti, manodopera, analisi a cascata e importi salvati."
+          ],
+          [
+            "Perché non trovo una voce nella Nota spese?",
+            "Cap. 18.5 — disponibilità delle voci ed errori di trasferimento."
+          ],
+          [
+            "Come carico o sostituisco un prezzario?",
+            "Cap. 19.1 — annualità, modello Excel, voci duplicate e analisi collegate."
+          ],
+          [
+            "Come aggiorno l’aliquota IVA?",
+            "Cap. 19.4 — parametro IVA_PERC e periodi di validità."
           ],
           [
             "Come creo un nuovo prezzo?",
-            "Cap. 19.2 — sezione Nuovi prezzi, con creazione di un prezzo elementare o analizzato."
+            "Cap. 19.2 — sezione Gestione, con creazione di un prezzo elementare o analizzato."
           ],
           [
             "Dove gestisco i parametri sanzionatori?",
-            "Cap. 19.4 — Parametri sanzionatori per il Responsabile dell’istruttoria amministrativa; Parametri nota spese e Prezzi delle attrezzature in Gestione prezzari per il Responsabile dell’istruttoria tecnica."
+            "Cap. 19.4 — Parametri sanzionatori per il Responsabile dell’istruttoria amministrativa; Parametri nota spese e Prezzi delle attrezzature in Prezzari per il Responsabile dell’istruttoria tecnica."
           ],
           [
             "Come genero la determinazione?",
@@ -4068,17 +4263,37 @@ export const GUIDE_QUICK_LINKS: GuideQuickLink[] = [
   },
   {
     "label": "Come preparo una Nota spese?",
-    "description": "Cap. 18 — scelta della casistica, selezione delle voci con il pulsante Sfoglia prezzario e la pagina Browser nota spese, indicazione delle quantità e salvataggio con Salva.",
+    "description": "Cap. 18 — scelta della violazione, aggiunta delle voci con Sfoglia prezzario, inserimento delle quantità e salvataggio della pratica.",
     "targetChapterId": "cap-18-nota-spese"
   },
   {
+    "label": "Come verifico IVA e spese generali?",
+    "description": "Cap. 18.4 — prezzi finiti, manodopera, analisi a cascata e importi salvati.",
+    "targetChapterId": "cap-18-nota-spese"
+  },
+  {
+    "label": "Perché non trovo una voce nella Nota spese?",
+    "description": "Cap. 18.5 — disponibilità delle voci ed errori di trasferimento.",
+    "targetChapterId": "cap-18-nota-spese"
+  },
+  {
+    "label": "Come carico o sostituisco un prezzario?",
+    "description": "Cap. 19.1 — annualità, modello Excel, voci duplicate e analisi collegate.",
+    "targetChapterId": "cap-19-prezzari-e-nuovi-prezzi"
+  },
+  {
+    "label": "Come aggiorno l’aliquota IVA?",
+    "description": "Cap. 19.4 — parametro IVA_PERC e periodi di validità.",
+    "targetChapterId": "cap-19-prezzari-e-nuovi-prezzi"
+  },
+  {
     "label": "Come creo un nuovo prezzo?",
-    "description": "Cap. 19.2 — sezione Nuovi prezzi, con creazione di un prezzo elementare o analizzato.",
+    "description": "Cap. 19.2 — sezione Gestione, con creazione di un prezzo elementare o analizzato.",
     "targetChapterId": "cap-19-prezzari-e-nuovi-prezzi"
   },
   {
     "label": "Dove gestisco i parametri sanzionatori?",
-    "description": "Cap. 19.4 — Parametri sanzionatori per il Responsabile dell’istruttoria amministrativa; Parametri nota spese e Prezzi delle attrezzature in Gestione prezzari per il Responsabile dell’istruttoria tecnica.",
+    "description": "Cap. 19.4 — Parametri sanzionatori per il Responsabile dell’istruttoria amministrativa; Parametri nota spese e Prezzi delle attrezzature in Prezzari per il Responsabile dell’istruttoria tecnica.",
     "targetChapterId": "cap-19-prezzari-e-nuovi-prezzi"
   },
   {

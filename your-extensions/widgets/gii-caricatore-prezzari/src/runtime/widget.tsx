@@ -1,7 +1,8 @@
 /** @jsx jsx */
 /** @jsxFrag React.Fragment */
-import { React, jsx, type AllWidgetProps } from 'jimu-core'
+import { React, jsx, getAppStore, type AllWidgetProps } from 'jimu-core'
 import { createPortal } from 'react-dom'
+import * as cbsm from '../../../_shared/gii-runtime/catalogo'
 import type { IMConfig } from '../config'
 import GiiActiveToggle from '../../../_shared/gii-ui/active-toggle'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
@@ -158,6 +159,10 @@ async function getLayer(urlRaw: any): Promise<any> {
 }
 
 function num(v: any): number { const n = Number(v); return Number.isFinite(n) ? n : 0 }
+function priceLabel(v: any): string {
+  if (v == null || String(v).trim() === '' || !Number.isFinite(Number(v))) return '—'
+  return Number(v).toLocaleString('it-IT', { minimumFractionDigits: 4, maximumFractionDigits: 4, useGrouping: true }) + ' €'
+}
 function round(v: number, d = 2): number { const f = Math.pow(10, d); return Math.round((Number(v) + Number.EPSILON) * f) / f }
 function esc(v: string): string { return String(v || '').replace(/'/g, "''") }
 function trimText(v: any): string { return String(v ?? '').trim() }
@@ -281,6 +286,15 @@ async function queryAllObjectIds(urlRaw: any, where = '1=1'): Promise<number[]> 
   const res = await fl.queryFeatures(q)
   return (res?.features || []).map((f: any) => Number(f?.attributes?.[oidField] || 0)).filter((x: number) => Number.isFinite(x) && x > 0)
 }
+// Il riscontro finale non deve confondere una risposta mancante con zero record.
+async function countRemainingRows(urlRaw:any, where:string):Promise<number> {
+  const fl = await getLayer(urlRaw)
+  if (typeof fl.queryFeatureCount !== 'function') throw new Error('Il servizio non consente di verificare i record residui.')
+  const q = fl.createQuery(); q.where = where; q.returnGeometry = false
+  const n = await fl.queryFeatureCount(q)
+  if (!Number.isSafeInteger(n) || n < 0) throw new Error('Conteggio finale dei record non valido.')
+  return n
+}
 async function addFeatureAndReturnObjectId(urlRaw: any, attrs: any): Promise<number> {
   const fl = await getLayer(urlRaw)
   const prepared = prepareAttrsForLayer(fl, attrs)
@@ -291,7 +305,7 @@ async function addFeatureAndReturnObjectId(urlRaw: any, attrs: any): Promise<num
   if (!oid) throw new Error('OBJECTID del record inserito non restituito dal servizio.')
   return oid
 }
-async function deleteObjectIds(urlRaw: any, objectIds: number[]): Promise<void> {
+async function deleteObjectIds(urlRaw: any, objectIds: number[], onProgress?: (done: number, total: number) => void): Promise<void> {
   if (!objectIds.length) return
   const fl = await getLayer(urlRaw)
   const oidField = String(fl?.objectIdField || 'OBJECTID')
@@ -303,14 +317,16 @@ async function deleteObjectIds(urlRaw: any, objectIds: number[]): Promise<void> 
     const bad = (res?.deleteFeatureResults || []).find((r: any) => r?.error)
     if ((res?.deleteFeatureResults || []).length!==chunk.length) throw new Error('Risposta di eliminazione incompleta.')
     if (bad?.error) throw new Error(formatApplyEditsError(bad.error) || 'Eliminazione non riuscita.')
+    onProgress?.(Math.min(i + chunk.length, objectIds.length), objectIds.length)
   }
 }
-async function deleteWhere(urlRaw: any, where: string): Promise<number> {
+async function deleteWhere(urlRaw: any, where: string, onProgress?: (done: number, total: number) => void): Promise<number> {
   const ids = await queryAllObjectIds(urlRaw, where)
-  await deleteObjectIds(urlRaw, ids)
+  onProgress?.(0, ids.length)
+  await deleteObjectIds(urlRaw, ids, onProgress)
   return ids.length
 }
-async function updateRows(urlRaw: any, attrsList: any[]): Promise<void> {
+async function updateRows(urlRaw: any, attrsList: any[], onProgress?: (done: number, total: number) => void): Promise<void> {
   if (!attrsList.length) return
   const fl = await getLayer(urlRaw)
   const prepared = attrsList.map((attrs) => ({ attributes: prepareAttrsForLayer(fl, attrs) }))
@@ -320,6 +336,7 @@ async function updateRows(urlRaw: any, attrsList: any[]): Promise<void> {
     const bad = (res?.updateFeatureResults || []).find((x: any) => x?.error)
     if ((res?.updateFeatureResults || []).length!==batch.length) throw new Error('Risposta di aggiornamento incompleta.')
     if (bad?.error) throw new Error(formatApplyEditsError(bad.error) || 'Aggiornamento non riuscito.')
+    onProgress?.(Math.min(i + batch.length, prepared.length), prepared.length)
   }
 }
 async function addOneByOne(fl: any, attrsList: any[], startIndex: number, total: number, label: string, onProgress?: (done: number, total: number) => void): Promise<void> {
@@ -399,6 +416,125 @@ function validateCombinedAnalysisGraph(rows:any[]):void{
   for(const row of rows){const a=String(row.codice_articolo_parent),b=String(row.codice_elemento);const l=links.get(a)||[];l.push(b);links.set(a,l)}
   function visit(code:string){if(visiting.has(code))throw new Error(`Riferimento circolare nelle analisi: ${code}.`);if(visited.has(code))return;visiting.add(code);for(const n of links.get(code)||[])if(links.has(n))visit(n);visiting.delete(code);visited.add(code)}
   for(const code of links.keys())visit(code)
+}
+
+// Ricalcolo multi-radice, prima delle scritture. I codici contengono l'annualità:
+// Le componenti interne devono appartenere alla stessa annualità; le regionali possono appartenere a un’altra annualità.
+const CASCADE_ART_FIELDS = ['codice_articolo','descrizione','um','prezzo','note']
+const CASCADE_LINE_FIELDS = ['codice_articolo_parent','codice_elemento','descrizione_elemento','um','quantita','prezzo_unitario','importo']
+type ImportCascadeEdit = { before:any; attrs:any }
+function cascadeKey(value:any):string { return String(value??'').trim().toUpperCase() }
+function assertInternalComponentYear(parent:any, component:any):void {
+  const p=cascadeKey(parent), c=cascadeKey(component)
+  if(!c.startsWith('CBSM'))return
+  const py=/^CBSM(\d{2})_/.exec(p), cy=/^CBSM(\d{2})_/.exec(c)
+  if(!py||!cy||py[1]!==cy[1])throw new Error(`Analisi ${p}: la componente interna ${c} deve appartenere alla stessa annualità. Correggere il riferimento prima di procedere.`)
+}
+function cascadeNumber(value:any, label:string):number {
+  if(value==null || value==='' || !Number.isFinite(Number(value)))throw new Error(`Ricalcolo: ${label} non valido.`)
+  return Number(value)
+}
+function planImportCascade(type:string, existingArt:any[], existingLines:any[], sourceArt:any[], sourceLines:any[], artOid:string, lineOid:string, previousRegional:any[]=[]) {
+  const internal=type==='2', incomingArt=sourceArt.map(a=>({...a})), incomingLines=sourceLines.map(r=>({...r}))
+  const sources=new Map<string,any>(), internalArt=new Map<string,any>(), originalArt=new Map<string,any>()
+  for(const a of existingArt){const k=cascadeKey(a.codice_articolo);if(!k||internalArt.has(k))throw new Error(`Codice interno non univoco: ${k}.`);originalArt.set(k,a);internalArt.set(k,{...a})}
+  for(const a of incomingArt){const k=cascadeKey(a.codice_articolo);if(!k||sources.has(k))throw new Error(`Codice importato non univoco: ${k}.`);sources.set(k,a);if(internal)internalArt.set(k,a)}
+  const previousSources=internal?originalArt:new Map(previousRegional.map(a=>[cascadeKey(a.codice_articolo),a]))
+  const sourceChanged=new Set<string>()
+  for(const [code,a] of sources){const old=previousSources.get(code);if(!old||Number(old.prezzo)!==Number(a.prezzo)||sanitizeText(old.descrizione)!==sanitizeText(a.descrizione)||sanitizeText(old.um)!==sanitizeText(a.um))sourceChanged.add(code)}
+  const working=existingLines.filter(r=>!internal||!sources.has(cascadeKey(r.codice_articolo_parent))).map(r=>({row:{...r},before:r}))
+  if(internal)for(const r of incomingLines){assertInternalComponentYear(r.codice_articolo_parent,r.codice_elemento);working.push({row:r,before:null})}
+  if(internal)validateCombinedAnalysisGraph(working.map(x=>x.row))
+  const byParent=new Map<string,any[]>(), byComponent=new Map<string,any[]>()
+  for(const {row:r} of working){const p=cascadeKey(r.codice_articolo_parent), c=cascadeKey(r.codice_elemento);if(!byParent.has(p))byParent.set(p,[]);byParent.get(p)!.push(r);if(!byComponent.has(c))byComponent.set(c,[]);byComponent.get(c)!.push(r)}
+  // Only internal analysis edges are traversed. Regional prices are authoritative,
+  // not reconstructed from the official breakdown (overheads etc.).
+  const roots=Array.from(sources.keys()).filter(k=>internal||byComponent.has(k)), affected=new Set(roots), stack=[...roots], edges=new Map<string,Set<string>>()
+  while(stack.length){const c=stack.pop()!, targets=new Set<string>();for(const r of byComponent.get(c)||[]){const p=cascadeKey(r.codice_articolo_parent);assertInternalComponentYear(p,c);if(!internalArt.has(p))throw new Error(`Analisi priva dell’articolo ${p}.`);targets.add(p);if(!affected.has(p)){affected.add(p);stack.push(p)}}edges.set(c,targets)}
+  const degree=new Map<string,number>(Array.from(affected,k=>[k,0]))
+  for(const targets of edges.values())for(const k of targets)degree.set(k,degree.get(k)!+1)
+  const order=Array.from(affected).filter(k=>degree.get(k)===0)
+  for(let i=0;i<order.length;i++)for(const p of edges.get(order[i])||[]){degree.set(p,degree.get(p)!-1);if(degree.get(p)===0)order.push(p)}
+  if(order.length!==affected.size)throw new Error('Riferimento circolare nelle analisi. Nessuna modifica effettuata.')
+  const dirty=new Set<string>(), changedUnits=new Set<string>(), articleEdits:ImportCascadeEdit[]=[], lineEdits:ImportCascadeEdit[]=[]
+  let changedLines=0
+  for(const c of order){
+    const a=internalArt.get(c)||sources.get(c)
+    if(!a)throw new Error(`Ricalcolo: articolo ${c} non disponibile.`)
+    if(dirty.has(c)){a.prezzo=round((byParent.get(c)||[]).reduce((sum,r)=>sum+cascadeNumber(r.importo,`${c}: importo`),0),4);if(!Number.isFinite(a.prezzo))throw new Error(`Totale analisi ${c} non valido.`)}
+    const before=originalArt.get(c)
+    if(before&&!sources.has(c)&&Number(before.prezzo)!==Number(a.prezzo))articleEdits.push({before,attrs:{[artOid]:before[artOid],prezzo:a.prezzo}})
+    const refs=byComponent.get(c)||[]
+    if(internalArt.has(c)&&refs.length&&String(a.note??'').startsWith('[GII:ANALISI]')&&!(byParent.get(c)||[]).length)throw new Error(`La voce analizzata ${c}, utilizzata in altre analisi, è priva di componenti.`)
+    if(!refs.length||!sourceChanged.has(c)&&!dirty.has(c))continue
+    const price=round(cascadeNumber(a.prezzo,`${c}: prezzo`),4)
+    if(!Number.isFinite(price)||price<0)throw new Error(`Prezzo negativo della componente ${c}.`)
+    for(const r of refs){
+      const p=cascadeKey(r.codice_articolo_parent), imp=round(cascadeNumber(r.quantita,`${p}: quantità`)*price,4)
+      if(!Number.isFinite(imp))throw new Error(`Importo non valido nella componente ${c} di ${p}.`)
+      // For indirect parents update price only, as in Gestione. Source rows also
+      // inherit description and UM. Quantities are never converted automatically.
+      const desc=sourceChanged.has(c)?sanitizeText(a.descrizione):r.descrizione_elemento, um=sourceChanged.has(c)?sanitizeText(a.um):r.um
+      if(!um)throw new Error(`Unità di misura mancante per ${c}.`)
+      if(String(r.um??'')!==String(um??''))changedUnits.add(c)
+      if(Number(r.prezzo_unitario)!==price||Number(r.importo)!==imp||r.descrizione_elemento!==desc||r.um!==um){
+        Object.assign(r,{prezzo_unitario:price,importo:imp,descrizione_elemento:desc,um});dirty.add(p);changedLines++
+      }
+    }
+  }
+  for(const {row,before} of working){if(!before)continue;const attrs:any={[lineOid]:before[lineOid]};for(const k of ['prezzo_unitario','importo','descrizione_elemento','um'])if(row[k]!==before[k])attrs[k]=row[k];if(Object.keys(attrs).length>1)lineEdits.push({before,attrs})}
+  return {incomingArt,incomingLines,articleEdits,lineEdits,analysesUpdated:dirty.size,changedLines,changedUnits:Array.from(changedUnits)}
+}
+async function prepareImportCascade(cfg:any,type:string,sourceArt:any[],sourceLines:any[],previousRegionalIds:number[],progress:(s:string)=>void,knownLines?:any[]) {
+  const {articoliUrl,analisiUrl}=urlsByType(cfg,'2')
+  if(!articoliUrl||!analisiUrl)throw new Error('Configurare le tabelle interne per verificare le dipendenze.')
+  const [artLayer,lineLayer]=await Promise.all([getLayer(articoliUrl),getLayer(analisiUrl)])
+  const artOid=String(artLayer.objectIdField||'OBJECTID'),lineOid=String(lineLayer.objectIdField||'OBJECTID')
+  progress('Verifica dipendenze delle analisi interne…')
+  const lines=knownLines||await readExportRows(analisiUrl,'1=1',CASCADE_LINE_FIELDS,'Dipendenze analisi',(d,t)=>progress(`Verifica dipendenze analisi ${d}/${t}…`))
+  const previousRegional:any[]=[]
+  if(type==='1'&&previousRegionalIds.length){
+    const incoming=new Set(sourceArt.map(a=>cascadeKey(a.codice_articolo)))
+    const referenced=Array.from(new Set<string>(lines.map(r=>cascadeKey(r.codice_elemento)).filter(k=>/^SAR/.test(k))))
+    const regional=urlsByType(cfg,'1').articoliUrl
+    // Existing external snapshots are allowed; block only deletion of a code
+    // actually present in the regional registration being replaced.
+    for(let i=0;i<referenced.length;i+=100){
+      const codes=referenced.slice(i,i+100).map(k=>`'${esc(k)}'`).join(',')
+      const old=await readExportRows(regional,`objectid_import IN (${previousRegionalIds.join(',')}) AND codice_articolo IN (${codes})`,['codice_articolo','prezzo','descrizione','um'],'Verifica codici regionali',(d,t)=>progress(`Verifica codici regionali ${d}/${t}…`))
+      const missing=old.filter(a=>!incoming.has(cascadeKey(a.codice_articolo)))
+      if(missing.length)throw new Error(`Sostituzione non consentita: il nuovo prezzario non contiene codici ancora utilizzati in analisi interne: ${missing.map(a=>a.codice_articolo).join(', ')}.`)
+      previousRegional.push(...old)
+    }
+  }
+  if(new Set(previousRegional.map(a=>cascadeKey(a.codice_articolo))).size!==previousRegional.length)throw new Error('Codici regionali non univoci: verificare la precedente annualità.')
+  const arts=await readExportRows(articoliUrl,'1=1',CASCADE_ART_FIELDS,'Articoli interni',(d,t)=>progress(`Verifica articoli interni ${d}/${t}…`))
+  progress('Calcolo delle analisi collegate…')
+  const plan=planImportCascade(type,arts,lines,sourceArt,sourceLines,artOid,lineOid,previousRegional)
+  // Validate both updates and recalculated imported rows before any write.
+  const validate=(layer:any,attrs:any)=>{const fields=getFieldMap(layer);for(const [k,v] of Object.entries(attrs)){if(!fields[k])throw new Error(`Campo non disponibile: ${k}.`);if(typeof v==='string')checkTextForField(sanitizeText(v),fields[k])}}
+  for(const [layer,oid,edits] of [[artLayer,artOid,plan.articleEdits],[lineLayer,lineOid,plan.lineEdits]] as const)for(const e of edits){if(!Number.isSafeInteger(Number(e.attrs[oid]))||Number(e.attrs[oid])<=0)throw new Error('Identificativo non valido nel piano di ricalcolo.');validate(layer,e.attrs)}
+  if(type==='2')for(const r of plan.incomingLines)validate(lineLayer,r)
+  return {...plan,articoliUrl,analisiUrl}
+}
+type CascadeJournal = Array<{url:string;rows:any[]}>
+async function applyImportCascade(plan:Awaited<ReturnType<typeof prepareImportCascade>>,journal:CascadeJournal,progress:(s:string)=>void){
+  for(const [url,edits,label] of [[plan.analisiUrl,plan.lineEdits,'Ricalcolo componenti'],[plan.articoliUrl,plan.articleEdits,'Ricalcolo prezzi analizzati']] as const){
+    if(!edits.length)continue
+    // Save just the affected fields, including the OID, before the attempt.
+    journal.push({url,rows:edits.map(e=>Object.fromEntries(Object.keys(e.attrs).map(k=>[k,e.before[k]??null])))})
+    progress(`${label} 0/${edits.length}…`)
+    await updateRows(url,edits.map(e=>e.attrs),(d,t)=>progress(`${label} ${d}/${t}…`))
+  }
+}
+async function rollbackImportCascade(journal:CascadeJournal):Promise<void>{
+  const failures:string[]=[]
+  for(const entry of [...journal].reverse())try{await updateRows(entry.url,entry.rows)}catch(e:any){failures.push(String(e?.message??e))}
+  if(failures.length)throw new Error('Ripristino delle analisi collegate incompleto: '+failures.join('; '))
+  journal.length=0
+}
+function cascadeFeedback(plan:Awaited<ReturnType<typeof prepareImportCascade>>):string{
+  return `\nAnalisi interne ricalcolate: ${plan.analysesUpdated}\nComponenti aggiornate: ${plan.changedLines}`+(plan.changedUnits.length?`\n\nAttenzione: unità di misura modificata per ${plan.changedUnits.length} voci. Le quantità sono rimaste invariate: verificarne la correttezza.`:'')
 }
 
 function inferCategory(famiglia: string, codice: string, descr: string): string {
@@ -536,10 +672,8 @@ type ContractAttrs = {
   anno_gara?: number | null
   fornitore?: string | null
   codice_articolo_contrattuale?: string | null
-  iva_perc?: number | null
 }
 type ParsedArticolo = ContractAttrs & {
-  origine?: number
   codice_articolo: string
   descrizione: string
   um: string
@@ -564,29 +698,39 @@ type ParsedAnalisi = {
   note: string
 }
 
-// Tracciato comune, identico ai CSV del prezzario regionale.
+// Tracciato ufficiale regionale, invariato; il modello CBSM usa solo i campi pertinenti.
 const ARTICLE_CSV_HEADER = "Codice|Tipologia|Capitolo|Sottocapitolo|Articolo|Unità di misura|Prezzo senza S. G.|Prezzo|Utili di impresa|Spese generali|Di cui oneri di sicurezza afferenti l'impresa|Di cui oneri di sicurezza afferenti l'impresa %|Incidenza Manodopera sul totale|Manodopera|Incidenza Oneri di sicurezza sul totale"
+const INTERNAL_ARTICLE_HEADER = "Codice|Tipologia|Capitolo|Sottocapitolo|Articolo|Unità di misura|Prezzo"
 const ANALYSIS_CSV_HEADER = "Codice analisi|Codice dettaglio|Commento|Unità di misura|Quantità|Prezzo unitario|Importo"
 
 const CONTRACT_COLUMNS = [
   { field: 'cig', header: 'CIG' }, { field: 'rup', header: 'RUP' },
   { field: 'data_contratto', header: 'Data contratto' }, { field: 'anno_gara', header: 'Anno gara' },
-  { field: 'fornitore', header: 'Fornitore' }, { field: 'codice_articolo_contrattuale', header: 'Codice articolo contrattuale' },
-  { field: 'iva_perc', header: 'IVA (%)' }
+  { field: 'fornitore', header: 'Fornitore' }, { field: 'codice_articolo_contrattuale', header: 'Codice articolo contrattuale' }
 ] as const
 const CONTRACT_FIELDS = CONTRACT_COLUMNS.map(c => c.field)
-const INTERNAL_EXTRA_FIELDS = ['origine', 'note', 'attivo']
+const INTERNAL_EXTRA_FIELDS = ['note', 'attivo']
 function optionalCell(header: string[], row: string[], label: string): string {
   const i = header.map(csvHeaderKey).indexOf(csvHeaderKey(label))
   return i < 0 ? '' : trimText(row[i])
 }
 function internalExtras(header: string[], row: string[], code: string): any {
-  const origine = optionalCell(header, row, 'Origine') || '1', attivo = optionalCell(header, row, 'Attivo') || '1'
-  if (!['1','2'].includes(origine) || !['0','1'].includes(attivo)) throw new Error(`${code}: Origine o Attivo non validi.`)
-  return { origine: Number(origine), attivo, note: optionalCell(header,row,'Note') }
+  const attivo = optionalCell(header, row, 'Attivo') || '1'
+  if (!['0','1'].includes(attivo)) throw new Error(`${code}: Attivo non valido.`)
+  // Old workbooks may contain Origine; deliberately ignore it.
+  return { attivo, note: optionalCell(header,row,'Note') }
+}
+// Infer the analysis type from the stored rows, including imported articles
+// which predate the GII marker. This only canonicalizes the portable copy.
+function markAnalysedArticles<T extends {codice_articolo:string,note?:any}>(articles:T[],analyses:Array<{codice_articolo_parent:string}>):T[]{
+  const parents=new Set(analyses.map(r=>String(r.codice_articolo_parent).toUpperCase()))
+  return articles.map(a=>{
+    const note=String(a.note??'').trim()
+    return parents.has(String(a.codice_articolo).toUpperCase())&&!note.startsWith('[GII:ANALISI]') ? {...a,note:'[GII:ANALISI]'+(note?' '+note:'')} : a
+  })
 }
 function articleHeader(type: string): string {
-  return ARTICLE_CSV_HEADER + (type === '2' ? '|' + CONTRACT_COLUMNS.map(c => c.header).join('|') + '|Origine|Note|Attivo' : '')
+  return type === '2' ? INTERNAL_ARTICLE_HEADER + '|' + CONTRACT_COLUMNS.map(c => c.header).join('|') + '|Note|Attivo' : ARTICLE_CSV_HEADER
 }
 function contractDate(raw: string, context: string): number | null {
   const value = trimText(raw)
@@ -622,17 +766,13 @@ function parseContract(header: string[], row: string[], code: string): ContractA
       const n = officialNumber(raw, `${code}: anno gara`)
       if (!Number.isInteger(n) || n < 1900 || n > 9999) throw new Error(`${code}: anno gara non valido.`)
       out[c.field] = n
-    } else if (c.field === 'iva_perc') {
-      const n = officialNumber(raw.replace(/%$/, '').trim(), `${code}: IVA (%)`)
-      if (n < 0 || n > 100) throw new Error(`${code}: IVA (%) fuori intervallo.`)
-      out[c.field] = n
     } else out[c.field] = raw
   }
   return out
 }
 function exportContract(a: any, type: string): any[] {
   if (type !== '2') return []
-  return [...CONTRACT_COLUMNS.map(c => c.field === 'data_contratto' ? contractDateLabel(a[c.field]) : a[c.field] ?? ''), a.origine ?? 1, a.note ?? '', a.attivo ?? 1]
+  return [...CONTRACT_COLUMNS.map(c => c.field === 'data_contratto' ? contractDateLabel(a[c.field]) : a[c.field] ?? ''), a.note ?? '', a.attivo ?? 1]
 }
 function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff
@@ -703,6 +843,48 @@ async function readExportRows(url: string, where: string, fields: string[], labe
   if (finalIds.length !== ids.length || finalIds.some((id, i) => id !== ids[i])) throw new Error(`${label}: i record sono cambiati durante la lettura. Ripetere l’esportazione.`)
   return result.sort((a, b) => Number(a[oidField]) - Number(b[oidField]))
 }
+// Verifica le sole dipendenze che sopravvivranno alla cancellazione.
+// Non occorre conservare l'intero listino sorgente: le righe interne contengono
+// già codice, descrizione, UM, quantità, prezzo unitario e importo acquisiti.
+type DeleteDependencies = { analysisCount: number; lineCount: number; codeCount: number; signature: string }
+async function readDeleteDependencies(cfg:any, type:string, year:number, progress:(text:string)=>void):Promise<DeleteDependencies> {
+  const internal = urlsByType(cfg,'2')
+  const target = urlsByType(cfg,type)
+  if (!internal.analisiUrl || !target.articoliUrl) throw new Error('Configurare le tabelle dei prezzari per verificare le dipendenze.')
+  const shortYear = String(year).slice(-2)
+  const prefixes = type === '1' ? [`SAR${shortYear}_`,`SAR${year}_`] : [`CBSM${shortYear}_`]
+  const lines = await readExportRows(internal.analisiUrl,'1=1',['anno_prezzario','codice_articolo_parent','codice_elemento'],'Verifica dipendenze',(d,t)=>progress(`Verifica dipendenze ${d}/${t}…`))
+  const candidates = lines.filter(r => {
+    // Le analisi dello stesso prezzario interno sono cancellate insieme alle voci.
+    if (type === '2' && Number(r.anno_prezzario) === year) return false
+    return prefixes.some(prefix=>cascadeKey(r.codice_elemento).startsWith(prefix))
+  })
+  // Contare soltanto riferimenti a codici effettivamente presenti nel listino da
+  // eliminare: sono già possibili snapshot di codici sorgente non più presenti.
+  const codes = Array.from(new Set<string>(candidates.flatMap(r=>[trimText(r.codice_elemento),cascadeKey(r.codice_elemento)]))).filter(Boolean)
+  const present = new Set<string>()
+  for (let i=0;i<codes.length;i+=100) {
+    const quoted = codes.slice(i,i+100).map(c=>`'${esc(c)}'`).join(',')
+    const targetRows = await readExportRows(target.articoliUrl,`anno_prezzario = ${year} AND codice_articolo IN (${quoted})`,['codice_articolo'],'Verifica voci sorgente',(d,t)=>progress(`Verifica voci sorgente ${d}/${t}…`))
+    for (const a of targetRows) present.add(cascadeKey(a.codice_articolo))
+  }
+  const surviving = candidates.filter(r=>present.has(cascadeKey(r.codice_elemento)))
+  return {
+    analysisCount: new Set(surviving.map(r=>cascadeKey(r.codice_articolo_parent))).size,
+    lineCount: surviving.length,
+    codeCount: new Set(surviving.map(r=>cascadeKey(r.codice_elemento))).size,
+    signature: JSON.stringify(surviving.map(r=>[String(r.anno_prezzario),cascadeKey(r.codice_articolo_parent),cascadeKey(r.codice_elemento)]).map(r=>JSON.stringify(r)).sort())
+  }
+}
+function deleteDependencyWarning(deps:DeleteDependencies):string {
+  if (!deps.lineCount) return ''
+  return 'ATTENZIONE: il prezzario contiene voci utilizzate in analisi interne che rimarranno in archivio.\n\n'
+    + `Analisi interne interessate: ${deps.analysisCount}\nVoci sorgente utilizzate: ${deps.codeCount}\nRighe di analisi interessate: ${deps.lineCount}\n\n`
+    + 'Le analisi conserveranno codice sorgente, descrizione, unità di misura, quantità, ultimo prezzo unitario acquisito e importo. I loro prezzi complessivi e le note spese già salvate non cambieranno.\n\n'
+    + 'La voce sorgente e la sua eventuale analisi originale non saranno più consultabili. Se si ricarica in futuro lo stesso codice, il ricalcolo automatico potrà riprendere.\n\n'
+    + 'Esportare il prezzario prima di eliminarlo se si desidera conservarne una copia.\n\n'
+}
+
 const EXPORT_ART_FIELDS = ['codice_articolo', 'famiglia', 'capitolo', 'sottocapitolo', 'descrizione', 'um', 'prezzo']
 const EXPORT_ANA_FIELDS = ['codice_articolo_parent', 'codice_elemento', 'descrizione_elemento', 'um', 'quantita', 'prezzo_unitario', 'importo', 'ordine_riga']
 const EXPORT_FAMILY_NAMES: Record<string, string> = { AT: 'ATTREZZATURE E TRASPORTI', PR: 'MATERIALI DA COSTRUZIONE', RU: 'RISORSE UMANE', SL: 'SEMILAVORATI', PF: 'PRODOTTI FINITI' }
@@ -718,12 +900,21 @@ function exportNumber(value: any, label: string): string {
 function exportCsvRow(values: any[]): string {
   return values.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join('|')
 }
+function exportArticleRow(a:any,type:string): any[] {
+  const base=[a.codice_articolo, EXPORT_FAMILY_NAMES[trimText(a.famiglia).toUpperCase()] || a.famiglia, a.capitolo, a.sottocapitolo, a.descrizione, a.um]
+  const price=exportNumber(a.prezzo,`Prezzo ${a.codice_articolo}`)
+  if (type==='2') return [...base,price,...exportContract(a,type)]
+  const note = String(a.note ?? '')
+  if (!note.startsWith('[GII:NETTO]')) return [...base,'',price,'','','','','','','']
+  const [published='',profit='',overhead=''] = note.slice('[GII:NETTO]'.length).split('|')
+  return [...base,price,published,profit,overhead,'','','','','']
+}
 function buildExportZip(year: number, articles: any[], analyses: any[], type = articles.some(a => /^CBSM/i.test(a.codice_articolo)) ? '2' : '1'): Blob {
   const cmp = (a: any, b: any) => String(a ?? '').localeCompare(String(b ?? ''), 'it', { numeric: true })
   const artLines = [articleHeader(type)]
   const anaLines = [ANALYSIS_CSV_HEADER + (type === '2' ? '|Categoria|Note' : '')]
   for (const a of [...articles].sort((a, b) => cmp(a.codice_articolo, b.codice_articolo))) {
-    artLines.push(exportCsvRow([a.codice_articolo, EXPORT_FAMILY_NAMES[trimText(a.famiglia).toUpperCase()] || a.famiglia, a.capitolo, a.sottocapitolo, a.descrizione, a.um, '', exportNumber(a.prezzo, `Prezzo ${a.codice_articolo}`), '', '', '', '', '', '', '', ...exportContract(a, type)]))
+    artLines.push(exportCsvRow(exportArticleRow(a, type)))
   }
   for (const a of [...analyses].sort((a, b) => cmp(a.codice_articolo_parent, b.codice_articolo_parent) || Number(a.ordine_riga) - Number(b.ordine_riga))) {
     anaLines.push(exportCsvRow([a.codice_articolo_parent, a.codice_elemento, a.descrizione_elemento, a.um, exportNumber(a.quantita, `Quantità ${a.codice_elemento}`), exportNumber(a.prezzo_unitario, `Prezzo ${a.codice_elemento}`), exportNumber(a.importo, `Importo ${a.codice_elemento}`), ...(type === '2' ? [a.categoria ?? '', a.note ?? ''] : [])]))
@@ -754,17 +945,21 @@ function xlsxInstructions(year: number, type: string): string[][] {
   return [
     ['Istruzioni di compilazione', `Prezzario ${type === '2' ? 'interno CBSM' : 'regionale'} ${year}`],
     ['Struttura', 'Compilare i fogli Articoli e Analisi senza modificare le intestazioni. Il foglio Istruzioni non viene caricato.'],
-    ['Codici', `Esempio: ${prefix}_AT.0001.0001.0001. Non duplicare i codici articolo. Per una nuova annualità aggiornare tutti i codici e i riferimenti nelle analisi.`],
+    ['Codici', `Esempio: ${prefix}_AT.0001.0001.0001. Non duplicare i codici articolo. Per una nuova annualità aggiornare i codici interni e i riferimenti interni nelle analisi. Le componenti interne devono appartenere allo stesso anno dell’analisi; quelle regionali possono appartenere ad altri anni.`],
     ['Famiglie', 'AT Attrezzature e trasporti; PR Materiali da costruzione; RU Risorse umane; SL Semilavorati; PF Prodotti finiti.'],
-    ['Articoli', 'Compilare Codice, Tipologia, Capitolo, Sottocapitolo, Articolo, Unità di misura e Prezzo. Le altre colonne economiche possono restare vuote.'],
+    ['Articoli', 'Compilare Codice, Tipologia, Capitolo, Sottocapitolo, Articolo, Unità di misura e ' + (type === '2' ? 'Prezzo. Il modello interno non richiede spese generali, utili di impresa, oneri di sicurezza o incidenze della manodopera.' : 'Prezzo senza S. G. (esclusi anche gli utili di impresa). Le altre colonne economiche sono facoltative.')],
     ['Prezzi', 'Inserire valori numerici nelle celle. Per il prezzario interno utilizzare prezzi al netto dell’IVA.'],
     ...(type === '2' ? [
-      ['Riferimenti contrattuali', 'Le sette colonne finali del foglio Articoli sono facoltative: CIG, RUP, Data contratto, Anno gara, Fornitore, Codice articolo contrattuale, IVA (%).'],
+      ['Classificazione', 'Il repertorio comprende le classificazioni attive comuni a tutte le annualità. In Articoli selezionare prima la famiglia (codice e denominazione) in Tipologia, poi Capitolo e Sottocapitolo. I tre campi sono obbligatori. Se si cambia famiglia, selezionare di nuovo entrambi i livelli.'],
+      ['Nuovo capitolo', 'In Classificazione inserire quattro celle in A:D sotto l’ultima riga della famiglia, spostando le celle in basso. Indicare sigla e denominazione della famiglia, codice libero di quattro cifre e nome. Per PR i codici da 0001 a 0006 sono riservati.'],
+      ['Nuovo sottocapitolo', 'In F:H inserire tre celle alla fine del gruppo del capitolo, senza righe vuote. Indicare riferimento (es. AT.0001), codice di quattro cifre e nome. Per un gruppo nuovo usare il primo spazio libero in fondo.'],
+      ['Codice articolo', 'Usare i codici di Classificazione. Non modificare i codici delle voci esistenti. Il caricamento registra anche le nuove classificazioni.'],
+      ['Riferimenti contrattuali', 'Le sei colonne dei riferimenti contrattuali del foglio Articoli sono facoltative: CIG, RUP, Data contratto, Anno gara, Fornitore, Codice articolo contrattuale.'],
       ['Date e codici', 'Data contratto: AAAA-MM-GG o data Excel. Conservare CIG e codice articolo contrattuale come testo, anche se contengono solo cifre.'],
-      ['IVA (%)', 'Indicare il numero 22 per IVA al 22%, senza formattazione percentuale. Lasciare vuoto se non noto. Il prezzo rimane al netto dell’IVA.']
+      ['IVA', 'Prezzi sempre al netto dell’IVA. Le eventuali colonne IVA dei vecchi modelli non sono importate.']
     ] : []),
     ['Analisi', type === '2' ? 'Il codice analisi deve essere nel foglio Articoli. Il codice dettaglio può riferirsi anche a un’altra voce del prezzario interno o regionale: indicare sempre descrizione, UM e prezzo unitario storicizzati.' : 'Una riga per componente. Entrambi i codici devono essere presenti nel foglio Articoli.'],
-    ...(type === '2' ? [['Origine e stato', 'Origine: 1 caricata da file, 2 elaborata nel GII. Attivo: 0 no, 1 sì. Se assenti si assumono 1. Conservare le note esportate, incluse le indicazioni tecniche delle analisi.']] : []),
+    ...(type === '2' ? [['Stato', 'Attivo: 0 no, 1 sì. Se assente si assume 1. Conservare le note esportate, incluse le indicazioni tecniche delle analisi.']] : []),
     ['Importi', 'Per il prezzario interno: quantità positiva, prezzi non negativi; importo = quantità × prezzo unitario; il prezzo analizzato corrisponde alla somma degli importi.'],
     ['Formule', 'Se si utilizzano formule, ricalcolare e salvare il file in Excel prima di caricarlo. Il GII legge i risultati salvati, non esegue formule.'],
     ['Analisi assenti', 'Per un prezzario interno con sole voci elementari lasciare il foglio Analisi con le sole intestazioni.'],
@@ -772,7 +967,7 @@ function xlsxInstructions(year: number, type: string): string[][] {
     ['Esportazione', 'I dati esportati sono quelli memorizzati nel GII, non una copia integrale dei metadati o delle colonne economiche non archiviate.']
   ]
 }
-function xlsxSheet(rows: any[][], widths: number[], numeric: number[], filter: boolean, familyDropdown = false, integerCols: number[] = [], vatCols: number[] = []): string {
+function xlsxSheet(rows: any[][], widths: number[], numeric: number[], filter: boolean, familyDropdown: boolean | string = false, integerCols: number[] = [], vatCols: number[] = []): string {
   const last = colName(widths.length - 1), endRow = Math.max(1, rows.length)
   const data = rows.map((row, ri) => `<row r="${ri + 1}"${ri === 0 ? ' ht="30" customHeight="1"' : !filter ? ' ht="42" customHeight="1"' : ''}>${row.map((v, ci) => {
     if (v == null || v === '') return ''
@@ -780,26 +975,31 @@ function xlsxSheet(rows: any[][], widths: number[], numeric: number[], filter: b
     if (isNum) return `<c r="${ref}" s="${integerCols.includes(ci) ? 4 : vatCols.includes(ci) ? 5 : 2}"><v>${xmlText(exportNumber(v, ref))}</v></c>`
     return `<c r="${ref}" s="${ri === 0 ? 1 : 3}" t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`
   }).join('')}</row>`).join('')
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${XLSX_NS}"><dimension ref="A1:${last}${endRow}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1" style="${integerCols.includes(i) ? 4 : vatCols.includes(i) ? 5 : numeric.includes(i) ? 2 : 3}"/>`).join('')}</cols><sheetData>${data}</sheetData>${filter ? `<autoFilter ref="A1:${last}${endRow}"/>` : ''}${familyDropdown ? `<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="B2:B1048576"><formula1>"${Object.values(EXPORT_FAMILY_NAMES).join(',')}"</formula1></dataValidation></dataValidations>` : ''}</worksheet>`
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${XLSX_NS}"><dimension ref="A1:${last}${endRow}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1" style="${integerCols.includes(i) ? 4 : vatCols.includes(i) ? 5 : numeric.includes(i) ? 2 : 3}"/>`).join('')}</cols><sheetData>${data}</sheetData>${filter ? `<autoFilter ref="A1:${last}${endRow}"/>` : ''}${typeof familyDropdown === 'string' ? familyDropdown : familyDropdown ? `<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="B2:B1048576"><formula1>"${Object.values(EXPORT_FAMILY_NAMES).join(',')}"</formula1></dataValidation></dataValidations>` : ''}</worksheet>`
 }
-function buildPriceXlsx(year: number, type: string, articles: any[], analyses: any[]): Blob {
+function buildPriceXlsx(year: number, type: string, articles: any[], analyses: any[], catalog: string[][] = []): Blob {
   const cmp = (a: any, b: any) => String(a ?? '').localeCompare(String(b ?? ''), 'it', { numeric: true })
-  const artRows = [articleHeader(type).split('|'), ...[...articles].sort((a, b) => cmp(a.codice_articolo, b.codice_articolo)).map(a => [a.codice_articolo, EXPORT_FAMILY_NAMES[trimText(a.famiglia).toUpperCase()] || a.famiglia, a.capitolo, a.sottocapitolo, a.descrizione, a.um, '', exportNumber(a.prezzo, `Prezzo ${a.codice_articolo}`), '', '', '', '', '', '', '', ...exportContract(a, type)])]
+  const artRows = [articleHeader(type).split('|'), ...[...articles].sort((a, b) => cmp(a.codice_articolo, b.codice_articolo)).map(a => exportArticleRow(a, type))]
   const anaRows = [(ANALYSIS_CSV_HEADER + (type === '2' ? '|Categoria|Note' : '')).split('|'), ...[...analyses].sort((a, b) => cmp(a.codice_articolo_parent, b.codice_articolo_parent) || Number(a.ordine_riga) - Number(b.ordine_riga)).map(a => [a.codice_articolo_parent, a.codice_elemento, a.descrizione_elemento, a.um, exportNumber(a.quantita, `Quantità ${a.codice_elemento}`), exportNumber(a.prezzo_unitario, `Prezzo ${a.codice_elemento}`), exportNumber(a.importo, `Importo ${a.codice_elemento}`), ...(type === '2' ? [a.categoria ?? '', a.note ?? ''] : [])])]
   const names = ['Articoli', 'Analisi', 'Istruzioni']
+  if(type==='2'){
+    names.push('Classificazione')
+    for(const row of artRows.slice(1))row[1]=cbsm.familyDisplay(familyFromPriceCode(row[0]))
+  }
   const styles = `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="${XLSX_NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00000#########"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
   const content = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`
-  const workbook = `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${XLSX_NS}" xmlns:r="${REL_NS}"><bookViews><workbookView/></bookViews><sheets>${names.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`
+  const workbook = `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${XLSX_NS}" xmlns:r="${REL_NS}"><bookViews><workbookView/></bookViews><sheets>${names.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${type==='2'?cbsm.definitions:''}</workbook>`
   const rels = (body: string) => `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${PKG_REL_NS}">${body}</Relationships>`
   return new Blob([makeStoredZip([
     { name: '[Content_Types].xml', text: content },
     { name: '_rels/.rels', text: rels(`<Relationship Id="rId1" Type="${REL_NS}/officeDocument" Target="xl/workbook.xml"/>`) },
     { name: 'xl/workbook.xml', text: workbook },
-    { name: 'xl/_rels/workbook.xml.rels', text: rels(names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${REL_NS}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId4" Type="${REL_NS}/styles" Target="styles.xml"/>`) },
+    { name: 'xl/_rels/workbook.xml.rels', text: rels(names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${REL_NS}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${names.length+1}" Type="${REL_NS}/styles" Target="styles.xml"/>`) },
     { name: 'xl/styles.xml', text: styles },
-    { name: 'xl/worksheets/sheet1.xml', text: xlsxSheet(artRows, [32,32,40,44,75,18,18,18,18,18,24,24,24,20,24, ...(type === '2' ? [20,28,20,15,48,30,15,12,40,12] : [])], [6,7,8,9,10,11,12,13,14, ...(type === '2' ? [18,21] : [])], true, true, type === '2' ? [18] : [], type === '2' ? [21] : []) },
+    { name: 'xl/worksheets/sheet1.xml', text: xlsxSheet(artRows, type === '2' ? [32,36,40,44,75,18,18,20,28,20,15,48,30,40,12] : [32,32,40,44,75,18,18,18,18,18,24,24,24,20,24], type === '2' ? [6,10] : [6,7,8,9,10,11,12,13,14], true, type === '2' ? cbsm.dropdowns : true, type === '2' ? [10] : []) },
     { name: 'xl/worksheets/sheet2.xml', text: xlsxSheet(anaRows, [32,32,75,18,18,18,18, ...(type === '2' ? [24,40] : [])], [4,5,6], true) },
-    { name: 'xl/worksheets/sheet3.xml', text: xlsxSheet(xlsxInstructions(year, type), [27,110], [], false) }
+    { name: 'xl/worksheets/sheet3.xml', text: xlsxSheet(xlsxInstructions(year, type), [27,110], [], false) },
+    ...(type==='2'?[{name:'xl/worksheets/sheet4.xml',text:xlsxSheet(cbsm.sheetRows(catalog),[16,31,20,48,4,22,25,55],[],false,'<dataValidations count="1">'+cbsm.validation('A','"'+cbsm.families.join(',')+'"')+'</dataValidations>').replace('ht="42"','ht="24"')}]:[])
   ])], { type: XLSX_MIME })
 }
 function readXml(data: Uint8Array, label: string): Document {
@@ -819,7 +1019,7 @@ function relationTarget(base: string, target: string): string {
   }
   return out.join('/')
 }
-async function readXlsxRows(file: File): Promise<{ art: string[][]; ana: string[][] }> {
+async function readXlsxRows(file: File): Promise<{ art: string[][]; ana: string[][]; classes?: string[][] }> {
   const entries = new Map((await unzipEntries(file)).map(e => [e.name, e.data]))
   const doc = (path: string) => { const data = entries.get(path); if (!data) throw new Error(`XLSX: componente mancante ${path}.`); return readXml(data, path) }
   const wb = doc('xl/workbook.xml'), rels = xmlNodes(doc('xl/_rels/workbook.xml.rels'), 'Relationship')
@@ -832,7 +1032,7 @@ async function readXlsxRows(file: File): Promise<{ art: string[][]; ana: string[
     if (!s) throw new Error(`XLSX: foglio ${name} mancante.`)
     const d = doc(relation(s.getAttributeNS(REL_NS, 'id') || s.getAttribute('r:id') || ''))
     const rows: string[][] = []
-    const width = header.split('|').length + (name === 'Articoli' ? CONTRACT_COLUMNS.length + 3 : 2)
+    const width = header.split('|').length + (name === 'Articoli' ? CONTRACT_COLUMNS.length + 4 : 2)
     const date1904 = ['1','true'].includes(xmlNodes(wb, 'workbookPr')[0]?.getAttribute('date1904') || '')
     for (const r of xmlNodes(d, 'row')) {
       const values = Array<string>(width).fill('')
@@ -854,15 +1054,20 @@ async function readXlsxRows(file: File): Promise<{ art: string[][]; ana: string[
         }
         else values[col] = excelText(raw)
       }
-      if (values.some(v => v.trim())) rows.push(values)
+      if (values.some(v => v.trim())) {
+        Object.defineProperty(values,'excelRow',{value:Number(r.getAttribute('r'))||rows.length+1})
+        rows.push(values)
+      }
     }
-    const expected = header.split('|').map(csvHeaderKey)
-    if (!rows.length || expected.some((h, i) => csvHeaderKey(rows[0][i]) !== h)) throw new Error(`XLSX: intestazioni del foglio ${name} non conformi al modello.`)
+    const matches=(candidate:string)=>candidate.split('|').map(csvHeaderKey).every((h,i)=>csvHeaderKey(rows[0]?.[i]||'')===h)
+    const compactInternal=name==='Articoli' && matches(INTERNAL_ARTICLE_HEADER) &&
+      rows.slice(1).every(row=>/^CBSM/i.test(trimText(row[0])))
+    if (!rows.length || (!matches(header) && !compactInternal && !(name==='Classificazione'&&matches(cbsm.previousTitle)))) throw new Error(`XLSX: intestazioni del foglio ${name} non conformi al modello.`)
     return rows
   }
-  return { art: sheet('Articoli', ARTICLE_CSV_HEADER), ana: sheet('Analisi', ANALYSIS_CSV_HEADER) }
+  return { art: sheet('Articoli', ARTICLE_CSV_HEADER), ana: sheet('Analisi', ANALYSIS_CSV_HEADER),classes: xmlNodes(wb,'sheet').some(s=>s.getAttribute('name')?.toLowerCase()==='classificazione')?sheet('Classificazione',cbsm.title):undefined }
 }
-type ParsedPriceFile = { articoli: ParsedArticolo[]; analisi: ParsedAnalisi[]; artFile: string; anaFile: string; year: number; typeCode: string }
+type ParsedPriceFile = { additions?:string[][]; articoli: ParsedArticolo[]; analisi: ParsedAnalisi[]; artFile: string; anaFile: string; year: number; typeCode: string }
 
 function detectPriceIdentity(rows: string[][], codeIndex: number): { year: number; typeCode: string } {
   let identity: { year: number; typeCode: string } | null = null
@@ -879,14 +1084,21 @@ function detectPriceIdentity(rows: string[][], codeIndex: number): { year: numbe
   return identity
 }
 
-async function parsePriceFile(file: File, year?: number, type?: string): Promise<ParsedPriceFile> {
+async function parsePriceFile(file: File, year?: number, type?: string, url?:string, supplied?:string[][], previous?:any[]): Promise<ParsedPriceFile> {
   if (/\.zip$/i.test(file.name)) return parsePriceZip(file, year, type)
   if (!/\.xlsx$/i.test(file.name)) throw new Error('Selezionare un file ZIP/CSV o Excel (.xlsx).')
   const rows = await readXlsxRows(file)
-  return parsePriceRows(rows.art, rows.ana, 'Articoli', 'Analisi', year, type)
+  let additions:string[][]|undefined
+  if(rows.art.slice(1).some(r=>/^CBSM/i.test(trimText(r[0])))){
+    additions=rows.classes?cbsm.readSheet(rows.classes):[]
+    const available=supplied?cbsm.fromCodes(cbsm.catalog([...supplied,...additions])):await cbsm.importCatalog(url!,getLayer,additions)
+    const old=previous||await readExportRows(url!,`anno_prezzario = ${detectPriceIdentity(rows.art.slice(1),0).year}`,['codice_articolo','capitolo','sottocapitolo'],'Classificazione',()=>{})
+    cbsm.checkArticles(rows.art,available,old,EXPORT_FAMILY_NAMES)
+  }
+  return {...parsePriceRows(rows.art, rows.ana, 'Articoli', 'Analisi', year, type),additions}
 }
-function downloadInternalTemplate(year: number): void {
-  downloadExportZip(buildPriceXlsx(year, '2', [], []), `Modello_prezzario_interno_CBSM_${year}.xlsx`)
+async function downloadInternalTemplate(year: number,url:string): Promise<void> {
+  downloadExportZip(buildPriceXlsx(year, '2', [], [],await cbsm.registry(url,getLayer)), `Modello_prezzario_interno_CBSM_${year}.xlsx`)
 }
 
 function validateInternalAnalyses(articoli: ParsedArticolo[], analisi: ParsedAnalisi[]): void {
@@ -895,6 +1107,7 @@ function validateInternalAnalyses(articoli: ParsedArticolo[], analisi: ParsedAna
   const tolerance = 0.000051
   for (const r of analisi) {
     const parent = r.codice_articolo_parent, element = r.codice_elemento
+    assertInternalComponentYear(parent, element)
     if (parent === element) throw new Error(`Analisi ${parent}: riferimento a se stessa.`)
     if (!r.um || r.quantita <= 0 || r.prezzo_unitario < 0 || r.importo < 0) throw new Error(`Analisi ${parent}: quantità, unità di misura o prezzi non validi.`)
     if (Math.abs(r.quantita * r.prezzo_unitario - r.importo) > tolerance) throw new Error(`Analisi ${parent}: importo non coerente per ${element}.`)
@@ -928,6 +1141,26 @@ async function parsePriceZip(file: File, year?: number, type?: string): Promise<
   return parsePriceRows(artCsv, anaCsv, zipBaseName(artEntry.name), zipBaseName(anaEntry.name), year, type)
 }
 
+// Il valore operativo è il costo regionale, mai il prezzo comprensivo di SG e utile.
+// Conservare i tre importi pubblicati nelle note tecniche per il ritorno ZIP/XLSX.
+function regionalCosts(header: string[], legacy: boolean) {
+  const keys = header.map(v => csvHeaderKey(v).replace(/[^a-z0-9]/g, ''))
+  const net = keys.map((k,i) => /^(?:prezzo|cost[oi])senza(?:sg|spesegenerali)(?:e?(?:ut|util[ei](?:diimpresa|dimpresa)?))?$/.test(k) ? i : -1).filter(i => i >= 0)
+  if (net.length !== 1) throw new Error('Prezzario regionale: occorre una sola colonna «Prezzo senza S. G.» o «Prezzo senza SG e UT». Usare il file originale della Regione con il costo al netto delle spese generali e degli utili di impresa.')
+  const indices = [keys.findIndex(k => k === 'prezzo' || k === 'prezzofinalearrotondato'), keys.findIndex(k => /^util[ei]d(i)?impresa$/.test(k)), keys.indexOf('spesegenerali')]
+  return (row: string[], code: string) => {
+    const read = (i: number) => {
+      const raw = trimText(row[i])
+      const v = officialNumber(legacy && /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(raw) ? raw.replace(/\./g,'') : raw, header[i]+' '+code)
+      if (v < 0) throw new Error('Prezzo negativo per '+code)
+      return v
+    }
+    const prezzo = read(net[0])
+    const parts = indices.map((i,j) => i < 0 || !trimText(row[i]) ? '' : legacy && j === 1 && trimText(row[i]) === '-' ? '0' : exportNumber(read(i),code))
+    return { prezzo, note: '[GII:NETTO]' + parts.join('|') }
+  }
+}
+
 function parsePriceRows(artCsv: string[][], anaCsv: string[][], artFile: string, anaFile: string, year?: number, type?: string): ParsedPriceFile {
   const [artHeader = [], ...artRows] = artCsv, [anaHeader = [], ...anaRows] = anaCsv
   const newArt = artHeader.map(csvHeaderKey).includes('tipologia')
@@ -943,8 +1176,9 @@ function parsePriceRows(artCsv: string[][], anaCsv: string[][], artFile: string,
     if (!code.toUpperCase().startsWith(shortPrefix) && (internal || !code.toUpperCase().startsWith(`${prefix}${expectedYear}_`))) throw new Error(`Il codice ${code} non corrisponde al tipo di prezzario e all’anno ${expectedYear}.`)
     if (internal && !/^CBSM\d{2}_(AT|PR|RU|SL|PF)\.\d{4}\.\d{4}\.\d{4}$/.test(code)) throw new Error(`Codice interno non valido: ${code}.`)
   }
+  const costs = internal ? null : regionalCosts(artHeader, !modern)
   if (modern) {
-    const [ac, , ach, asub, ad, au, ap] = requiredColumns(artHeader, ['Codice', 'Tipologia', 'Capitolo', 'Sottocapitolo', 'Articolo', 'Unità di misura', 'Prezzo'], 'CSV articoli')
+    const [ac, , ach, asub, ad, au, ap] = requiredColumns(artHeader, ['Codice', 'Tipologia', 'Capitolo', 'Sottocapitolo', 'Articolo', 'Unità di misura', ...(internal ? ['Prezzo'] : [])], 'CSV articoli')
     const [np, ne, nd, nu, nq, npr, ni] = requiredColumns(anaHeader, ['Codice analisi', 'Codice dettaglio', 'Commento', 'Unità di misura', 'Quantità', 'Prezzo unitario', 'Importo'], 'CSV analisi')
     const articoli: ParsedArticolo[] = []
     const artMap = new Map<string, ParsedArticolo>()
@@ -956,9 +1190,9 @@ function parsePriceRows(artCsv: string[][], anaCsv: string[][], artFile: string,
       if (artMap.has(codice)) throw new Error(`CSV articoli: codice duplicato ${codice}.`)
       const art: ParsedArticolo = {
         codice_articolo: codice, descrizione, um: trimText(r[au]),
-        prezzo: officialNumber(r[ap], `Prezzo ${codice}`),
+        ...(costs ? costs(r,codice) : { prezzo: officialNumber(r[ap], `Prezzo ${codice}`), note: '' }),
         famiglia, capitolo: trimText(r[ach]), sottocapitolo: trimText(r[asub]),
-        progressivo_articolo: progressivoFromCode(codice), note: '', attivo: '1',
+        progressivo_articolo: progressivoFromCode(codice), attivo: '1',
         ...(internal ? { ...parseContract(artHeader, r, codice), ...internalExtras(artHeader,r,codice) } : {})
       }
       if (internal && (!art.um || !art.capitolo || !art.sottocapitolo || art.prezzo < 0)) throw new Error(`CSV articoli: dati obbligatori mancanti o prezzo negativo (${codice}).`)
@@ -995,8 +1229,8 @@ function parsePriceRows(artCsv: string[][], anaCsv: string[][], artFile: string,
       validateInternalAnalyses(articoli, analisi)
       const analysed=new Set(analisi.map(a=>a.codice_articolo_parent))
       for(const a of articoli){
-        if(a.origine===2 && analysed.has(a.codice_articolo) && !a.note.startsWith('[GII:ANALISI]'))a.note='[GII:ANALISI]'+(a.note?' '+a.note:'')
-        if(a.origine===2 && a.note.startsWith('[GII:ANALISI]')&&!analysed.has(a.codice_articolo))a.attivo='0'
+        if(analysed.has(a.codice_articolo) && !a.note.startsWith('[GII:ANALISI]'))a.note='[GII:ANALISI]'+(a.note?' '+a.note:'')
+        if(a.note.startsWith('[GII:ANALISI]')&&!analysed.has(a.codice_articolo))a.attivo='0'
       }
     }
     return { articoli, analisi, artFile, anaFile, year: expectedYear, typeCode }
@@ -1015,12 +1249,11 @@ function parsePriceRows(artCsv: string[][], anaCsv: string[][], artFile: string,
       codice_articolo: codice,
       descrizione,
       um: trimText(r[5]),
-      prezzo: round(num(String(r[10] || '').replace(/\./g, '').replace(',', '.')), 4),
+      ...costs!(r,codice),
       famiglia,
       capitolo,
       sottocapitolo,
       progressivo_articolo: progressivoFromCode(codice),
-      note: '',
       attivo: '1'
     }
   }).filter((r) => !!r.codice_articolo && !!r.descrizione)
@@ -1048,8 +1281,8 @@ function parsePriceRows(artCsv: string[][], anaCsv: string[][], artFile: string,
       descrizione_elemento: trimText(art?.descrizione || ''),
       um: trimText(art?.um || ''),
       quantita: num(String(r[2] || '').replace(/\./g, '').replace(',', '.')),
-      prezzo_unitario: round(num(String(r[3] || '').replace(/\./g, '').replace(',', '.')), 4),
-      importo: round(num(String(r[4] || '').replace(/\./g, '').replace(',', '.')), 4),
+      prezzo_unitario: officialNumber(r[3], `prezzo_unitario ${codiceParent} / ${codiceElemento}`),
+      importo: officialNumber(r[4], `importo ${codiceParent} / ${codiceElemento}`),
       note: ''
     }
   }).filter((r) => !!r.codice_articolo_parent && !!r.codice_elemento)
@@ -1061,7 +1294,7 @@ async function textLengthWarnings(url: string, rows: Array<Record<string, any>>,
   const fields = getFieldMap(await getLayer(url))
   const warnings: string[] = []
   const required = label === 'Articoli' ? ['codice_articolo','descrizione','um','prezzo','famiglia','capitolo','sottocapitolo','progressivo_articolo','note','attivo'] : ['codice_articolo_parent','ordine_riga','categoria','codice_elemento','descrizione_elemento','um','quantita','prezzo_unitario','importo','note']
-  for (const name of [...required, 'objectid_import', 'anno_prezzario', ...(label === 'Articoli' && rows.some(r => CONTRACT_FIELDS.some(k => Object.prototype.hasOwnProperty.call(r, k))) ? [...CONTRACT_FIELDS, 'origine'] : [])]) {
+  for (const name of [...required, 'objectid_import', 'anno_prezzario', ...(label === 'Articoli' && rows.some(r => CONTRACT_FIELDS.some(k => Object.prototype.hasOwnProperty.call(r, k))) ? CONTRACT_FIELDS : [])]) {
     if (!fields[name]) warnings.push(`${label}: campo mancante ${name}.`)
   }
   for (const [name, field] of Object.entries(fields)) {
@@ -1139,6 +1372,42 @@ function PriceConfirmationPopup ({ confirmation, onClose, id }: { confirmation: 
       </div>
     </div>, document.body)
 }
+type ImportFeedback = { title: string; text: string; kind: 'success' | 'error' | 'warning' | 'info' }
+
+type PriceFeedbackOperation = 'import' | 'delete'
+function ImportFeedbackPopup({ title, progress, result, onClose, id, operation }: { title: string; progress: string; result: ImportFeedback | null; onClose: () => void; id: string; operation: PriceFeedbackOperation }) {
+  const deleting = operation === 'delete'
+  const dialogRef = React.useRef<HTMLDivElement | null>(null)
+  const closeRef = React.useRef<HTMLButtonElement | null>(null)
+  React.useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null
+    dialogRef.current?.focus()
+    return () => { if (previous?.isConnected && !(previous as HTMLButtonElement).disabled) previous.focus() }
+  }, [])
+  React.useEffect(() => { if (result) closeRef.current?.focus() }, [result])
+  const match = progress.match(/(\d+)\s*\/\s*(\d+)/)
+  const total = match ? Number(match[2]) : 0
+  const percent = total > 0 && match ? Math.min(100, Math.round(Number(match[1]) / total * 100)) : null
+  return createPortal(
+    <div className='gpw-confirm-backdrop' onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()} onWheel={e => e.stopPropagation()}>
+      <div ref={dialogRef} tabIndex={-1} role='dialog' aria-modal='true' aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} className='gpw-confirm-modal gpw-feedback-modal'
+        onKeyDown={e => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); if (result && e.key === 'Escape') onClose(); else if (result) closeRef.current?.focus() } }}>
+        <div className={`gpw-confirm-head gpw-feedback-head ${result ? `gpw-feedback-${result.kind}` : ''}`} id={`${id}-title`}>{result?.title || (deleting ? 'Eliminazione prezzario' : 'Caricamento prezzario')}</div>
+        <div className='gpw-confirm-body' id={`${id}-body`}>
+          <div className='gpw-feedback-label'>{title}</div>
+          {result ? <div role='status' style={{whiteSpace:'pre-line'}}>{result.text}</div> : <>
+            <div role='status' aria-live='polite'>{progress || (deleting ? 'Preparazione dell’eliminazione…' : 'Preparazione del caricamento…')}</div>
+            <div className='gpw-progress-track' role='progressbar' aria-label='Avanzamento della fase corrente' aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent === null ? undefined : percent}>
+              <div className={percent === null ? 'gpw-progress-indeterminate' : 'gpw-progress-fill'} style={percent === null ? undefined : {width:`${percent}%`}} />
+            </div>
+            {percent !== null && <div className='gpw-progress-caption'>{percent}% della fase corrente</div>}
+            <div className='gpw-feedback-hint'>{deleting ? 'Non chiudere né aggiornare la pagina durante l’eliminazione.' : 'Non chiudere né aggiornare la pagina durante il caricamento.'}</div>
+          </>}
+        </div>
+        {result && <div className='gpw-confirm-actions'><button type='button' ref={closeRef} className='gpw-feedback-close' onClick={onClose}>Chiudi</button></div>}
+      </div>
+    </div>, document.body)
+}
 
 const styles = `
 .gpw { font-size: 13px; padding: 12px; height: 100%; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; }
@@ -1200,12 +1469,26 @@ const styles = `
 .gpw-confirm-danger { background:#c00; color:#fff; }
 .gpw-confirm-danger:hover { background:#a00000; }
 .gpw-confirm-actions button:focus-visible { outline:2px solid #1F4E79; outline-offset:2px; }
+.gpw-feedback-modal { border-color:#c5d9f1; }
+.gpw-feedback-head { background:#1F4E79; }
+.gpw-feedback-error { background:#c00; }
+.gpw-feedback-warning { background:#946000; }
+.gpw-feedback-label { font-weight:700; color:#1F4E79; margin-bottom:12px; }
+.gpw-progress-track { height:10px; background:#e0eaf4; border-radius:5px; overflow:hidden; position:relative; margin:14px 0 6px; }
+.gpw-progress-fill { height:100%; background:#1F4E79; transition:width .18s ease; }
+.gpw-progress-indeterminate { position:absolute; height:100%; width:35%; background:#1F4E79; animation:gpw-progress-motion 1.4s ease-in-out infinite; }
+@keyframes gpw-progress-motion { from { left:-35%; } to { left:100%; } }
+@media (prefers-reduced-motion:reduce) { .gpw-progress-indeterminate { animation:none; left:32%; } .gpw-progress-fill { transition:none; } }
+.gpw-progress-caption { text-align:right; font-size:12px; color:#475569; }
+.gpw-feedback-hint { margin-top:12px; font-size:13px; color:#475569; }
+.gpw-feedback-close { background:#1F4E79; color:white; border:0; border-radius:5px; padding:7px 18px; font-size:15px; font-weight:700; cursor:pointer; }
+.gpw-feedback-close:hover { background:#163d60; }
 `
 
 export default function Widget(props: AllWidgetProps<IMConfig>) {
   const cfg: any = props.config || {}
   const importUrl = String(cfg.importUrl || '').trim()
-  const title = String(cfg.title || 'GII - Caricatore Prezzari')
+  const title = String(cfg.title || 'Caricamento prezzari')
   const titleColor = String(cfg.titleColor || '#1F4E79')
   const titleFontSize = Number(cfg.titleFontSize || 15)
   const sectionTitleColor = String(cfg.sectionTitleColor || '#1F4E79')
@@ -1232,6 +1515,10 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const [descrizione, setDescrizione] = React.useState('')
   const [activateAfterImport, setActivateAfterImport] = React.useState(true)
   const [progress, setProgress] = React.useState('')
+  const [feedbackOperation, setFeedbackOperation] = React.useState<PriceFeedbackOperation>('import')
+  const [importFeedbackTitle, setImportFeedbackTitle] = React.useState('')
+  const [importFeedback, setImportFeedback] = React.useState<ImportFeedback | null>(null)
+  const importRunning = React.useRef(false)
   const [exportRow, setExportRow] = React.useState<ImportRow | null>(null)
   const [confirmation, setConfirmation] = React.useState<PriceConfirmation | null>(null)
   const confirmationResolver = React.useRef<((accepted: PriceChoice) => void) | null>(null)
@@ -1264,20 +1551,79 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   }, [])
   React.useEffect(() => { if (!msg || !msg.ok) return; const t = window.setTimeout(() => setMsg(null), 7000); return () => window.clearTimeout(t) }, [msg])
 
-  const load = React.useCallback(async () => {
-    if (!importUrl) { setRows([]); return }
+  const loadSequence = React.useRef(0)
+  const regionaleArticoliUrl = String(cfg.regionaleArticoliUrl || '').trim()
+  const regionaleAnalisiUrl = String(cfg.regionaleAnalisiUrl || '').trim()
+  const internoArticoliUrl = String(cfg.internoArticoliUrl || '').trim()
+  const internoAnalisiUrl = String(cfg.internoAnalisiUrl || '').trim()
+  const load = React.useCallback(async (notify = false) => {
+    const seq = ++loadSequence.current
+    // Notificare solo una modifica, non una semplice lettura: evita cicli tra widget.
+    if (notify) {
+      try { window.dispatchEvent(new CustomEvent('gii:prezzari-updated', { detail: { sourceWidgetId: props.id } })) } catch {}
+    }
+    if (!importUrl) { setRows([]); setLoading(false); return }
     setLoading(true)
     try {
-      const rr = await queryRows(importUrl, '1=1', 'anno_prezzario DESC, OBJECTID DESC')
-      setRows(rr as any)
-      try{window.dispatchEvent(new CustomEvent('gii:prezzari-updated'))}catch{}
+      const rr = await queryRows(importUrl, '1=1', 'anno_prezzario DESC, OBJECTID DESC') as ImportRow[]
+      const count = async (url: string, year: number) => {
+        const fl = await getLayer(url)
+        const q = fl.createQuery()
+        q.where = `anno_prezzario = ${year}`
+        const n = await fl.queryFeatureCount(q)
+        if (!Number.isSafeInteger(n) || n < 0) throw new Error('Conteggio non valido.')
+        return n
+      }
+      let countFailed = false
+      // Conteggi reali per annualità, senza scaricare gli articoli o le analisi.
+      const updated = await Promise.all(rr.map(async r => {
+        const year = Number(r.anno_prezzario), type = trimText(r.tipo_prezzario)
+        if (!Number.isInteger(year) || year < 2000 || year > 2099 || !['1', '2'].includes(type)) return r
+        try {
+          const [articoli, analisi] = await Promise.all([
+            count(type === '2' ? internoArticoliUrl : regionaleArticoliUrl, year),
+            count(type === '2' ? internoAnalisiUrl : regionaleAnalisiUrl, year)
+          ])
+          return { ...r, articoli_importati: articoli, analisi_importate: analisi }
+        } catch { countFailed = true; return r }
+      }))
+      if (seq !== loadSequence.current) return
+      setRows(updated)
+      if (countFailed) setMsg({ text: 'Impossibile verificare alcuni conteggi effettivi. Per tali annualità sono mostrati i valori del registro.', ok: false })
     } catch (e: any) {
-      setMsg({ text: 'Errore caricamento: ' + (e?.message ?? e), ok: false })
+      if (seq === loadSequence.current) setMsg({ text: 'Errore caricamento: ' + (e?.message ?? e), ok: false })
+    } finally {
+      if (seq === loadSequence.current) setLoading(false)
     }
-    setLoading(false)
-  }, [importUrl])
+  }, [importUrl, props.id, regionaleArticoliUrl, regionaleAnalisiUrl, internoArticoliUrl, internoAnalisiUrl])
 
-  React.useEffect(() => { void load() }, [load])
+  React.useEffect(() => {
+    if (!isRitOrAdmin) return
+    // La pagina Prezzari è page_26 nel config dell'app GII.
+    const currentPage = () => String(getAppStore()?.getState?.()?.appRuntimeInfo?.currentPageId || '')
+    const isHere = () => { const page = currentPage(); return !page || page === 'page_26' }
+    let lastPage = currentPage()
+    if (isHere()) void load()
+    const onPageChange = () => {
+      const page = currentPage()
+      if (page === lastPage) return
+      lastPage = page
+      if (isHere()) void load()
+    }
+    const onPricesUpdated = (e: Event) => {
+      if ((e as CustomEvent)?.detail?.sourceWidgetId === props.id) return
+      if (isHere()) void load()
+    }
+    const unsubscribe = getAppStore()?.subscribe?.(onPageChange)
+    window.addEventListener('hashchange', onPageChange)
+    window.addEventListener('gii:prezzari-updated', onPricesUpdated)
+    return () => {
+      ++loadSequence.current
+      unsubscribe?.()
+      window.removeEventListener('hashchange', onPageChange)
+      window.removeEventListener('gii:prezzari-updated', onPricesUpdated)
+    }
+  }, [load, props.id, isRitOrAdmin])
 
   const applyFileDefaults = React.useCallback(async (selected: File | null) => {
     const seq = ++readSequence.current
@@ -1288,7 +1634,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     setReading(!!selected)
     if (!selected) return
     try {
-      const result = await parsePriceFile(selected)
+      const result = await parsePriceFile(selected,undefined,undefined,internoArticoliUrl)
       if (seq !== readSequence.current) return
       if (!result.articoli.length || (result.typeCode === '1' && !result.analisi.length)) throw new Error('Prezzario vuoto o privo delle analisi richieste.')
       setParsed(result)
@@ -1315,7 +1661,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
   const onImport = async () => {
     if (!importUrl) { setMsg({ text: 'Configura l\'URL della tabella dei caricamenti dei prezzari.', ok: false }); return }
-    if (saving || reading || !parsed || !isRitOrAdmin) return
+    if (importRunning.current || saving || reading || !parsed || !isRitOrAdmin) return
     const year = parsed.year
     const desc = trimText(descrizione)
     if (!file) { setMsg({ text: 'Seleziona un file da caricare.', ok: false }); return }
@@ -1328,6 +1674,12 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
     if (normalizeUrl(articoliUrl) === normalizeUrl(analisiUrl) || ([articoliUrl, analisiUrl].some(u => Object.values(urlsByType(cfg, typeCode === '2' ? '1' : '2')).some(v => normalizeUrl(u) === normalizeUrl(v))))) { setMsg({ text: 'Le tabelle dei due prezzari devono essere distinte.', ok: false }); return }
     let createdImportId = 0
+    const cascadeJournal:CascadeJournal=[]
+    importRunning.current = true
+    setFeedbackOperation('import')
+    setImportFeedbackTitle(`Prezzario ${importTypeLabel(typeCode).toLowerCase()} ${year}`)
+    setImportFeedback(null)
+    const finish = (title: string, text: string, kind: ImportFeedback['kind'] = 'success') => setImportFeedback({title,text,kind})
     setMsg(null)
     setSaving(true)
     setProgress('Verifica prezzario…')
@@ -1339,6 +1691,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
         ...await textLengthWarnings(analisiUrl, parsed.analisi, 'Analisi')
       ]
       if (lengthWarnings.length) throw new Error('Schema di destinazione non conforme. Nessun testo verrà troncato. ' + lengthWarnings.join(' '))
+      setProgress('Verifica annualità esistenti…')
       const allRows = importUrl ? await queryRows(importUrl, '1=1', 'anno_prezzario DESC, OBJECTID DESC') : []
       const sameYear = (allRows as ImportRow[]).filter((r) => trimText(r.tipo_prezzario) === typeCode && num(r.anno_prezzario) === year)
       if (typeCode === '2' && sameYear.length) {
@@ -1346,20 +1699,31 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
         const meta = sameYear[0], id = Number(meta.objectid), where = `anno_prezzario = ${year}`
         const artFields = [...EXPORT_ART_FIELDS, 'progressivo_articolo', 'objectid_import', 'anno_prezzario', ...CONTRACT_FIELDS, ...INTERNAL_EXTRA_FIELDS]
         const anaFields = [...EXPORT_ANA_FIELDS, 'categoria', 'note', 'objectid_import', 'anno_prezzario']
-        const existing = await readExportRows(articoliUrl, where, artFields, 'Articoli esistenti', () => {})
+        setProgress('Verifica voci esistenti…')
+        const existing = await readExportRows(articoliUrl, where, artFields, 'Articoli esistenti', (d,t) => setProgress(`Verifica voci esistenti ${d}/${t}…`))
         const initialPlan=planInternalImport(existing,parsed,true)
         const {byCode,duplicates:duplicate}=initialPlan
         let choice: PriceChoice = true
         if (duplicate.length) {
-          choice = await requestConfirmation({ title:'Voci duplicate', message:`Il file contiene ${parsed.articoli.length} articoli, di cui ${duplicate.length} già presenti e ${parsed.articoli.length-duplicate.length} nuovi.\n\nSostituisci: aggiorna le voci duplicate e le relative analisi. Mantieni: esclude dal caricamento le voci duplicate e le relative analisi. Le altre voci rimangono inalterate.\n\n${duplicate.map(a => { const old = byCode.get(a.codice_articolo.toUpperCase()); return `${a.codice_articolo} — ${a.descrizione}\nEsistente: € ${old.prezzo} | File: € ${a.prezzo}` }).join('\n\n')}`, action:'Sostituisci voci esistenti', alternate:'Mantieni voci esistenti' })
-          if (choice === false) return
+          choice = await requestConfirmation({ title:'Voci duplicate', message:`Il file contiene ${parsed.articoli.length} articoli, di cui ${duplicate.length} già presenti e ${parsed.articoli.length-duplicate.length} nuovi.\n\nSostituisci: aggiorna le voci duplicate e le relative analisi. Mantieni: esclude dal caricamento le voci duplicate e le relative analisi. Le altre voci rimangono inalterate.\n\n${duplicate.map(a => { const old = byCode.get(a.codice_articolo.toUpperCase()); return `${a.codice_articolo} — ${a.descrizione}\nEsistente: ${priceLabel(old.prezzo)} | File: ${priceLabel(a.prezzo)}` }).join('\n\n')}`, action:'Sostituisci voci esistenti', alternate:'Mantieni voci esistenti' })
+          if (choice === false) { finish('Caricamento annullato', 'Nessuna modifica effettuata.', 'info'); return }
         }
         const {accepted,replacementCodes,analyses}=planInternalImport(existing,parsed,choice)
-        if (!accepted.length) { setMsg({ text:'Nessuna nuova voce da caricare. Le voci esistenti sono state mantenute.',ok:true }); clearSelectedFile(); return }
-        const allAnalyses = await readExportRows(analisiUrl, '1=1', anaFields, 'Analisi esistenti', () => {})
+        const available=await cbsm.importCatalog(articoliUrl,getLayer,parsed.additions||[])
+        cbsm.checkArticles([[],...accepted.map(a=>[a.codice_articolo,a.famiglia,a.capitolo,a.sottocapitolo])],available,existing,EXPORT_FAMILY_NAMES)
+        if (!accepted.length && parsed.additions?.length) {
+          await cbsm.registry(articoliUrl,getLayer,parsed.additions)
+          window.dispatchEvent(new CustomEvent('gii:prezzari-updated',{detail:{sourceWidgetId:props.id}}))
+        }
+        if (!accepted.length) { finish('Caricamento concluso', `Nessuna nuova voce da caricare.\nVoci inserite: 0\nVoci sostituite: 0\nVoci mantenute: ${duplicate.length}\nNessuna modifica al prezzario.`, 'info'); clearSelectedFile(); return }
+        setProgress('Verifica analisi esistenti…')
+        const allAnalyses = await readExportRows(analisiUrl, '1=1', anaFields, 'Analisi esistenti', (d,t) => setProgress(`Verifica analisi esistenti ${d}/${t}…`))
         const oldAnalyses = allAnalyses.filter(a=>replacementCodes.has(a.codice_articolo_parent))
-        validateCombinedAnalysisGraph([...allAnalyses.filter(a=>!replacementCodes.has(a.codice_articolo_parent)),...analyses])
+        const cascade = await prepareImportCascade(cfg,typeCode,accepted,analyses,[],setProgress,allAnalyses)
         const oldArticles = [...replacementCodes].map(code=>byCode.get(code.toUpperCase()))
+        cbsm.checkArticles([[],...accepted.map(a=>[a.codice_articolo,a.famiglia,a.capitolo,a.sottocapitolo])],await cbsm.importCatalog(articoliUrl,getLayer,parsed.additions||[]),existing,EXPORT_FAMILY_NAMES)
+        if(parsed.additions?.length)await cbsm.registry(articoliUrl,getLayer,parsed.additions)
+        setProgress('Controllo dei dati prima del salvataggio…')
         const beforeArt = new Set(await queryAllObjectIds(articoliUrl,where)), beforeAna = new Set(await queryAllObjectIds(analisiUrl,where))
         const artOid = String((await getLayer(articoliUrl)).objectIdField || 'OBJECTID'), anaOid = String((await getLayer(analisiUrl)).objectIdField || 'OBJECTID')
         const attrs = (a:any) => ({...a, anno_prezzario:year,objectid_import:id})
@@ -1368,22 +1732,46 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
         let oldDeleted = false, committed = false
         if(beforeArt.size!==existing.length || existing.some(a=>!beforeArt.has(Number(a[artOid]))) || beforeAna.size!==allAnalyses.filter(a=>Number(a.anno_prezzario)===year).length)throw new Error('Dati cambiati durante la verifica. Ripetere il caricamento.')
         try {
-          setProgress('Accodamento nuove voci…')
-          await addTracked(articoliUrl, accepted.filter(a=>!replacementCodes.has(a.codice_articolo)).map(attrs),addedArt,'Articoli', (d,t)=>setProgress(`Accodamento articoli ${d}/${t}…`))
-          await updateRows(articoliUrl, accepted.filter(a=>replacementCodes.has(a.codice_articolo)).map(a=>({...attrs(a),[artOid]:byCode.get(a.codice_articolo.toUpperCase())[artOid]})))
-          await addTracked(analisiUrl, analyses.map(attrs),addedAna,'Analisi', (d,t)=>setProgress(`Caricamento analisi ${d}/${t}…`))
+          const newArticles = cascade.incomingArt.filter(a=>!replacementCodes.has(a.codice_articolo))
+          if (newArticles.length) {
+            setProgress(`Accodamento articoli 0/${newArticles.length}…`)
+            await addTracked(articoliUrl, newArticles.map(attrs),addedArt,'Articoli', (d,t)=>setProgress(`Accodamento articoli ${d}/${t}…`))
+          }
+          if (replacementCodes.size) {
+            setProgress(`Sostituzione articoli 0/${replacementCodes.size}…`)
+            await updateRows(articoliUrl, cascade.incomingArt.filter(a=>replacementCodes.has(a.codice_articolo)).map(a=>({...attrs(a),[artOid]:byCode.get(a.codice_articolo.toUpperCase())[artOid]})), (d,t)=>setProgress(`Sostituzione articoli ${d}/${t}…`))
+          }
+          if (analyses.length) {
+            setProgress(`Caricamento analisi 0/${analyses.length}…`)
+            await addTracked(analisiUrl, cascade.incomingLines.map(attrs),addedAna,'Analisi', (d,t)=>setProgress(`Caricamento analisi ${d}/${t}…`))
+          }
           oldDeleted = true
-          await deleteObjectIds(analisiUrl,oldAnalyses.map(a=>Number(a[anaOid])))
+          if (oldAnalyses.length) {
+            setProgress(`Rimozione analisi precedenti 0/${oldAnalyses.length}…`)
+            await deleteObjectIds(analisiUrl,oldAnalyses.map(a=>Number(a[anaOid])), (d,t)=>setProgress(`Rimozione analisi precedenti ${d}/${t}…`))
+          }
+          setProgress('Verifica dei conteggi finali…')
           const counts = await Promise.all([queryAllObjectIds(articoliUrl,where),queryAllObjectIds(analisiUrl,where)])
           if (counts[0].length !== beforeArt.size + accepted.length - replacementCodes.size || counts[1].length !== beforeAna.size + analyses.length - oldAnalyses.length) throw new Error('Conteggi finali non conformi.')
-          await updateRows(importUrl,[{OBJECTID:id,descrizione_import:desc,file_origine:file.name,file_articoli:parsed.artFile,file_analisi:parsed.anaFile,data_import:Date.now(),articoli_importati:counts[0].length,analisi_importate:counts[1].length}])
+          await applyImportCascade(cascade,cascadeJournal,setProgress)
+          setProgress('Aggiornamento del registro del prezzario…')
+          const metaOid=String((await getLayer(importUrl)).objectIdField||'OBJECTID')
+          const metadata={[metaOid]:id,descrizione_import:desc,file_origine:file.name,file_articoli:parsed.artFile,file_analisi:parsed.anaFile,data_import:Date.now(),articoli_importati:counts[0].length,analisi_importate:counts[1].length}
+          cascadeJournal.push({url:importUrl,rows:[{...Object.fromEntries(Object.keys(metadata).map(k=>[k,(meta as any)[k]??null])),[metaOid]:id}]})
+          await updateRows(importUrl,[metadata])
           committed = true
-          if (activateAfterImport) await setOnlyOneActiveForType(importUrl,allRows as ImportRow[],typeCode,id)
-          await load(); clearSelectedFile()
-          setMsg({text:`Caricamento completato: ${accepted.length-replacementCodes.size} nuove voci, ${replacementCodes.size} sostituite, ${duplicate.length-replacementCodes.size} mantenute. Totale: ${counts[0].length} articoli e ${counts[1].length} righe di analisi.`,ok:true})
+          cascadeJournal.length=0
+          if (activateAfterImport) { setProgress('Attivazione prezzario…'); await setOnlyOneActiveForType(importUrl,allRows as ImportRow[],typeCode,id) }
+          setProgress('Aggiornamento elenco prezzari…')
+          await load(true); clearSelectedFile()
+          finish(cascade.changedUnits.length?'Caricamento completato con avviso':'Caricamento completato', `Voci inserite: ${accepted.length-replacementCodes.size}\nVoci sostituite: ${replacementCodes.size}\nVoci mantenute: ${duplicate.length-replacementCodes.size}\n\nTotale prezzario: ${counts[0].length} articoli e ${counts[1].length} righe di analisi.${cascadeFeedback(cascade)}`,cascade.changedUnits.length?'warning':'success')
         } catch(e:any) {
           if (committed) throw new Error('Voci caricate; errore nella fase finale: '+(e?.message ?? e))
           try {
+            setProgress('Errore di caricamento: ripristino dei dati precedenti…')
+            // Ripristinare anche le dipendenze di altre annualità.
+            let cascadeRestoreError = ''
+            try{await rollbackImportCascade(cascadeJournal)}catch(restore:any){cascadeRestoreError=String(restore?.message??restore);cascadeJournal.length=0}
             // Non cancellare record eventualmente inseriti da altri utenti.
             await deleteObjectIds(analisiUrl,addedAna)
             await deleteObjectIds(articoliUrl,addedArt)
@@ -1391,6 +1779,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
             if (oldDeleted) { const still = new Set(await queryAllObjectIds(analisiUrl,where)); await addTracked(analisiUrl,oldAnalyses.filter(a=>!still.has(Number(a[anaOid]))).map(a=>strip(a,anaOid)),[],'Ripristino analisi') }
             const restored = await Promise.all([queryAllObjectIds(articoliUrl,where),queryAllObjectIds(analisiUrl,where)])
             if(restored[0].length!==beforeArt.size || restored[1].length!==beforeAna.size)throw new Error('Conteggi di ripristino non conformi: verificare eventuali scritture prive di risposta dal servizio.')
+            if(cascadeRestoreError)throw new Error(cascadeRestoreError)
           } catch(restore:any) { throw new Error(`Caricamento non riuscito; ripristino incompleto: ${restore?.message ?? restore}. Errore originale: ${e?.message ?? e}`) }
           throw e
         }
@@ -1401,11 +1790,16 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
           title: 'Conferma sostituzione',
           message: `Esiste già un prezzario ${importTypeLabel(typeCode).toLowerCase()} per l'anno ${year}. Sostituirlo?\n\nLa versione precedente sarà eliminata dopo il completamento del nuovo caricamento.`,
           action: 'Sostituisci'
-        })) return
+        })) { finish('Caricamento annullato', 'Nessuna modifica effettuata.', 'info'); return }
       }
 
+      setProgress('Verifica preliminare dei dati…')
       if (typeCode === '2' && (await queryAllObjectIds(articoliUrl, `anno_prezzario = ${year}`)).length) throw new Error('Esistono voci interne senza registrazione annuale. Verificare i dati prima del caricamento.')
-      if(typeCode==='2'){const rows=await readExportRows(analisiUrl,'1=1',['codice_articolo_parent','codice_elemento'],'Controllo analisi',()=>{});validateCombinedAnalysisGraph([...rows,...parsed.analisi])}
+      const cascade = await prepareImportCascade(cfg,typeCode,parsed.articoli,parsed.analisi,typeCode==='1'?sameYear.map(r=>Number(r.objectid)):[],setProgress)
+      if(typeCode==='2'){
+        cbsm.checkArticles([[],...parsed.articoli.map(a=>[a.codice_articolo,a.famiglia,a.capitolo,a.sottocapitolo])],await cbsm.importCatalog(articoliUrl,getLayer,parsed.additions||[]),[],EXPORT_FAMILY_NAMES)
+        if(parsed.additions?.length)await cbsm.registry(articoliUrl,getLayer,parsed.additions)
+      }
       setProgress('Registrazione prezzario…')
       createdImportId = await addFeatureAndReturnObjectId(importUrl, {
         tipo_prezzario: typeCode,
@@ -1423,18 +1817,26 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
       })
 
       setProgress(`Caricamento articoli 0/${parsed.articoli.length}…`)
-      await addInChunks(articoliUrl, parsed.articoli.map((r) => ({ ...r, objectid_import: createdImportId, anno_prezzario: String(year) })), 'Articolo prezzario', (done, total) => setProgress(`Caricamento articoli ${done}/${total}…`))
+      await addInChunks(articoliUrl, cascade.incomingArt.map((r) => ({ ...r, objectid_import: createdImportId, anno_prezzario: String(year) })), 'Articolo prezzario', (done, total) => setProgress(`Caricamento articoli ${done}/${total}…`))
 
       setProgress(`Caricamento analisi 0/${parsed.analisi.length}…`)
-      await addInChunks(analisiUrl, parsed.analisi.map((r) => ({ ...r, objectid_import: createdImportId, anno_prezzario: String(year) })), 'Analisi prezzario', (done, total) => setProgress(`Caricamento analisi ${done}/${total}…`), 100)
+      await addInChunks(analisiUrl, cascade.incomingLines.map((r) => ({ ...r, objectid_import: createdImportId, anno_prezzario: String(year) })), 'Analisi prezzario', (done, total) => setProgress(`Caricamento analisi ${done}/${total}…`), 100)
 
+      setProgress('Verifica dei conteggi finali…')
       const [artIds, anaIds] = await Promise.all([queryAllObjectIds(articoliUrl, `objectid_import = ${createdImportId}`), queryAllObjectIds(analisiUrl, `objectid_import = ${createdImportId}`)])
       if (artIds.length !== parsed.articoli.length || anaIds.length !== parsed.analisi.length) throw new Error(`Numero di record salvati non conforme: ${artIds.length} articoli, ${anaIds.length} analisi.`)
+      await applyImportCascade(cascade,cascadeJournal,setProgress)
       const refreshed = await queryRows(importUrl, '1=1', 'anno_prezzario DESC, OBJECTID DESC') as ImportRow[]
-      if (activateAfterImport) await setOnlyOneActiveForType(importUrl, refreshed, typeCode, createdImportId)
+      if (activateAfterImport) {
+        setProgress('Attivazione prezzario…')
+        const oidField=String((await getLayer(importUrl)).objectIdField||'OBJECTID')
+        cascadeJournal.push({url:importUrl,rows:refreshed.filter(r=>trimText(r.tipo_prezzario)===typeCode).map(r=>({[oidField]:r.objectid,attivo:r.attivo,stato_import:r.stato_import??null}))})
+        await setOnlyOneActiveForType(importUrl, refreshed, typeCode, createdImportId)
+      }
       // Non cancellare l'import precedente prima del completamento di quello nuovo.
       // Dopo il completamento, un errore di pulizia non deve eliminare il nuovo import.
       createdImportId = 0
+      cascadeJournal.length=0
       let cleanupWarning = ''
       if (sameYear.length) {
         setProgress('Eliminazione versione precedente…')
@@ -1442,22 +1844,27 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
           for (const row of sameYear) await cleanupImportRow(importUrl, row, cfg)
         } catch (e: any) { cleanupWarning = ' Attenzione: eliminazione della versione precedente non completata: ' + (e?.message ?? e) }
       }
-      await load()
-      setMsg({ text: `Caricamento completato: ${parsed.articoli.length} articoli e ${parsed.analisi.length} righe di analisi.${cleanupWarning}`, ok: !cleanupWarning })
+      setProgress('Aggiornamento elenco prezzari…')
+      await load(true)
+      finish(cleanupWarning || cascade.changedUnits.length ? 'Caricamento completato con avviso' : 'Caricamento completato', `Articoli caricati: ${artIds.length}\nRighe di analisi caricate: ${anaIds.length}${cascadeFeedback(cascade)}${cleanupWarning ? '\n\n'+cleanupWarning : ''}`, cleanupWarning || cascade.changedUnits.length ? 'warning' : 'success')
       clearSelectedFile()
       setProgress('')
     } catch (e: any) {
+      let restoreWarning=''
+      if(cascadeJournal.length){setProgress('Ripristino delle analisi collegate…');try{await rollbackImportCascade(cascadeJournal)}catch(restore:any){restoreWarning=' '+String(restore?.message??restore)}}
       try {
         if (createdImportId) {
+          setProgress('Errore di caricamento: pulizia dei dati parziali…')
           const row = { objectid: createdImportId, tipo_prezzario: typeCode } as ImportRow
           await cleanupImportRow(importUrl, row, cfg)
         }
       } catch (cleanupError: any) {
-        setMsg({ text: 'Errore durante il caricamento: ' + (e?.message ?? e) + '. Pulizia dei dati del caricamento incompleta: ' + (cleanupError?.message ?? cleanupError), ok: false })
+        finish('Caricamento non riuscito', String(e?.message ?? e) + restoreWarning + '. Pulizia dei dati del caricamento incompleta: ' + (cleanupError?.message ?? cleanupError), 'error')
         return
       }
-      setMsg({ text: 'Errore durante il caricamento: ' + (e?.message ?? e), ok: false })
+      finish('Errore durante il caricamento', String(e?.message ?? e)+restoreWarning, 'error')
     } finally {
+      importRunning.current = false
       setSaving(false)
       setProgress('')
     }
@@ -1474,20 +1881,26 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     const where = `anno_prezzario = ${year}`
     try {
       setProgress('Esportazione: lettura articoli…')
-      const art = await readExportRows(articoliUrl, where, [...EXPORT_ART_FIELDS, ...(type === '2' ? [...CONTRACT_FIELDS,...INTERNAL_EXTRA_FIELDS] : [])], 'Articoli', (done, total) => setProgress(`Esportazione articoli ${done}/${total}…`))
+      let art = await readExportRows(articoliUrl, where, [...EXPORT_ART_FIELDS, ...(type === '2' ? [...CONTRACT_FIELDS,...INTERNAL_EXTRA_FIELDS] : ['note'])], 'Articoli', (done, total) => setProgress(`Esportazione articoli ${done}/${total}…`))
       const ana = await readExportRows(analisiUrl, where, [...EXPORT_ANA_FIELDS,...(type === '2' ? ['categoria','note'] : [])], 'Analisi', (done, total) => setProgress(`Esportazione analisi ${done}/${total}…`))
       if (!art.length) throw new Error('Nessun articolo associato al prezzario selezionato.')
       if(new Set(art.map(a=>String(a.codice_articolo).toUpperCase())).size!==art.length)throw new Error('Sono presenti codici duplicati nell’annualità. Verificare i dati prima dell’esportazione.')
+      if(type==='2')art=markAnalysedArticles(art,ana)
       setProgress('Esportazione: creazione file…')
-      const blob = format === 'xlsx' ? buildPriceXlsx(year, type, art, ana) : buildExportZip(year, art, ana, type)
+      const catalog = type==='2' && format==='xlsx' ? await cbsm.registry(internoArticoliUrl,getLayer) : []
+      const blob = format === 'xlsx' ? buildPriceXlsx(year, type, art, ana,catalog) : buildExportZip(year, art, ana, type)
       const name = `Prezzario_${type === '2' ? 'interno_CBSM' : 'regionale'}_${year}.${format}`
       // Controllo di reimportabilità col parser effettivo, prima di scaricare.
       // Se il listino è stato modificato o contiene riferimenti storici non validi,
       // consentire comunque di salvare la copia, indicando che richiede verifica.
       let warning = ''
       try {
-        const parsed = await parsePriceFile(new File([blob], name), year, type)
+        const parsed = await parsePriceFile(new File([blob], name), year, type,internoArticoliUrl,catalog,art)
         if (parsed.articoli.length !== art.length || parsed.analisi.length !== ana.length) throw new Error('Conteggi non coincidenti.')
+        if (type === '1') {
+          const original = new Map(art.map(a => [a.codice_articolo, Number(a.prezzo)] as const))
+          if (parsed.articoli.some(a => original.get(a.codice_articolo) !== a.prezzo)) throw new Error('Prezzi netti non coincidenti.')
+        }
         if (type === '2') {
           const byCode = new Map(parsed.articoli.map(a => [a.codice_articolo, a]))
           for (const a of art) {
@@ -1517,7 +1930,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
         await setOnlyOneActiveForType(importUrl, allRows, trimText(r.tipo_prezzario), r.objectid)
         setMsg({ text: `Prezzario ${importTypeLabel(r.tipo_prezzario).toLowerCase()} ${num(r.anno_prezzario)} attivato.`, ok: true })
       }
-      await load()
+      await load(true)
     } catch (e: any) {
       setMsg({ text: 'Errore: ' + (e?.message ?? e), ok: false })
     }
@@ -1526,29 +1939,87 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
   const onDelete = async (r: ImportRow) => {
     if (boolLike(r.attivo)) { setMsg({ text: 'Disattiva prima il prezzario attivo, poi eliminalo.', ok: false }); return }
-    if (saving || !isRitOrAdmin || confirmationResolver.current) return
+    if (importRunning.current || saving || !isRitOrAdmin || confirmationResolver.current) return
+    importRunning.current = true
+    let deletionStarted = false
+    setFeedbackOperation('delete')
+    setImportFeedbackTitle(`Prezzario ${importTypeLabel(r.tipo_prezzario).toLowerCase()} ${num(r.anno_prezzario)}`)
+    setImportFeedback(null)
+    setProgress('Verifica preliminare…')
     setSaving(true)
+    setMsg(null)
     try {
-      if (!await requestConfirmation({
-        title: 'Conferma eliminazione',
-        message: `Eliminare il prezzario ${importTypeLabel(r.tipo_prezzario).toLowerCase()} ${num(r.anno_prezzario)} e tutti i record collegati?\n\nL’operazione non può essere annullata.`,
-        action: 'Elimina'
-      })) return
-      setProgress('Eliminazione record collegati…')
       const type = trimText(r.tipo_prezzario), year = Number(r.anno_prezzario)
-      if (!Number.isInteger(year) || year < 2000 || year > 2099) throw new Error('Annualità non valida.')
+      if (!Number.isInteger(year) || year < 2000 || year > 2099 || !['1','2'].includes(type)) throw new Error('Tipo o annualità non validi.')
       const {articoliUrl,analisiUrl} = urlsByType(cfg,type)
-      const registrations = (await queryRows(importUrl, `anno_prezzario = ${year} AND tipo_prezzario = '${type}'`)) as ImportRow[]
-      if (registrations.some(x=>boolLike(x.attivo))) throw new Error('Disattivare prima il prezzario.')
-      const analisi = await deleteWhere(analisiUrl, `anno_prezzario = ${year}`)
-      const articoli = await deleteWhere(articoliUrl, `anno_prezzario = ${year}`)
-      await deleteObjectIds(importUrl,registrations.map(x=>Number(x.objectid)))
-      const deleted = {articoli,analisi,meta:registrations.length}
-      await load()
-      setMsg({ text: `Prezzario eliminato. Rimossi: ${deleted.articoli} articoli, ${deleted.analisi} analisi, ${deleted.meta} record di registrazione.`, ok: true })
+      if (!articoliUrl || !analisiUrl) throw new Error('Configurare le tabelle del prezzario.')
+      if (normalizeUrl(articoliUrl) === normalizeUrl(analisiUrl) || [articoliUrl,analisiUrl].some(u=>Object.values(urlsByType(cfg,type==='2'?'1':'2')).some(v=>normalizeUrl(u)===normalizeUrl(v)))) throw new Error('Le tabelle dei due prezzari devono essere distinte.')
+      const readRegistrations = async ():Promise<ImportRow[]> => {
+        const found = (await queryRows(importUrl, `anno_prezzario = ${year} AND tipo_prezzario = '${type}'`)) as ImportRow[]
+        if (!found.length) throw new Error('Prezzario non più presente.')
+        if (found.some(x=>boolLike(x.attivo))) throw new Error('Disattivare prima il prezzario.')
+        return found
+      }
+      setProgress('Verifica dipendenze…')
+      const beforeRegistrations = await readRegistrations()
+      const deps = await readDeleteDependencies(cfg,type,year,setProgress)
+      setProgress('')
+      const warning = deleteDependencyWarning(deps)
+      if (await requestConfirmation({
+        title: deps.lineCount ? 'Conferma eliminazione con dipendenze' : 'Conferma eliminazione',
+        message: `Eliminare il prezzario ${importTypeLabel(r.tipo_prezzario).toLowerCase()} ${year} e tutti i suoi articoli e le sue analisi?\n\n` + warning + 'L’operazione non può essere annullata.',
+        action: deps.lineCount ? 'Elimina comunque' : 'Elimina'
+      }) !== true) {
+        setImportFeedbackTitle('')
+        setImportFeedback(null)
+        return
+      }
+      // Rilettura prima di scrivere: se durante la conferma il listino o le
+      // dipendenze sono cambiati, richiedere una nuova conferma anziché procedere.
+      setProgress('Verifica finale dipendenze…')
+      const currentDeps = await readDeleteDependencies(cfg,type,year,setProgress)
+      const registrations = await readRegistrations()
+      const registrationKey = (items:ImportRow[])=>items.map(x=>Number(x.objectid)).sort((a,b)=>a-b).join(',')
+      if (currentDeps.signature !== deps.signature || registrationKey(registrations) !== registrationKey(beforeRegistrations)) throw new Error('Il prezzario o le dipendenze sono cambiati durante la conferma. Ripetere l’operazione.')
+      // Nessuna scrittura sulle analisi di listini superstiti o sulle note spese:
+      // conservano esattamente i valori acquisiti.
+      deletionStarted = true
+      const where = `anno_prezzario = ${year}`
+      setProgress('Eliminazione righe di analisi…')
+      const analisi = await deleteWhere(analisiUrl, where, (d,t)=>setProgress(`Eliminazione righe di analisi ${d}/${t}…`))
+      setProgress('Eliminazione articoli…')
+      const articoli = await deleteWhere(articoliUrl, where, (d,t)=>setProgress(`Eliminazione articoli ${d}/${t}…`))
+      setProgress('Verifica dati residui…')
+      const residual = await Promise.all([countRemainingRows(analisiUrl,where),countRemainingRows(articoliUrl,where)])
+      if (residual.some(n=>n>0)) throw new Error('Sono ancora presenti articoli o righe di analisi da eliminare.')
+      setProgress(`Eliminazione registrazioni 0/${registrations.length}…`)
+      await deleteObjectIds(importUrl,registrations.map(x=>Number(x.objectid)),(d,t)=>setProgress(`Eliminazione registrazioni ${d}/${t}…`))
+      setProgress('Verifica finale eliminazione…')
+      const remaining = await countRemainingRows(importUrl,`anno_prezzario = ${year} AND tipo_prezzario = '${type}'`)
+      if (remaining>0) throw new Error('Sono ancora presenti registrazioni del prezzario.')
+      setProgress('Aggiornamento elenco prezzari…')
+      await load(true)
+      setImportFeedback({
+        title:'Eliminazione completata',
+        kind:'success',
+        text:`Articoli rimossi: ${articoli}\nRighe di analisi rimosse: ${analisi}\nRegistrazioni rimosse: ${registrations.length}`
+          + (deps.lineCount ? `\n\nAnalisi interne conservate senza modifiche: ${deps.analysisCount}\nComponenti sorgente storicizzate: ${deps.lineCount}` : '')
+      })
     } catch (e: any) {
-      setMsg({ text: 'Errore: ' + (e?.message ?? e), ok: false })
+      // La cancellazione avviene a gruppi di record: non promettere un rollback
+      // se il servizio interrompe l'operazione dopo una o più scritture.
+      const detail = String(e?.message ?? e)
+      if (deletionStarted) {
+        setProgress('Aggiornamento elenco prezzari…')
+        try { await load(true) } catch {}
+      }
+      setImportFeedback({
+        title:'Eliminazione non completata',
+        kind:'error',
+        text: detail + (deletionStarted ? '\n\nAlcuni record potrebbero essere già stati eliminati. Verificare lo stato del prezzario e ripetere l’operazione se necessario.' : '\n\nNessun dato è stato eliminato.')
+      })
     } finally {
+      importRunning.current = false
       setSaving(false)
       setProgress('')
     }
@@ -1560,6 +2031,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     <Fragment>
       <style>{styles}</style>
       {confirmation && <PriceConfirmationPopup confirmation={confirmation} onClose={closeConfirmation} id={`gpw-confirm-${props.id}`} />}
+      {!confirmation && importFeedbackTitle && (saving || importFeedback) && <ImportFeedbackPopup operation={feedbackOperation} title={importFeedbackTitle} progress={progress} result={saving ? null : importFeedback} onClose={() => { setImportFeedback(null); setImportFeedbackTitle('') }} id={`gpw-import-${props.id}`} />}
       <div className='gpw' style={{ '--gpw-toolbar-label-color': toolbarLabelColor, '--gpw-toolbar-label-font-size': `${toolbarLabelFontSize}px`, '--gpw-section-title-color': sectionTitleColor, '--gpw-section-title-font-size': `${sectionTitleFontSize}px`, '--gpw-detail-card-background': detailCardBackgroundColor, '--gpw-records-card-background': recordsCardBackgroundColor } as React.CSSProperties}>
         <GiiPageTitle
           showSubtitle={(cfg as any).showTitleSubtitle !== false}
@@ -1617,7 +2089,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
               <span>Attiva dopo il caricamento</span>
             </label>
             {reading ? <div role='status' className='gpw-load-status'>Lettura e verifica del file…</div> : null}
-            {parsed ? <div role='status' className='gpw-load-status'>{parsed.articoli.length.toLocaleString('it-IT')} articoli · {parsed.analisi.length.toLocaleString('it-IT')} righe di analisi{rows.some(r => trimText(r.tipo_prezzario) === typeCode && num(r.anno_prezzario) === parsed.year) ? ' · Prezzario già presente: sostituzione da confermare.' : ''}</div> : null}
+            {parsed ? <div role='status' className='gpw-load-status'>{parsed.articoli.length.toLocaleString('it-IT')} articoli · {parsed.analisi.length.toLocaleString('it-IT')} righe di analisi{rows.some(r => trimText(r.tipo_prezzario) === typeCode && num(r.anno_prezzario) === parsed.year) ? (typeCode === '2' ? ' · Prezzario già presente: accodamento con verifica dei duplicati.' : ' · Prezzario già presente: sostituzione da confermare.') : ''}</div> : null}
           </div>
           {progress ? <div style={{ marginTop: 8, fontSize: sectionTitleFontSize, color: sectionTitleColor, fontWeight: 700 }}>{progress}</div> : null}
           <div style={{ marginTop: 10, padding: '8px 10px', background: '#fff8e1', border: '1px solid #f3d48b', borderRadius: 4, color: '#6b4e00', fontSize: 12, lineHeight: 1.5 }}>
@@ -1628,10 +2100,10 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
             {templateOpen ? <div role='group' aria-label='Modello prezzario interno' className='gpw-template-row'>
               <label className='gpw-field'><span className='gpw-label'>Anno del modello</span><input className='gpw-input' type='number' min={2000} max={2099} step={1} value={templateYear} disabled={saving} onChange={e => setTemplateYear(e.target.value)} /></label>
               <div className='gpw-template-actions'>
-              <button type='button' className='gpw-file-picker-btn' disabled={saving} onClick={() => {
+              <button type='button' className='gpw-file-picker-btn' disabled={saving} onClick={async () => {
                 const year = Number(templateYear)
                 if (!Number.isInteger(year) || year < 2000 || year > 2099) { setMsg({ text: 'Indica un anno valido per scaricare il modello.', ok: false }); return }
-                try { downloadInternalTemplate(year); setTemplateOpen(false) } catch (e: any) { setMsg({ text: 'Errore generazione modello: ' + (e?.message ?? e), ok: false }) }
+                setSaving(true);setProgress("Preparazione modello…");try { await downloadInternalTemplate(year,internoArticoliUrl); setTemplateOpen(false) } catch (e: any) { setMsg({ text: 'Errore generazione modello: ' + (e?.message ?? e), ok: false }) } finally {setSaving(false);setProgress('')}
               }}><TransferActionIcon name='download' size={16} /> Scarica Excel</button>
               <button type='button' className='gpw-file-picker-btn' onClick={() => setTemplateOpen(false)}>Annulla</button>
               </div>

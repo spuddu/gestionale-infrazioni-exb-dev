@@ -22,12 +22,12 @@ type PrezzarioRow = {
   kind: SourceKind
   activeYear?: number
   restrictActive?: boolean
+  registryStamp?: string
 }
 
-const CONTRACT_DETAIL_FIELDS = ['cig', 'rup', 'data_contratto', 'anno_gara', 'fornitore', 'codice_articolo_contrattuale', 'iva_perc'] as const
+const CONTRACT_DETAIL_FIELDS = ['cig', 'rup', 'data_contratto', 'anno_gara', 'fornitore', 'codice_articolo_contrattuale'] as const
 
 type VoceRow = {
-  origine?: number
   riferimenti_contrattuali?: Partial<Record<typeof CONTRACT_DETAIL_FIELDS[number], any>>
   objectid: number
   codice_prezzario: string
@@ -280,6 +280,53 @@ function buildSources(cfg: any): PrezzarioRow[] {
   return out
 }
 
+function sourceKey(source: PrezzarioRow): string {
+  return source.kind === 'UFFICIALE' ? `${source.codice_prezzario}:${source.anno_prezzario}` : source.codice_prezzario
+}
+
+// Preferenza di sessione della scheda del browser, distinta per i due contesti.
+// Il codice contiene anche l'annualità, non l'OBJECTID della registrazione.
+function sourcePreferenceKey(browserMode:boolean):string {
+  return browserMode ? 'GII_PREZZARI_LAST_SOURCE_NOTA_SPESE' : 'GII_PREZZARI_LAST_SOURCE_CONSULTAZIONE'
+}
+function readSourcePreference(key:string):string {
+  try { return sessionStorage.getItem(key) || '' } catch { return '' }
+}
+function writeSourcePreference(key:string, value:string):void {
+  try { if (value) sessionStorage.setItem(key,value); else sessionStorage.removeItem(key) } catch {}
+}
+function resolveSourceSelection(sources:PrezzarioRow[], preference:string, forced:string, visible:boolean, ready:boolean):string {
+  if (!visible) return ''
+  // La forzatura Art.30 è temporanea e non è una preferenza dell'operatore.
+  if (forced) {
+    const source = sources.find(s=>s.codice_prezzario===forced)
+    return source ? sourceKey(source) : ''
+  }
+  if (!ready) return ''
+  return preference && sources.some(s=>sourceKey(s)===preference) ? preference : ''
+}
+
+function annualSources(base: PrezzarioRow[], records: any[], onlyActive: boolean): PrezzarioRow[] {
+  const out: PrezzarioRow[] = []
+  for (const source of base) {
+    if (source.kind === 'PARAMETRO') { out.push(source); continue }
+    const type = source.codice_prezzario === 'REGIONALE' ? '1' : '2'
+    const matching = records.filter(r => String(r.tipo_prezzario) === type && (!onlyActive || Number(r.attivo) === 1))
+    const years = new Map<number, any>()
+    for (const row of matching) {
+      const year = Number(row.anno_prezzario)
+      if (!Number.isInteger(year) || year < 2000 || year > 2099) continue
+      const previous = years.get(year)
+      if (!previous || Number(row.attivo) > Number(previous.attivo)) years.set(year, row)
+    }
+    if (onlyActive && (years.size > 1 || matching.length > 1)) throw new Error('Più registrazioni attive per lo stesso prezzario.')
+    for (const [year, row] of Array.from(years.entries()).sort((a,b)=>b[0]-a[0])) {
+      out.push({...source, anno_prezzario:year, titolo_prezzario:`${source.titolo_prezzario} ${year}`, stato_prezzario:Number(row.attivo)===1?1:0, restrictActive:onlyActive, activeYear:onlyActive?year:undefined, registryStamp:JSON.stringify([row.objectid,row.data_import,row.EditDate])})
+    }
+  }
+  return out
+}
+
 function getArticleFields(source: PrezzarioRow) {
   if (source.kind === 'PARAMETRO') return { code: 'codice_parametro', year: 'anno_riferimento', um: '', price: 'valore_num', mode: '' }
   return { code: 'codice_articolo', year: 'anno_prezzario', um: 'um', price: 'prezzo', mode: '' }
@@ -288,7 +335,80 @@ function getArticleFields(source: PrezzarioRow) {
 function buildBaseWhere(source: PrezzarioRow): string {
   if (source.kind === 'PARAMETRO') return "categoria_parametro = 'ATTREZZATURA' AND attivo = 1"
   if (source.restrictActive) return source.activeYear ? `anno_prezzario = ${source.activeYear} AND attivo = 1` : '1=0'
-  return '1=1'
+  return source.anno_prezzario ? `anno_prezzario = ${source.anno_prezzario}` : '1=0'
+}
+
+
+// Cache della scheda del browser, condivisa anche se ExB smonta il widget.
+const NOTE_CACHE_LIMIT = 48
+const NOTE_CACHE_TTL = 120000
+type NoteCacheEntry = { pending: Promise<any>, value?: any, expires: number }
+type NoteRegistryEntry = { rows: any[], expires: number }
+type NoteCacheStore = {
+  epoch: number
+  data: Map<string, NoteCacheEntry>
+  registries: Map<string, NoteRegistryEntry>
+}
+function makeNoteCache(): NoteCacheStore {
+  return { epoch: 0, data: new Map(), registries: new Map() }
+}
+const noteCache: NoteCacheStore = typeof window === 'undefined' ? makeNoteCache() : (() => {
+  const host = window as any
+  if (host.__giiNoteCatalogCache197) return host.__giiNoteCatalogCache197
+  const store = makeNoteCache()
+  host.__giiNoteCatalogCache197 = store
+  const invalidate = () => { store.epoch++; store.data.clear(); store.registries.clear() }
+  window.addEventListener('gii:prezzari-updated', invalidate)
+  window.addEventListener('gii:np-updated', invalidate)
+  return store
+})()
+function noteRegistryKey(cfg: any): string {
+  return JSON.stringify([normalizeUrl(cfg.importUrl), !!cfg.onlyActiveAnnualities])
+}
+function noteRegistryPeek(key: string): any[] | null {
+  const entry = noteCache.registries.get(key)
+  return entry && entry.expires > Date.now() ? entry.rows : null
+}
+function noteSourceScope(source: PrezzarioRow): string {
+  return JSON.stringify([sourceKey(source), source.articoliUrl, source.analisiUrl,
+    source.registryStamp, buildBaseWhere(source)])
+}
+function noteDataKey(source: PrezzarioRow, args: any[]): string {
+  return JSON.stringify([noteSourceScope(source), args])
+}
+function notePeek<T>(source: PrezzarioRow | null, args: any[]): T | undefined {
+  if (!source) return undefined
+  const entry = noteCache.data.get(noteDataKey(source,args))
+  return entry && entry.expires > Date.now() ? entry.value as T | undefined : undefined
+}
+function readUncachedSourceData<T>(_source: PrezzarioRow, _args: any[], fetcher: () => Promise<T>): Promise<T> { return fetcher() }
+function noteCached<T>(source: PrezzarioRow, args: any[], fetcher: () => Promise<T>): Promise<T> {
+  const key = noteDataKey(source,args)
+  const existing = noteCache.data.get(key)
+  if (existing && existing.expires > Date.now()) {
+    noteCache.data.delete(key)
+    noteCache.data.set(key,existing)
+    return existing.pending as Promise<T>
+  }
+  const epoch = noteCache.epoch
+  const entry: NoteCacheEntry = { pending: Promise.resolve().then(fetcher), expires: Date.now()+NOTE_CACHE_TTL }
+  entry.pending = entry.pending.then(value => {
+    if (noteCache.epoch === epoch && noteCache.data.get(key) === entry) {
+      entry.value = value
+      entry.expires = Date.now()+NOTE_CACHE_TTL
+    }
+    return value
+  }, error => {
+    if (noteCache.data.get(key) === entry) noteCache.data.delete(key)
+    throw error
+  })
+  noteCache.data.set(key,entry)
+  while (noteCache.data.size > NOTE_CACHE_LIMIT) {
+    const oldest = noteCache.data.keys().next()
+    if (oldest.done) break
+    noteCache.data.delete(oldest.value)
+  }
+  return entry.pending
 }
 
 
@@ -327,7 +447,7 @@ function mapVoceRow(source: PrezzarioRow, r: any): VoceRow {
     attivo: (r.attivo == null || r.attivo === '') ? 1 : num(r.attivo),
     anno_riferimento: num(r[af.year]),
     modalita_prezzo: af.mode ? String(r[af.mode] || '') : '',
-    ...(source.codice_prezzario === 'INTERNO' ? { origine: Number(r.origine || 1), riferimenti_contrattuali: Object.fromEntries(CONTRACT_DETAIL_FIELDS.map(k => [k, r[k]])) } : {})
+    ...(source.codice_prezzario === 'INTERNO' ? { riferimenti_contrattuali: Object.fromEntries(CONTRACT_DETAIL_FIELDS.map(k => [k, r[k]])) } : {})
   }
 }
 
@@ -439,7 +559,6 @@ async function queryVociPage(source: PrezzarioRow, famiglia: string, capitolo: s
   if (source.codice_prezzario === 'INTERNO') {
     const available = new Set((fl.fields || []).map((f: any) => f.name))
     outFields.push(...CONTRACT_DETAIL_FIELDS.filter(k => available.has(k)))
-    if(available.has('origine'))outFields.push('origine')
   }
   let total = 0
   try {
@@ -491,7 +610,7 @@ async function queryAnalisi(source: PrezzarioRow, voce: VoceRow | null): Promise
 
   let rows: any[] = []
   for (const where of candidateWheres) {
-    rows = await queryAllRows(source.analisiUrl, where, orderBy, requested)
+    rows = await queryAllRows(source.analisiUrl, fields.has('anno_prezzario') && source.anno_prezzario ? `(${where}) AND anno_prezzario = ${source.anno_prezzario}` : where, orderBy, requested)
     if (rows.length) break
   }
   if (!rows.length) return []
@@ -668,6 +787,8 @@ const styles = `
 
 export default function Widget(props: AllWidgetProps<IMConfig>) {
   const cfg: any = props.config || {}
+  const browserMode = !!cfg.browserPageId || !!cfg.onlyActiveAnnualities
+  const preferenceKey = sourcePreferenceKey(browserMode)
   // Segnali scritti da gii-editing-tec prima di navigare qui:
   // - FORCE: si sta aggiungendo un'attrezzatura non recuperabile (Art.30) — ha senso solo il
   //   prezzario Attrezzature, lo selezioniamo direttamente e nascondiamo la scelta sorgente.
@@ -675,16 +796,17 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   //   non ha senso poter scegliere "Attrezzature" come sorgente (non si aggiunge un'attrezzatura
   //   a un'attrezzatura), quindi la sorgente viene esclusa del tutto dall'elenco.
   const [forcedSourceCode, setForcedSourceCode] = React.useState<string>(() => {
-    try { return sessionStorage.getItem('GII_NS_FORCE_SOURCE') || '' } catch { return '' }
+    try { return browserMode ? sessionStorage.getItem('GII_NS_FORCE_SOURCE') || '' : '' } catch { return '' }
   })
   const [excludedSourceCode, setExcludedSourceCode] = React.useState<string>(() => {
-    try { return sessionStorage.getItem('GII_NS_EXCLUDE_SOURCE') || '' } catch { return '' }
+    try { return browserMode ? sessionStorage.getItem('GII_NS_EXCLUDE_SOURCE') || '' : '' } catch { return '' }
   })
   // I widget ExB restano montati tra una navigazione di pagina e l'altra: senza questo effect,
   // i due flag sopra resterebbero congelati al valore letto al primo mount, anche quando
   // gii-editing-tec li aggiorna prima di rimandare qui l'utente una seconda volta (es. da "non
   // recuperabile" a "recuperabile"). Si rileggono ad ogni segnale plausibile di cambio pagina.
   React.useEffect(() => {
+    if (!browserMode) { setForcedSourceCode(''); setExcludedSourceCode(''); return }
     const reread = () => {
       try { setForcedSourceCode(sessionStorage.getItem('GII_NS_FORCE_SOURCE') || '') } catch { setForcedSourceCode('') }
       try { setExcludedSourceCode(sessionStorage.getItem('GII_NS_EXCLUDE_SOURCE') || '') } catch { setExcludedSourceCode('') }
@@ -701,43 +823,61 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
       window.removeEventListener('focus', reread)
       document.removeEventListener('visibilitychange', reread)
     }
-  }, [])
-  const [activeYears,setActiveYears] = React.useState<Record<string,number>>({})
+  }, [browserMode])
+  const registryKey = noteRegistryKey(cfg)
+  const [registryRows,setRegistryRows] = React.useState<any[] | null>(()=>browserMode ? noteRegistryPeek(registryKey) : null)
   const [registryError,setRegistryError] = React.useState('')
   const [refreshVersion,setRefreshVersion]=React.useState(0)
+  const [,setPageSignal]=React.useState(0)
+  const [registryRevision,setRegistryRevision]=React.useState(()=>browserMode && noteRegistryPeek(registryKey) ? 0 : -1)
   React.useEffect(()=>{
     const refresh=()=>setRefreshVersion(x=>x+1)
+    // Nel browser nota spese un cambio pagina non è una modifica del listino.
+    const navigate=()=>browserMode ? setPageSignal(x=>x+1) : refresh()
     const currentPage=()=>String(getAppStore()?.getState?.()?.appRuntimeInfo?.currentPageId || '')
     let lastPage=currentPage()
-    const unsub=getAppStore()?.subscribe?.(()=>{const page=currentPage();if(page!==lastPage){lastPage=page;refresh()}})
-    window.addEventListener('hashchange',refresh);window.addEventListener('gii:prezzari-updated',refresh);window.addEventListener('gii:np-updated',refresh)
-    return ()=>{unsub?.();window.removeEventListener('hashchange',refresh);window.removeEventListener('gii:prezzari-updated',refresh);window.removeEventListener('gii:np-updated',refresh)}
-  },[])
-  React.useEffect(()=>{
-    if(!cfg.onlyActiveAnnualities)return
+    const unsub=getAppStore()?.subscribe?.(()=>{const page=currentPage();if(page!==lastPage){lastPage=page;navigate()}})
+    window.addEventListener('hashchange',navigate);window.addEventListener('gii:prezzari-updated',refresh);window.addEventListener('gii:np-updated',refresh)
+    return ()=>{unsub?.();window.removeEventListener('hashchange',navigate);window.removeEventListener('gii:prezzari-updated',refresh);window.removeEventListener('gii:np-updated',refresh)}
+  },[browserMode])
+  const currentPageId=String(getAppStore()?.getState?.()?.appRuntimeInfo?.currentPageId || '')
+  const browserVisible=!cfg.browserPageId || (currentPageId ? currentPageId===cfg.browserPageId : window.location.hash.includes(cfg.browserPageId))
+  React.useLayoutEffect(()=>{
     let cancelled=false
-    const hash=window.location.hash
-    // Non interrogare il registro in anticipo se il browser nota spese non è visibile.
-    const page=String(getAppStore()?.getState?.()?.appRuntimeInfo?.currentPageId || '')
-    if(cfg.browserPageId && (page ? page!==cfg.browserPageId : !hash.includes(cfg.browserPageId)))return
-    setActiveYears({});setRegistryError('')
+    if(!browserVisible)return
+    if(browserMode) {
+      const cached=noteRegistryPeek(registryKey)
+      if(cached) {
+        setRegistryRows(cached);setRegistryRevision(refreshVersion);setRegistryError('')
+        return
+      }
+      // Scadenza o modifica: non riusare pagine di voci precedenti.
+      noteCache.epoch++;noteCache.data.clear()
+    }
+    const epoch=noteCache.epoch
+    if(cfg.onlyActiveAnnualities)setRegistryRows(null)
+    setRegistryError('')
     void (async()=>{
       try{
         if(!cfg.importUrl)throw new Error('URL registro annualità non configurato.')
-        const records=await queryAllRows(cfg.importUrl,'attivo = 1','anno_prezzario DESC',['tipo_prezzario','anno_prezzario','attivo'])
-        const years:Record<string,number>={}
-        for(const row of records){const type=String(row.tipo_prezzario)==='1'?'REGIONALE':String(row.tipo_prezzario)==='2'?'INTERNO':'';const y=Number(row.anno_prezzario);if(!type || !Number.isInteger(y)||y<2000||y>2099)continue;if(years[type])throw new Error('Più annualità attive per lo stesso prezzario.');years[type]=y}
-        if(!cancelled)setActiveYears(years)
-      }catch(e:any){if(!cancelled)setRegistryError('Impossibile verificare le annualità attive: '+(e?.message ?? e))}
+        const records=await queryAllRows(cfg.importUrl,cfg.onlyActiveAnnualities?'attivo = 1':'1=1','anno_prezzario DESC',browserMode ? ['tipo_prezzario','anno_prezzario','attivo','data_import','EditDate'] : ['tipo_prezzario','anno_prezzario','attivo'])
+        annualSources(buildSources(cfg),records,!!cfg.onlyActiveAnnualities)
+        if(!cancelled && (!browserMode || epoch===noteCache.epoch)){
+          if(browserMode) noteCache.registries.set(registryKey,{rows:records,expires:Date.now()+NOTE_CACHE_TTL})
+          setRegistryRows(records);setRegistryRevision(refreshVersion)
+        }
+      }catch(e:any){if(!cancelled){setRegistryRows(null);setRegistryError('Impossibile verificare le annualità: '+(e?.message ?? e))}}
     })()
     return ()=>{cancelled=true}
-  },[cfg.onlyActiveAnnualities,cfg.importUrl,cfg.browserPageId,refreshVersion])
+  },[cfg.onlyActiveAnnualities,cfg.importUrl,browserVisible,refreshVersion,browserMode,registryKey])
+  const registryReady=registryRows!==null && (!browserMode || registryRevision===refreshVersion)
+  const allSources = React.useMemo(() => annualSources(buildSources(cfg),registryReady ? registryRows || [] : [],!!cfg.onlyActiveAnnualities),
+    [cfg.regionaleArticoliUrl, cfg.regionaleAnalisiUrl, cfg.internoArticoliUrl, cfg.internoAnalisiUrl, cfg.attrezzatureParametriUrl, cfg.onlyActiveAnnualities, registryRows, registryReady])
   const sources = React.useMemo(() => {
-    const all = buildSources(cfg).map(source=>cfg.onlyActiveAnnualities && source.kind==='UFFICIALE'?{...source,restrictActive:true,activeYear:activeYears[source.codice_prezzario]}:source)
-    if (forcedSourceCode) return all
-    if (excludedSourceCode) return all.filter((s) => s.codice_prezzario !== excludedSourceCode)
-    return all
-  }, [cfg.regionaleArticoliUrl, cfg.regionaleAnalisiUrl, cfg.internoArticoliUrl, cfg.internoAnalisiUrl, cfg.attrezzatureParametriUrl, forcedSourceCode, excludedSourceCode, cfg.onlyActiveAnnualities, activeYears, refreshVersion])
+    if (browserMode && forcedSourceCode) return allSources
+    if (browserMode && excludedSourceCode) return allSources.filter(s=>s.codice_prezzario!==excludedSourceCode)
+    return allSources
+  }, [allSources, browserMode, forcedSourceCode, excludedSourceCode])
   const title = String(cfg.title || 'GII - Consultazione Prezzario')
   const titleColor = String(cfg.titleColor || '#1F4E79')
   const titleFontSize = Number(cfg.titleFontSize || 15)
@@ -778,19 +918,32 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const columnsDirty = Math.abs(columnPercents[0] - defaultColumnPercents[0]) > 0.05 || Math.abs(columnPercents[1] - defaultColumnPercents[1]) > 0.05 || Math.abs(columnPercents[2] - defaultColumnPercents[2]) > 0.05
 
   const [msg, setMsg] = React.useState<{ text: string, ok: boolean } | null>(null)
-  const [loadingPrezzari, setLoadingPrezzari] = React.useState(false)
+  const loadingPrezzari = !registryReady && !registryError
   const [loadingSummary, setLoadingSummary] = React.useState(false)
   const [loadingRows, setLoadingRows] = React.useState(false)
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [loadingAnalisi, setLoadingAnalisi] = React.useState(false)
-  const [prezzari, setPrezzari] = React.useState<PrezzarioRow[]>([])
-  const [selectedCode, setSelectedCode] = React.useState('')
-  const [summaryRows, setSummaryRows] = React.useState<SummaryRow[]>([])
+  const [preferredCode, setPreferredCode] = React.useState<string>(()=>readSourcePreference(preferenceKey))
+  const selectSource = React.useCallback((code:string) => {
+    setPreferredCode(code)
+    writeSourcePreference(preferenceKey,code)
+  }, [preferenceKey])
+  // Una preferenza non più presente nel registro viene dimenticata soltanto
+  // dopo una lettura riuscita. Non cancellarla per una temporanea esclusione
+  // Art.30, un errore di rete o durante il caricamento.
+  React.useEffect(()=>{
+    if (registryReady && preferredCode && !allSources.some(p=>sourceKey(p)===preferredCode)) selectSource('')
+  }, [registryReady, preferredCode, allSources, selectSource])
+  const selectedCode = resolveSourceSelection(sources,preferredCode,browserMode ? forcedSourceCode : '',browserMode ? true : browserVisible,registryReady || !!registryError)
+  const readSourceData = browserMode ? noteCached : readUncachedSourceData
+  const initialSource=sources.find(s=>sourceKey(s)===selectedCode) || null
+  const initialPageArgs=['page','','','','',0,LIST_STEP,'codice_voce','ASC']
+  const [summaryRows, setSummaryRows] = React.useState<SummaryRow[]>(()=>browserMode ? notePeek<SummaryRow[]>(initialSource,['summary']) || [] : [])
   const [levelMode, setLevelMode] = React.useState<LevelMode>('STRUTTURA')
   const [sortField, setSortField] = React.useState<SortField>('codice_voce')
   const [sortDir, setSortDir] = React.useState<SortDir>('ASC')
-  const [rows, setRows] = React.useState<VoceRow[]>([])
-  const [listTotal, setListTotal] = React.useState(0)
+  const [rows, setRows] = React.useState<VoceRow[]>(()=>browserMode ? notePeek<VociPageResult>(initialSource,initialPageArgs)?.rows || [] : [])
+  const [listTotal, setListTotal] = React.useState(()=>browserMode ? notePeek<VociPageResult>(initialSource,initialPageArgs)?.total || 0 : 0)
   const [selectedFamiglia, setSelectedFamiglia] = React.useState('')
   const [selectedCapitolo, setSelectedCapitolo] = React.useState('')
   const [selectedSottocapitolo, setSelectedSottocapitolo] = React.useState('')
@@ -807,6 +960,10 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     return () => window.removeEventListener('gii-ns-cart-change', onCartChange)
   }, [])
 
+  React.useEffect(() => {
+    if (browserMode && !browserVisible) setSelectedRow(null)
+  }, [browserMode, browserVisible])
+
   const cartCodes: Set<string> = React.useMemo(() => {
     void cartSig
     const codes = (window as any).__giiNsCartCodes
@@ -816,20 +973,6 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const listReqRef = React.useRef(0)
   const summaryReqRef = React.useRef(0)
   const rowsRef = React.useRef<VoceRow[]>([])
-  const didInitDefaultSourceRef = React.useRef(false)
-  // Forza la selezione della fonte "Attrezzature" ogni volta che forcedSourceCode cambia
-  // (non solo alla primissima apertura del widget): senza questo, se l'utente aveva già una
-  // fonte selezionata da una visita precedente, la forzatura veniva ignorata perché il blocco
-  // sotto scatta solo quando "!selectedCode".
-  const prevForcedSourceRef = React.useRef<string>(forcedSourceCode)
-  React.useEffect(() => {
-    if (prevForcedSourceRef.current === forcedSourceCode) return
-    prevForcedSourceRef.current = forcedSourceCode
-    if (forcedSourceCode && sources.some((s) => s.codice_prezzario === forcedSourceCode)) {
-      setSelectedCode(forcedSourceCode)
-    }
-  }, [forcedSourceCode, sources])
-
   React.useEffect(() => {
     if (!msg) return
     const t = window.setTimeout(() => setMsg(null), 6000)
@@ -885,29 +1028,11 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     window.addEventListener('mouseup', onUp)
   }, [columnPercents])
 
+  const previousSelectedCode = React.useRef(selectedCode)
   React.useEffect(() => {
-    setLoadingPrezzari(true)
-    try {
-      setPrezzari(sources)
-      const active = sources.find((r) => num(r.stato_prezzario) === 1) || sources[0]
-      const selectedExists = !!selectedCode && sources.some((s) => s.codice_prezzario === selectedCode)
-      if (!didInitDefaultSourceRef.current && !selectedCode) {
-        const forced = forcedSourceCode && sources.some((s) => s.codice_prezzario === forcedSourceCode) ? forcedSourceCode : ''
-        if (forced) setSelectedCode(forced)
-        else if (active) setSelectedCode(active.codice_prezzario)
-        didInitDefaultSourceRef.current = true
-      } else if (selectedCode && !selectedExists) {
-        setSelectedCode(active ? active.codice_prezzario : '')
-      } else if (!active && !selectedCode) {
-        setSelectedCode('')
-      }
-    } catch (e: any) {
-      setMsg({ text: 'Errore caricamento prezzari: ' + (e?.message ?? e), ok: false })
-    }
-    setLoadingPrezzari(false)
-  }, [sources, selectedCode])
-
-  React.useEffect(() => {
+    if (browserMode && previousSelectedCode.current === selectedCode) return
+    previousSelectedCode.current=selectedCode
+    setSummaryRows([])
     setSelectedFamiglia('')
     setSelectedCapitolo('')
     setSelectedSottocapitolo('')
@@ -917,17 +1042,19 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     setListTotal(0)
     setSelectedRow(null)
     setAnalisiRows([])
-  }, [selectedCode])
+  }, [selectedCode, browserMode])
 
   React.useEffect(() => {
     let cancel = false
     const reqId = ++summaryReqRef.current
     const run = async () => {
-      const source = sources.find((s) => s.codice_prezzario === selectedCode) || null
-      if (!source) { setSummaryRows([]); return }
+      const source = sources.find((s) => sourceKey(s) === selectedCode) || null
+      if (!source) { setSummaryRows([]); setLoadingSummary(false); return }
+      const cached=browserMode ? notePeek<SummaryRow[]>(source,['summary']) : undefined
+      if(cached!==undefined){setSummaryRows(cached);setLoadingSummary(false);return}
       setLoadingSummary(true)
       try {
-        const rr = await querySummary(source)
+        const rr = await readSourceData(source, ['summary'], () => querySummary(source))
         if (cancel || summaryReqRef.current !== reqId) return
         setSummaryRows(rr)
       } catch (e: any) {
@@ -940,7 +1067,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     }
     void run()
     return () => { cancel = true }
-  }, [sources, selectedCode])
+  }, [sources, selectedCode, readSourceData, browserMode])
 
   const hierarchy = React.useMemo(() => buildHierarchy(summaryRows), [summaryRows])
   const treeTotal = React.useMemo(() => summaryRows.reduce((sum, r) => sum + num(r.count), 0), [summaryRows])
@@ -975,20 +1102,28 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   }, [hierarchy, selectedFamiglia, selectedCapitolo, formatSottocapitoloLabel])
 
   const currentOrderBy = React.useMemo(() => {
-    const source = sources.find((s) => s.codice_prezzario === selectedCode) || null
+    const source = sources.find((s) => sourceKey(s) === selectedCode) || null
     return source ? buildOrderBy(source, sortField, sortDir) : ''
   }, [sources, selectedCode, sortField, sortDir])
 
   const loadListPage = React.useCallback(async (append: boolean) => {
-    const source = sources.find((s) => s.codice_prezzario === selectedCode) || null
-    if (!source) { setRows([]); setListTotal(0); return }
+    const source = sources.find((s) => sourceKey(s) === selectedCode) || null
     const reqId = ++listReqRef.current
-    if (append) setLoadingMore(true)
-    else setLoadingRows(true)
-
+    if (!source) { setRows([]); setListTotal(0); setLoadingRows(false); setLoadingMore(false); return }
     const offset = append ? rowsRef.current.length : 0
+    const args=['page',selectedFamiglia,selectedCapitolo,selectedSottocapitolo,search,offset,LIST_STEP,sortField,sortDir]
+    const cached=browserMode ? notePeek<VociPageResult>(source,args) : undefined
+    if(cached!==undefined){
+      setRows(prev=>append ? [...prev,...cached.rows] : cached.rows)
+      setListTotal(cached.total);setLoadingRows(false);setLoadingMore(false)
+      if(!append && browserMode)setSelectedRow(null)
+      return
+    }
+    if (append) setLoadingMore(true)
+    else { setLoadingRows(true); if (browserMode) { setSelectedRow(null); setRows([]); setListTotal(0) } }
     try {
-      const res = await queryVociPage(source, selectedFamiglia, selectedCapitolo, selectedSottocapitolo, search, offset, LIST_STEP, sortField, sortDir)
+      const res = await readSourceData(source,args,
+        () => queryVociPage(source, selectedFamiglia, selectedCapitolo, selectedSottocapitolo, search, offset, LIST_STEP, sortField, sortDir))
       if (listReqRef.current !== reqId) return
       setRows((prev) => append ? [...prev, ...res.rows] : res.rows)
       setListTotal(res.total)
@@ -1003,26 +1138,26 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
         setLoadingMore(false)
       }
     }
-  }, [sources, selectedCode, selectedFamiglia, selectedCapitolo, selectedSottocapitolo, search, sortField, sortDir])
+  }, [sources, selectedCode, selectedFamiglia, selectedCapitolo, selectedSottocapitolo, search, sortField, sortDir, readSourceData, browserMode])
 
   React.useEffect(() => {
     void loadListPage(false)
-  }, [sources, selectedCode, selectedFamiglia, selectedCapitolo, selectedSottocapitolo, search, currentOrderBy, sortField, sortDir])
+  }, [sources, selectedCode, selectedFamiglia, selectedCapitolo, selectedSottocapitolo, search, currentOrderBy, sortField, sortDir, loadListPage])
 
   React.useEffect(() => {
     const onNpUpdated = () => {
-      if (selectedCode !== 'INTERNO') return
+      if (browserMode || !selectedCode.startsWith('INTERNO:')) return
       void loadListPage(false)
     }
     window.addEventListener('gii:np-updated', onNpUpdated as EventListener)
     return () => { window.removeEventListener('gii:np-updated', onNpUpdated as EventListener) }
-  }, [selectedCode, loadListPage])
+  }, [selectedCode, loadListPage, browserMode])
 
   React.useEffect(() => {
     let cancel = false
     const run = async () => {
-      const source = sources.find((s) => s.codice_prezzario === selectedCode) || null
-      if (!source?.analisiUrl || !selectedRow) { setAnalisiRows([]); return }
+      const source = sources.find((s) => sourceKey(s) === selectedCode) || null
+      if (!source?.analisiUrl || !selectedRow || source.codice_prezzario !== selectedRow.codice_prezzario || source.anno_prezzario !== selectedRow.anno_riferimento) { setAnalisiRows([]); setLoadingAnalisi(false); return }
       setLoadingAnalisi(true)
       try {
         const rr = await queryAnalisi(source, selectedRow)
@@ -1044,12 +1179,13 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     if (match !== selectedRow) setSelectedRow(match)
   }, [rows, selectedRow])
 
-  const selectedPrezzario = prezzari.find((p) => p.codice_prezzario === selectedCode) || null
+  const selectedPrezzario = sources.find((p) => sourceKey(p) === selectedCode) || null
   const hasMoreRows = rows.length < listTotal
   const hasLevelSelection = !!selectedFamiglia || !!selectedCapitolo || !!selectedSottocapitolo || levelMode !== 'STRUTTURA'
 
   React.useEffect(() => {
-    ;(window as any).__giiPrezzarioSelectedRow = selectedRow && selectedPrezzario && num(selectedRow.attivo)===1 && (!selectedPrezzario.restrictActive || selectedPrezzario.activeYear===selectedRow.anno_riferimento) ? {
+    if (!browserMode) return
+    ;(window as any).__giiPrezzarioSelectedRow = (browserVisible && !loadingRows && (registryReady || selectedPrezzario?.kind === 'PARAMETRO')) && selectedRow && selectedPrezzario && num(selectedRow.attivo)===1 && (selectedPrezzario.kind === 'PARAMETRO' || selectedPrezzario.anno_prezzario === selectedRow.anno_riferimento && selectedPrezzario.codice_prezzario === selectedRow.codice_prezzario) && (!selectedPrezzario.restrictActive || selectedPrezzario.activeYear===selectedRow.anno_riferimento) ? {
       codice_prezzario: selectedPrezzario.codice_prezzario,
       codice_voce: selectedRow.codice_voce,
       famiglia: selectedRow.famiglia || '',
@@ -1060,7 +1196,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
       attivo: num(selectedRow.attivo)
     } : null
     return () => { ;(window as any).__giiPrezzarioSelectedRow = null }
-  }, [selectedRow, selectedPrezzario])
+  }, [selectedRow, selectedPrezzario, browserMode, loadingRows, registryReady, browserVisible])
 
   const clearSelection = React.useCallback(() => {
     setSelectedFamiglia('')
@@ -1153,7 +1289,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
 
   const resetConsultatore = React.useCallback(() => {
-    setSelectedCode('')
+    selectSource('')
     setSearch('')
     setLevelMode('STRUTTURA')
     setSortField('codice_voce')
@@ -1167,7 +1303,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     setListTotal(0)
     setSelectedRow(null)
     setAnalisiRows([])
-  }, [])
+  }, [selectSource])
 
   const applySort = React.useCallback((field: SortField) => {
     const next = nextSort(sortField, sortDir, field)
@@ -1249,7 +1385,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
             style={{ marginBottom: Math.max(0, Number((cfg as any).titleContentGap ?? 10)) }}
           />
         </div>
-        {!sources.length ? <div className='gcp-msg gcp-msg-err'>Configura gli URL delle tabelle nel setting del widget.</div> : null}
+        {!buildSources(cfg).length ? <div className='gcp-msg gcp-msg-err'>Configura gli URL delle tabelle nel setting del widget.</div> : null}
         {registryError && <div role='alert' style={{color:'#a51d20',padding:8}}>{registryError}</div>}
         {msg && <div className={`gcp-msg ${msg.ok ? 'gcp-msg-ok' : 'gcp-msg-err'}`}>{msg.text}</div>}
 
@@ -1261,10 +1397,10 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                 {sources.find((s) => s.codice_prezzario === forcedSourceCode)?.titolo_prezzario || forcedSourceCode}
               </div>
             ) : (
-              <select className='gcp-select' value={selectedCode} onChange={(e) => { const v = e.target.value; if (!v) resetConsultatore(); else setSelectedCode(v) }}>
-                <option value=''>— seleziona —</option>
-                {prezzari.map((p) => (
-                  <option key={p.objectid} value={p.codice_prezzario}>{p.titolo_prezzario || p.codice_prezzario}</option>
+              <select className='gcp-select' value={selectedCode} disabled={loadingPrezzari} onChange={(e) => { const v = e.target.value; if (!v) resetConsultatore(); else selectSource(v) }}>
+                <option value=''>{loadingPrezzari ? 'Caricamento prezzari…' : '— seleziona —'}</option>
+                {sources.map((p) => (
+                  <option key={sourceKey(p)} value={sourceKey(p)}>{p.titolo_prezzario || p.codice_prezzario}</option>
                 ))}
               </select>
             )}
@@ -1310,14 +1446,14 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                   ? 'Caricamento struttura…'
                   : loadingRows
                     ? 'Caricamento elenco…'
-                    : `${rows.length.toLocaleString('it-IT')} / ${listTotal.toLocaleString('it-IT')} voci caricate`}>
+                    : selectedCode ? `${rows.length.toLocaleString('it-IT')} / ${listTotal.toLocaleString('it-IT')} voci caricate` : ''}>
                 {loadingPrezzari
                   ? 'Caricamento prezzari…'
                   : loadingSummary
                     ? 'Caricamento struttura…'
                     : loadingRows
                       ? 'Caricamento elenco…'
-                      : `${rows.length.toLocaleString('it-IT')} / ${listTotal.toLocaleString('it-IT')} voci caricate`}
+                      : selectedCode ? `${rows.length.toLocaleString('it-IT')} / ${listTotal.toLocaleString('it-IT')} voci caricate` : ''}
               </span>
             </div>
           </div>
@@ -1442,7 +1578,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
               <table className='gcp-list-table'>
                 <thead>
                   <tr>
-                    <th className='gcp-th-sort' onClick={() => applySort('codice_voce')}><span className='gcp-th-wrap'><span>Tariffa</span><span className='gcp-th-ind'>{sortIndicator(sortField, sortDir, 'codice_voce')}</span></span></th>
+                    <th className='gcp-th-sort' onClick={() => applySort('codice_voce')}><span className='gcp-th-wrap'><span>Codice</span><span className='gcp-th-ind'>{sortIndicator(sortField, sortDir, 'codice_voce')}</span></span></th>
                     <th className='gcp-th-sort' onClick={() => applySort('descrizione')}><span className='gcp-th-wrap'><span>Descrizione</span><span className='gcp-th-ind'>{sortIndicator(sortField, sortDir, 'descrizione')}</span></span></th>
                     <th className='gcp-th-sort' onClick={() => applySort('unita_misura')}><span className='gcp-th-wrap'><span>UM</span><span className='gcp-th-ind'>{sortIndicator(sortField, sortDir, 'unita_misura')}</span></span></th>
                     <th className='gcp-th-sort' onClick={() => applySort('prezzo_unitario')}><span className='gcp-th-wrap'><span>Prezzo</span><span className='gcp-th-ind'>{sortIndicator(sortField, sortDir, 'prezzo_unitario')}</span></span></th>
@@ -1450,13 +1586,13 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                 </thead>
                 <tbody>
                   {rows.length === 0 ? (
-                    <tr><td colSpan={4} className='gcp-empty'>{loadingRows ? 'Caricamento…' : 'Nessuna voce.'}</td></tr>
+                    <tr><td colSpan={4} className='gcp-empty'>{loadingPrezzari || loadingRows ? 'Caricamento…' : !selectedCode ? 'Seleziona un prezzario.' : 'Nessuna voce.'}</td></tr>
                   ) : rows.map((r) => {
                     const isInactive = num(r.attivo) !== 1
                     const isInCart = cartCodes.has(r.codice_voce)
                     return (
                     <tr key={voceKey(r)} className={`gcp-list-row ${voceKey(selectedRow) === voceKey(r) ? 'sel' : ''} ${isInactive ? 'gcp-row-inactive' : ''} ${isInCart ? 'gcp-row-incart' : ''}`} onClick={() => setSelectedRow(r)}>
-                      <td>{selectedCode === 'ATTREZZATURE' ? (<><b>{r.descrizione}</b><div className='gcp-muted'>{r.codice_voce}</div></>) : (<><b>{r.codice_voce}</b><div className='gcp-muted'>{famigliaLabel(r.famiglia)}</div>{selectedCode === 'INTERNO' && r.origine===2 ? <div className='gcp-muted'>Elaborata nel GII</div> : null}</>)}</td>
+                      <td>{selectedCode === 'ATTREZZATURE' ? (<><b>{r.descrizione}</b><div className='gcp-muted'>{r.codice_voce}</div></>) : (<><b>{r.codice_voce}</b><div className='gcp-muted'>{famigliaLabel(r.famiglia)}</div></>)}</td>
                       <td title={r.descrizione || ''}><span className='gcp-desc-short'>{shortenMiddle(r.descrizione, 108, 34)}</span></td>
                       <td>{r.unita_misura || ''}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
@@ -1505,7 +1641,6 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                     <div style={kvLabelStyle}>Unità misura</div><div>{selectedRow.unita_misura || '—'}</div>
                     <div style={kvLabelStyle}>Prezzo</div><div><span className='gcp-muted' style={{ marginRight: 6 }}>{priceUnitLabel(selectedRow.unita_misura)}</span>{money(selectedRow.prezzo_unitario, 4)}</div>
                     <div style={kvLabelStyle}>Stato</div><div>{num(selectedRow.attivo) === 1 ? 'Attivo' : 'Disattivo'}</div>
-                    {selectedCode==='INTERNO' && <><div style={kvLabelStyle}>Origine</div><div>{selectedRow.origine===2?'Elaborata nel GII':'Caricata da file'}</div></>}
                     <div style={kvLabelStyle}>Ultimo import</div><div>{fmtDate(selectedPrezzario?.data_import) || '—'}</div>
                   </div>
 
@@ -1514,14 +1649,14 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                     <div className='gcp-desc'>{selectedRow.descrizione || '—'}</div>
                   </div>
 
-                  {selectedCode === 'INTERNO' && selectedRow.riferimenti_contrattuali && CONTRACT_DETAIL_FIELDS.some(k => selectedRow.riferimenti_contrattuali?.[k] != null && selectedRow.riferimenti_contrattuali?.[k] !== '') ? (
+                  {selectedCode.startsWith('INTERNO:') && selectedRow.riferimenti_contrattuali && CONTRACT_DETAIL_FIELDS.some(k => selectedRow.riferimenti_contrattuali?.[k] != null && selectedRow.riferimenti_contrattuali?.[k] !== '') ? (
                     <div>
                       <div className='gcp-label' style={{ ...panelHeadStyle, marginBottom: 6 }}>Riferimenti contrattuali</div>
                       <div className='gcp-kv' style={{ overflowWrap: 'anywhere' }}>
-                        {([{ key: 'cig', label: 'CIG' }, { key: 'rup', label: 'RUP' }, { key: 'data_contratto', label: 'Data contratto' }, { key: 'anno_gara', label: 'Anno gara' }, { key: 'fornitore', label: 'Fornitore' }, { key: 'codice_articolo_contrattuale', label: 'Articolo contrattuale' }, { key: 'iva_perc', label: 'IVA' }] as const).map(({key, label}) => {
+                        {([{ key: 'cig', label: 'CIG' }, { key: 'rup', label: 'RUP' }, { key: 'data_contratto', label: 'Data contratto' }, { key: 'anno_gara', label: 'Anno gara' }, { key: 'fornitore', label: 'Fornitore' }, { key: 'codice_articolo_contrattuale', label: 'Articolo contrattuale' }] as const).map(({key, label}) => {
                           const v = selectedRow.riferimenti_contrattuali?.[key]
                           if (v == null || v === '') return null
-                          return <Fragment key={key}><div style={kvLabelStyle}>{label}</div><div>{key === 'data_contratto' ? new Date(v).toLocaleDateString('it-IT', { timeZone: 'UTC' }) : key === 'iva_perc' ? `${Number(v).toLocaleString('it-IT')}%` : String(v)}</div></Fragment>
+                          return <Fragment key={key}><div style={kvLabelStyle}>{label}</div><div>{key === 'data_contratto' ? new Date(v).toLocaleDateString('it-IT', { timeZone: 'UTC' }) : String(v)}</div></Fragment>
                         })}
                       </div>
                     </div>

@@ -3,6 +3,7 @@
 import { React, jsx, type AllWidgetProps, getAppStore, UrlManager } from 'jimu-core'
 import { createPortal } from 'react-dom'
 import type { IMConfig } from '../config'
+import { createNsIvaCalculator } from '../../../_shared/gii-runtime/ns-iva'
 
 const { Fragment } = React
 
@@ -125,6 +126,50 @@ type CartItem = {
   anno_riferimento: number
 }
 
+// Riutilizza gli URL già configurati nei widget, senza modificare config.json.
+function ivaCalculatorForCart () {
+  const widgets: any[] = Object.values(getAppStore()?.getState()?.appConfig?.widgets || {})
+  const url = (key: string) => {
+    const uri = key === 'nsParametriUrl' ? 'gii-editing-tec' : 'gii-consultazione-prezzario'
+    const configs = widgets.filter(w => String(w?.uri || '').includes(uri + '/')).map(w => w?.config || {})
+    const urls = Array.from(new Set(configs.map(c => String(c?.[key] || '').trim().replace(/\/$/, '')).filter(Boolean)))
+    if (urls.length !== 1) throw new Error(`Configurazione IVA: URL ${key} mancante o discordante.`)
+    return urls[0].replace(/\/(FeatureServer|MapServer)$/i, '/$1/0')
+  }
+  const esc = (v: string) => v.replace(/'/g, "''")
+  async function rows (layer: string, where: string, fields: string): Promise<any[]> {
+    const request: any = await new Promise((resolve, reject) => {
+      const req = (window as any).require
+      if (!req) return reject(new Error('ArcGIS non disponibile.'))
+      req(['esri/request'], resolve, reject)
+    })
+    const out: any[] = []
+    let offset = 0
+    for (;;) {
+      const res = await request(layer + '/query', { query: { f:'json', where, outFields: fields, returnGeometry:false, orderByFields:'OBJECTID ASC', resultOffset:offset, resultRecordCount:500 }, responseType:'json' })
+      const data = res?.data || res
+      if (data?.error || !Array.isArray(data?.features)) throw new Error(data?.error?.message || 'Errore nella lettura dei dati IVA.')
+      const batch = data.features.map((f: any)=>f.attributes)
+      out.push(...batch)
+      if (!data.exceededTransferLimit) return out
+      if (!batch.length) throw new Error('Lettura incompleta dei dati IVA.')
+      offset += batch.length
+    }
+  }
+  return createNsIvaCalculator({
+    article: async (code,year,internal) => {
+      const result = await rows(url(internal?'internoArticoliUrl':'regionaleArticoliUrl'), `anno_prezzario = ${year} AND codice_articolo = '${esc(code)}'`, 'codice_articolo,famiglia,prezzo,note')
+      if (result.length > 1) throw new Error(`Codice duplicato: ${code}.`)
+      if (!internal && result[0] && !String(result[0].note ?? '').startsWith('[GII:NETTO]')) {
+        throw new Error(`Per utilizzare ${code} occorre ricaricare il prezzario regionale ${year} dal file originale con i prezzi senza spese generali e utili di impresa.`)
+      }
+      return result[0] || null
+    },
+    lines: (code,year,internal) => rows(url(internal?'internoAnalisiUrl':'regionaleAnalisiUrl'), `anno_prezzario = ${year} AND codice_articolo_parent = '${esc(code)}'`, 'codice_elemento,importo,prezzo_unitario,quantita'),
+    parameters: () => rows(url('nsParametriUrl'), "codice_parametro = 'IVA_PERC'", 'codice_parametro,anno_riferimento,valore_num,attivo,data_validita_da,data_validita_a')
+  })
+}
+
 function cartItemKey (item: CartItem): string {
   return `${item.codice_prezzario}::${item.codice_voce}`
 }
@@ -196,6 +241,8 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   const barBorderColor = String(cfg.barBorderColor || '#c5d9f1')
 
   const [cart, setCart] = React.useState<CartItem[]>([])
+  const [ivaBusy, setIvaBusy] = React.useState(false)
+  const ivaBusyRef = React.useRef(false)
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null)
   const [confirmClear, setConfirmClear] = React.useState(false)
   const [listOpen, setListOpen] = React.useState(false)
@@ -205,7 +252,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   const [dropdownTop, setDropdownTop] = React.useState(0)
 
   React.useEffect(() => {
-    if (!msg) return
+    if (!msg || !msg.ok) return
     const t = window.setTimeout(() => setMsg(null), 4000)
     return () => window.clearTimeout(t)
   }, [msg])
@@ -240,6 +287,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [listOpen])
 
   const onAdd = React.useCallback(() => {
+    if (ivaBusyRef.current) return
     const sel = (window as any).__giiPrezzarioSelectedRow
     if (!sel || !sel.codice_voce) {
       setMsg({ ok: false, text: 'Nessuna voce selezionata nel prezzario.' })
@@ -269,10 +317,12 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [cartKeys])
 
   const onRemoveByKey = React.useCallback((key: string) => {
+    if (ivaBusyRef.current) return
     setCart((prev) => prev.filter((item) => cartItemKey(item) !== key))
   }, [])
 
   const onClearAll = React.useCallback(() => {
+    if (ivaBusyRef.current) return
     if (cart.length === 0) return
     setConfirmClear(true)
   }, [cart.length])
@@ -311,13 +361,28 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     }
   }, [returnPageSlug])
 
-  const onConfirm = React.useCallback(() => {
-    if (cart.length === 0) return
-    try { sessionStorage.setItem(GII_NS_CART_KEY, JSON.stringify(cart)) } catch {}
-    if (doNavigateBack()) clearCartState()
+  const onConfirm = React.useCallback(async () => {
+    if (cart.length === 0 || ivaBusyRef.current) return
+    ivaBusyRef.current = true
+    setIvaBusy(true)
+    setMsg(null)
+    try {
+      const calculate = ivaCalculatorForCart()
+      const calculated = []
+      for (const item of cart) calculated.push({ ...item, iva: await calculate(item) })
+      sessionStorage.setItem(GII_NS_CART_KEY, JSON.stringify(calculated))
+      if (doNavigateBack()) clearCartState()
+      else sessionStorage.removeItem(GII_NS_CART_KEY)
+    } catch (e: any) {
+      setMsg({ ok: false, text: e?.message || String(e) })
+    } finally {
+      ivaBusyRef.current = false
+      setIvaBusy(false)
+    }
   }, [cart, doNavigateBack, clearCartState])
 
   const onCancel = React.useCallback(() => {
+    if (ivaBusyRef.current) return
     try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {}
     if (doNavigateBack()) clearCartState()
   }, [doNavigateBack, clearCartState])
@@ -411,10 +476,10 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       <div ref={barRef} className='gnc-bar' style={{ background: barBg, border: `1px solid ${barBorderColor}`, borderRadius: 6, margin: 10 }}>
         <div className='gnc-header'>
           {msg && <span className={`gnc-msg ${msg.ok ? 'gnc-msg-ok' : 'gnc-msg-err'}`} style={{ marginRight: 'auto' }}>{msg.text}</span>}
-          <button type='button' onClick={onAdd} title='Aggiungi' aria-label='Aggiungi' style={cartIconButtonStyle}><AggiungiIcon /></button>
+          <button type='button' onClick={onAdd} disabled={ivaBusy} title='Aggiungi' aria-label='Aggiungi' style={cartIconButtonStyle}><AggiungiIcon /></button>
           <span className='gnc-badge' onClick={() => { if (cart.length > 0) setListOpen((p) => !p) }} style={{ cursor: cart.length > 0 ? 'pointer' : 'default' }} title={cart.length > 0 ? (listOpen ? 'Chiudi elenco' : 'Mostra voci aggiunte') : ''}>Voci aggiunte: {cart.length} {cart.length > 0 ? (listOpen ? '▲' : '▼') : ''}</span>
-          <button className='gnc-btn gnc-btn-confirm' onClick={onConfirm} disabled={cart.length === 0}>Conferma ({cart.length})</button>
-          <button className='gnc-btn gnc-btn-cancel' onClick={onCancel}>Annulla</button>
+          <button className='gnc-btn gnc-btn-confirm' onClick={onConfirm} disabled={ivaBusy || cart.length === 0}>{ivaBusy ? 'Calcolo IVA…' : `Conferma (${cart.length})`}</button>
+          <button className='gnc-btn gnc-btn-cancel' onClick={onCancel} disabled={ivaBusy}>Annulla</button>
         </div>
       </div>
       {dropdownPortal}

@@ -2,6 +2,7 @@
 /** @jsxFrag React.Fragment */
 import { React, jsx, type AllWidgetProps, getAppStore } from 'jimu-core'
 import { createPortal } from 'react-dom'
+import * as cls from '../../../_shared/gii-runtime/catalogo'
 import type { IMConfig } from '../config'
 import GiiActiveToggle from '../../../_shared/gii-ui/active-toggle'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
@@ -217,7 +218,7 @@ function RecordDeleteButton (props: RecordActionButtonProps) {
   )
 }
 
-type DatasetKey = 'notaSpese' | 'sanzioniAmm' | 'attrezzature'
+type DatasetKey = 'notaSpese' | 'sanzioniAmm' | 'attrezzature' | 'classificazione'
 
 type AccessContext = {
   ruoloCod: string
@@ -237,6 +238,7 @@ type DatasetDefinition = {
 }
 
 const DATASETS: Record<DatasetKey, DatasetDefinition> = {
+  classificazione: {key:'classificazione',label:'Classificazione prezzario interno',shortLabel:'Classificazione',hasCategory:false},
   notaSpese: {
     key: 'notaSpese',
     label: 'Parametri nota spese',
@@ -276,6 +278,13 @@ const ATTREZZATURA_TYPES = [
 
 
 const styles = `
+  .gns-remove-backdrop { position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;pointer-events:auto; }
+  .gns-remove-modal { width:min(560px,100%);max-height:calc(100vh - 48px);overflow:auto;background:white;border-radius:10px;border:1px solid #c5d9f1;box-shadow:0 18px 48px rgba(15,23,42,.55); }
+  .gns-remove-head {color:white;font-size:18px;font-weight:700;padding:12px 16px}
+  .gns-remove-body {color:#2b2b2b;font-size:15px;line-height:1.5;padding:16px;white-space:pre-line;overflow-wrap:anywhere}
+  .gns-remove-actions {display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+  .gns-remove-actions button:focus-visible {outline:2px solid #1F4E79;outline-offset:2px}
+
   .gns { font-size: 13px; padding: 12px; height: 100%; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
   .gns-title { font-size: 15px; font-weight: bold; color: #1F4E79; border-bottom: 2px solid #1F4E79; padding-bottom: 6px; margin: 0; }
   .gns-datasets { display: flex; gap: 7px; flex-wrap: wrap; }
@@ -298,6 +307,15 @@ const styles = `
   .gns-table-wrap { flex: 1; overflow: auto; border: 1px solid #c5d9f1; border-radius: 6px; min-height: 0; background: var(--gns-records-card-background, #f5f9ff); }
   .gns-table { width: 100%; border-collapse: collapse; font-size: 15px; font-weight: 500; } /* come il Regolamento irriguo */
   .gns-table th { background: #1F4E79; color: #fff; padding: 7px 8px; text-align: left; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+  .gns-table-params .gns-col-actions { width:80px; min-width:80px; white-space:nowrap; padding-left:8px; padding-right:8px; }
+  .gns-table-params th.gns-col-actions { text-align:left; }
+  .gns-table-params td.gns-col-actions { text-align:left; }
+  .gns-table-params .gns-col-note { white-space:normal; overflow-wrap:anywhere; }
+  .gns-table-params.gns-table-balanced { table-layout:fixed; min-width:1100px; }
+  .gns-table-params.gns-table-balanced.gns-table-attrezzature { min-width:1250px; }
+  .gns-table-balanced th { white-space:normal; overflow-wrap:normal; }
+  .gns-table-balanced td { overflow-wrap:anywhere; }
+  .gns-table-balanced .gns-col-compact { white-space:nowrap; }
   .gns-table td { padding: 6px 8px; border-bottom: 1px solid #e0eaf4; vertical-align: middle; }
   .gns-table tbody tr:nth-child(odd) td { background: var(--gns-records-card-background, #f5f9ff); }
   .gns-table tbody tr:nth-child(even) td { background: linear-gradient(rgba(255,255,255,0.55), rgba(255,255,255,0.55)), var(--gns-records-card-background, #f5f9ff); }
@@ -311,6 +329,13 @@ const styles = `
   .gns-table tbody tr:hover > td { background:#ddeeff !important; }
   .gns-table tbody tr.gns-row-sel > td { background:#cfe6ff !important; color:#08233f; }
   .gns-table tbody tr.gns-row-sel > td:first-child { box-shadow:inset 4px 0 0 #1F4E79; font-weight:700; }
+  .gns-table-classification .gns-class-actions { width:152px; min-width:152px; white-space:nowrap; text-align:left; }
+  .gns-class-actions-inline { display:flex; align-items:center; gap:7px; flex-wrap:nowrap; }
+  .gns-table-classification tbody tr.gns-class-chapter > td { background:#d3eae5; color:#174a47; font-weight:700; border-top:2px solid #a6cfc6; border-bottom:1px solid #a6cfc6; padding-top:9px; padding-bottom:9px; }
+  .gns-table-classification tbody tr.gns-class-chapter > td:first-child { box-shadow:inset 4px 0 0 #397c72; }
+  .gns-table-classification tbody tr.gns-class-sub > td:first-child { color:#526779; }
+  .gns-table-classification th:nth-child(3), .gns-table-classification td:nth-child(3) { padding-left:8px; text-align:left; }
+  .gns-table-classification tbody tr.gns-row-sel > td { background:#b9daf7 !important; color:#08233f; }
   .gns-act { cursor: pointer; font-size: 11px; padding: 2px 8px; border-radius: 3px; border: none; margin-right: 4px; font-weight: bold; }
   .gns-act-edit { background: #1B6584; color: #fff; }
   .gns-act-del { background: #c00; color: #fff; }
@@ -425,7 +450,7 @@ function formatCell(v: any, kind: string): string {
   return String(v)
 }
 
-async function fetchRows(url: string, orderByCode = false): Promise<any[]> {
+async function fetchRows(url: string, orderByCode = false, onlyRates = false): Promise<any[]> {
   const fl = await getLayer(url)
   const q = fl.createQuery ? fl.createQuery() : {}
   q.where = '1=1'
@@ -434,6 +459,7 @@ async function fetchRows(url: string, orderByCode = false): Promise<any[]> {
   const oidField = String(fl?.objectIdField || 'OBJECTID')
   const fields = fieldMapForLayer(fl)
   const codeField = fields.codice_parametro
+  if(onlyRates && codeField)q.where=`(${codeField} IS NULL OR ${codeField} NOT LIKE 'CLS.%')`
   q.orderByFields = orderByCode && codeField
     ? [`${codeField} ASC`, `${oidField} ASC`]
     : [`${oidField} DESC`]
@@ -454,6 +480,7 @@ async function saveRow(url: string, form: any, definition: DatasetDefinition): P
   const attrs: any = {}
 
   logicalFields.forEach((logicalField) => {
+    if (definition.key === 'notaSpese' && logicalField === 'valore_testo') return
     const actualField = fields[logicalField.toLowerCase()]
     if (!actualField) return
     const kind = FIELD_TYPES[logicalField]
@@ -481,12 +508,12 @@ async function deleteRow(url: string, objectid: number): Promise<void> {
   const graphic = new Graphic({ attributes: { [oidField]: Number(objectid) } })
   const res = await fl.applyEdits({ deleteFeatures: [graphic] } as any)
   const result = res?.deleteFeatureResults?.[0]
-  if (result?.error) throw new Error(result.error.message || 'Eliminazione non riuscita.')
+  if (!result || result.error || result.success===false) throw new Error(result?.error?.message || 'Eliminazione non confermata.')
 }
 
 function exportCsv(rows: any[], title: string, definition: DatasetDefinition, includeParameterCode: boolean) {
   const allFields = definition.hasCategory ? ['codice_parametro', 'categoria_parametro', ...COMMON_FIELD_ORDER.slice(1)] : COMMON_FIELD_ORDER
-  const visibleFields = definition.key === 'attrezzature' ? allFields.filter((field) => field !== 'valore_testo') : allFields
+  const visibleFields = definition.key !== 'sanzioniAmm' ? allFields.filter((field) => field !== 'valore_testo') : allFields
   const fields = includeParameterCode ? visibleFields : visibleFields.filter((field) => field !== 'codice_parametro')
   const header = fields.join(',')
   const body = rows.map((row) => fields.map((field) => `"${String(row?.[field] ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
@@ -530,7 +557,7 @@ function normalizeGiiAccessCode(v: any): string { return String(v ?? '').trim().
 
 // Schede ammesse dall'ambito dell'istanza (impostazione "Ambito"); il ruolo filtra comunque.
 const DATASETS_BY_AMBITO: Record<string, DatasetKey[]> = {
-  tecnico: ['notaSpese', 'attrezzature'],
+  tecnico: ['notaSpese', 'attrezzature','classificazione'],
   amministrativo: ['sanzioniAmm']
 }
 
@@ -571,12 +598,14 @@ function getAccessContext(ambito?: string): AccessContext {
       allowed.add('notaSpese')
       allowed.add('sanzioniAmm')
       allowed.add('attrezzature')
+      allowed.add('classificazione')
       return
     }
     if (assignmentProfile === 'RIA' || assignmentRole === 'RIA') allowed.add('sanzioniAmm')
     if (assignmentRole === 'RIT' && (assignmentArea === 'AGR' || assignmentArea === 'TEC')) {
       allowed.add('notaSpese')
       allowed.add('attrezzature')
+      allowed.add('classificazione')
     }
   }
 
@@ -585,7 +614,7 @@ function getAccessContext(ambito?: string): AccessContext {
   assignments.forEach(applyAssignment)
 
   const byAmbito = DATASETS_BY_AMBITO[String(ambito || '').trim().toLowerCase()] || null
-  const allowedDatasets: DatasetKey[] = (['notaSpese', 'sanzioniAmm', 'attrezzature'] as DatasetKey[])
+  const allowedDatasets: DatasetKey[] = (['notaSpese', 'sanzioniAmm', 'attrezzature','classificazione'] as DatasetKey[])
     .filter((key) => allowed.has(key) && (!byAmbito || byAmbito.includes(key)))
   return { ruoloCod, areaCod, profiloCod, allowedDatasets, isAdmin }
 }
@@ -646,6 +675,8 @@ function generateParameterCode(definition: DatasetDefinition, categoryValue: any
   const original = asciiUpper(descriptionValue).trim()
   if (!original) return ''
 
+  if (definition.key === 'notaSpese' && /^(?:ALIQUOTA\s+IVA|PERCENTUALE\s+IVA|IVA(?:_PERC)?)(?:\s.*)?$/.test(original)) return 'IVA_PERC'
+
   if (definition.key === 'notaSpese' && /SPESE?\s+GENERALI/.test(original)) {
     return 'SPESE_GENERALI_PERC'
   }
@@ -687,6 +718,150 @@ function generateParameterCode(definition: DatasetDefinition, categoryValue: any
   if (segments.length === 1) segments.push('GENERICO')
 
   return limitParameterCode(segments.join('.'))
+}
+
+type RemoveState={label:string;phase:'confirm'|'busy'|'success'|'error';message?:string}
+function RemovePopup({state,onConfirm,onClose,id}:{state:RemoveState;onConfirm:()=>void;onClose:()=>void;id:string}){
+  const first=React.useRef<HTMLButtonElement|null>(null),second=React.useRef<HTMLButtonElement|null>(null)
+  React.useEffect(()=>{const previous=document.activeElement as HTMLElement|null;first.current?.focus();return()=>{if(previous?.isConnected)previous.focus()}},[])
+  React.useEffect(()=>{first.current?.focus()},[state.phase])
+  const confirming=state.phase==='confirm',busy=state.phase==='busy'
+  const head=confirming?'Conferma eliminazione':busy?'Eliminazione in corso':state.phase==='success'?'Eliminazione completata':'Eliminazione non riuscita'
+  return createPortal(<div className='gns-remove-backdrop' role='alertdialog' aria-modal='true' aria-labelledby={id+'-title'} aria-describedby={id+'-body'} onMouseDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>{
+    e.stopPropagation()
+    if(e.key==='Escape'&&!busy){e.preventDefault();onClose()}
+    if(e.key==='Tab'){e.preventDefault();if(confirming&&document.activeElement===first.current)second.current?.focus();else first.current?.focus()}
+  }}>
+    <div className='gns-remove-modal'>
+      <div id={id+'-title'} className='gns-remove-head' style={{background:state.phase==='success'?'#1F4E79':busy?'#1F4E79':'#c00'}}>{head}</div>
+      <div id={id+'-body'} className='gns-remove-body'><strong>{state.label}</strong><div style={{marginTop:8}}>{confirming?(state.message||'Eliminare il parametro selezionato? L’operazione non può essere annullata.'):busy?'Attendere la conclusione dell’operazione…':state.message}</div></div>
+      {!busy&&<div className='gns-remove-actions'><button type='button' ref={first} className='gns-btn gns-btn-cancel' onClick={onClose}>{confirming?'Annulla':'Chiudi'}</button>{confirming&&<button type='button' ref={second} className='gns-btn' style={{background:'#c00',color:'#fff'}} onClick={onConfirm}>Elimina</button>}</div>}
+    </div>
+  </div>,document.body)
+}
+
+function ClassificationPanel({url,onBusy,widgetId}:{url:string;onBusy:(v:boolean)=>void;widgetId:string}){
+  const [records,setRecords]=React.useState<cls.ClassRecord[]>([])
+  const [family,setFamily]=React.useState('AT')
+  const [statusFilter,setStatusFilter]=React.useState<'active'|'inactive'|'all'>('active')
+  const [selected,setSelected]=React.useState('')
+  const [loading,setLoading]=React.useState(true)
+  const [busy,setBusy]=React.useState(false)
+  const [ready,setReady]=React.useState(false)
+  const [msg,setMsg]=React.useState<{text:string;ok:boolean}|null>(null)
+  const [classRemove,setClassRemove]=React.useState<RemoveState|null>(null)
+  const [form,setForm]=React.useState<{mode:'chapter'|'sub'|'rename'|'toggle'|'delete';scope:string;label:string;row?:cls.ClassRecord}|null>(null)
+  const loadSequence=React.useRef(0)
+  const panelRef=React.useRef<HTMLDivElement|null>(null)
+  const [refreshVersion,setRefreshVersion]=React.useState(0)
+  const appliedRefresh=React.useRef(0)
+  const load=React.useCallback(async()=>{
+    const seq=++loadSequence.current
+    setLoading(true);setReady(false);setMsg(null)
+    try{
+      const updated=await cls.classRecords(url,getLayer)
+      if(seq!==loadSequence.current)return
+      setRecords(updated);setSelected(key=>updated.some(r=>r.key===key)?key:'');setReady(true)
+    }catch(e:any){if(seq===loadSequence.current)setMsg({text:e.message||String(e),ok:false})}
+    finally{if(seq===loadSequence.current)setLoading(false)}
+  },[url])
+  React.useEffect(()=>{void load();return()=>{++loadSequence.current}},[load])
+  React.useEffect(()=>{
+    const invalidate=()=>setRefreshVersion(v=>v+1)
+    const onPricesUpdated=(e:Event)=>{
+      if((e as CustomEvent)?.detail?.sourceWidgetId!==widgetId)invalidate()
+    }
+    const onVisibility=()=>{if(document.visibilityState==='visible')invalidate()}
+    window.addEventListener('gii:prezzari-updated',onPricesUpdated)
+    document.addEventListener('visibilitychange',onVisibility)
+    let visible:boolean|undefined
+    const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        const next=entry.isIntersecting
+        if(visible===false&&next)invalidate()
+        visible=next
+      }
+    }):null
+    if(panelRef.current)observer?.observe(panelRef.current)
+    return()=>{
+      window.removeEventListener('gii:prezzari-updated',onPricesUpdated)
+      document.removeEventListener('visibilitychange',onVisibility)
+      observer?.disconnect()
+    }
+  },[widgetId])
+  React.useEffect(()=>{
+    if(appliedRefresh.current===refreshVersion||busy||form||classRemove)return
+    appliedRefresh.current=refreshVersion
+    void load()
+  },[refreshVersion,busy,form,classRemove,load])
+  const familyRecords=records.filter(r=>r.key.startsWith(family+'.'))
+  const visible=familyRecords.filter(r=>statusFilter==='all'||cls.effective(r,records)===(statusFilter==='active')).sort((a,b)=>a.key.localeCompare(b.key))
+  const row=visible.find(r=>r.key===selected)
+  const parent=row&&records.find(r=>r.key===row.key.slice(0,7))
+  const start=(mode:'chapter'|'sub'|'rename'|'toggle'|'delete',target?:cls.ClassRecord)=>{
+    if(loading||busy||!ready||form||classRemove)return
+    const actionRow=target||row
+    if((mode==='rename'||mode==='toggle'||mode==='delete')&&!actionRow)return
+    const actionParent=actionRow&&records.find(r=>r.key===actionRow.key.slice(0,7))
+    if(mode==='sub'&&!actionParent?.active)return
+    if(mode==='toggle'&&actionRow?.key.length===12&&!actionParent?.active)return
+    if(target)setSelected(target.key)
+    setMsg(null)
+    setForm({mode,scope:mode==='chapter'?family:actionParent?.key||'',label:mode==='rename'?actionRow?.label||'':'',row:actionRow})
+    if(mode==='delete'&&actionRow)setClassRemove({phase:'confirm',label:actionRow.key+' – '+actionRow.label,message:'Eliminare la classificazione? Il GII verifica gli articoli, le note spese e gli eventuali sottocapitoli prima di eliminare.'})
+  }
+  async function save(){
+    if(!form||!ready||busy)return
+    setBusy(true);onBusy(true);setMsg(null)
+    if(form.mode==='delete')setClassRemove(s=>s?{...s,phase:'busy'}:null)
+    try{
+      const ctx=getAccessContext('tecnico')
+      if(!ctx.allowedDatasets.includes('classificazione'))throw Error('Funzione riservata al RIT e all’amministratore.')
+      const {mode,scope,label,row:r}=form
+      const updated=mode==='chapter'||mode==='sub'?await cls.addClass(url,getLayer,scope,label):await cls.editClass(url,getLayer,r!,label,mode)
+      if((mode==='chapter'||mode==='sub')&&statusFilter==='inactive'){setStatusFilter('active');setSelected('')}
+      if(mode==='toggle'&&statusFilter!=='all')setSelected('')
+      setRecords(updated);setForm(null);setMsg({text:mode==='delete'?'Classificazione eliminata.':mode==='toggle'?'Stato aggiornato.':'Classificazione salvata.',ok:true})
+      if(mode==='delete'){setSelected('');setClassRemove(s=>s?{...s,phase:'success',message:'Classificazione eliminata.'}:null)}
+      window.dispatchEvent(new CustomEvent('gii:prezzari-updated',{detail:{sourceWidgetId:widgetId}}))
+    }catch(e:any){
+      if(form.mode==='delete')setClassRemove(s=>s?{...s,phase:'error',message:e.message||String(e)}:null)
+      else setMsg({text:e.message||String(e),ok:false})
+    }finally{setBusy(false);onBusy(false)}
+  }
+  const locked=loading||busy||!ready||!!form||!!classRemove
+  return <Fragment>
+    <div ref={panelRef} style={{display:'flex',alignItems:'flex-end',gap:10,flexWrap:'wrap'}}>
+      <div className='gns-field' style={{minWidth:245}}><div className='gns-label'>Famiglia</div><select className='gns-select' value={family} disabled={!!form||busy} onChange={e=>{setFamily(e.target.value);setSelected('')}}>{cls.families.map(f=><option key={f} value={f}>{cls.familyDisplay(f)}</option>)}</select></div>
+      <div className='gns-field' style={{minWidth:140}}><div className='gns-label'>Stato</div><select className='gns-select' aria-label='Stato classificazione' value={statusFilter} disabled={!!form||busy||!!classRemove} onChange={e=>{setStatusFilter(e.target.value as 'active'|'inactive'|'all');setSelected('')}}><option value='active'>Attivi</option><option value='inactive'>Disattivati</option><option value='all'>Tutti</option></select></div>
+      <button className='gns-btn gns-btn-save' disabled={locked||!cls.nextClass(records,family)} onClick={()=>start('chapter')}>+ Capitolo</button>
+      <button className='gns-btn gns-btn-save' disabled={locked||!parent?.active||!cls.nextClass(records,parent.key)} onClick={()=>start('sub')}>+ Sottocapitolo</button>
+      {!loading&&!ready&&<button className='gns-btn gns-btn-cancel' onClick={()=>void load()}>Riprova</button>}
+    </div>
+    {msg&&<div role='status' className={'gns-msg '+(msg.ok?'gns-msg-ok':'gns-msg-err')}>{msg.text}</div>}
+    {form&&form.mode!=='delete'&&<div className='gns-form' style={{gridTemplateColumns:'1fr'}}>
+      {(form.mode==='chapter'||form.mode==='sub'||form.mode==='rename')?<Fragment>
+        <div className='gns-label'>{form.mode==='rename'?form.row?.key+' – Modifica denominazione':form.scope+'.'+cls.nextClass(records,form.scope)+' – Nuova denominazione'}</div>
+        <input autoFocus className='gns-input' maxLength={200} disabled={busy} value={form.label} onChange={e=>setForm(f=>f?{...f,label:e.target.value}:f)}/>
+        {form.mode==='rename'&&<div>La nuova denominazione sarà disponibile per le nuove voci. I codici e le descrizioni delle voci già registrate rimangono invariati.</div>}
+      </Fragment>:<div>{form.row?.active?'Disattivare':'Riattivare'} {form.row?.key} – {form.row?.label}? {form.row?.active?'La classificazione non sarà più selezionabile per nuovi articoli.':'La classificazione sarà nuovamente selezionabile.'}</div>}
+      <div className='gns-btns'><button className='gns-btn gns-btn-save' disabled={busy||(['chapter','sub','rename'].includes(form.mode)&&!form.label.trim())} onClick={()=>void save()}>{busy?'Operazione in corso…':'Conferma'}</button><button className='gns-btn gns-btn-cancel' disabled={busy} onClick={()=>setForm(null)}>Annulla</button></div>
+    </div>}
+    {classRemove&&<RemovePopup id={widgetId+'-class-remove'} state={classRemove} onConfirm={()=>void save()} onClose={()=>{setClassRemove(null);setForm(null)}}/>}
+    <div className='gns-table-wrap'>
+      {loading?<div className='gns-empty'>Caricamento classificazione…</div>:<table className='gns-table gns-table-classification'><thead><tr><th style={{width:110}}>Capitolo</th><th style={{width:125}}>Sottocapitolo</th><th>Denominazione</th><th style={{width:160}}>Stato</th><th className='gns-class-actions'>Azioni</th></tr></thead><tbody>
+      {visible.map(r=>{const [f,c,s]=r.key.split('.'),active=cls.effective(r,records),parentInactive=!!s&&!records.some(p=>p.key===r.key.slice(0,7)&&p.active);return <tr key={r.key} className={(s?'gns-class-sub':'gns-class-chapter')+(selected===r.key?' gns-row-sel':'')} onClick={()=>{if(!form&&!busy)setSelected(r.key)}} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&!form&&!busy){e.preventDefault();setSelected(r.key)}}} tabIndex={0} aria-selected={selected===r.key}><td>{c}</td><td>{s||''}</td><td style={{fontWeight:s?400:700}}>{r.label}</td><td style={{color:active?'#206a49':'#7a4b14'}}>{active?'Attivo':r.active?'Capitolo disattivato':'Disattivato'}</td>
+        <td className='gns-class-actions' onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+          <div className='gns-class-actions-inline'>
+            <GiiActiveToggle checked={active} disabled={locked||parentInactive} onChange={(next)=>{if(!parentInactive&&next!==active)start('toggle',r)}} ariaLabel={parentInactive?r.label+' – capitolo disattivato':active?'Disattiva '+r.label:'Riattiva '+r.label}/>
+            <RecordEditButton disabled={locked} onClick={()=>start('rename',r)} title='Modifica classificazione' ariaLabel={'Modifica '+r.label} marginRight={0}/>
+            <RecordDeleteButton disabled={locked} onClick={()=>start('delete',r)} title='Elimina classificazione' ariaLabel={'Elimina '+r.label}/>
+          </div>
+        </td></tr>})}
+      {!visible.length&&<tr><td colSpan={5} className='gns-empty'>{familyRecords.length===0?'Nessuna classificazione per questa famiglia.':statusFilter==='active'?'Nessuna classificazione attiva.':'Nessuna classificazione disattivata.'}</td></tr>}
+      </tbody></table>}
+    </div>
+  </Fragment>
 }
 
 export default function Widget(props: AllWidgetProps<IMConfig>) {
@@ -803,6 +978,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     : null
   const [loading, setLoading] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
+  const [remove,setRemove]=React.useState<(RemoveState&{row:any;url:string})|null>(null)
   const [adminCodeOverride, setAdminCodeOverride] = React.useState(false)
   const [msg, setMsg] = React.useState<{ text: string; ok: boolean } | null>(null)
 
@@ -811,6 +987,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   const showParameterCode = isAdmin || definition?.key === 'attrezzature'
   const serviceUrlByDataset: Record<DatasetKey, string> = {
     notaSpese: String(cfg.serviceUrl || '').trim(),
+    classificazione: String(cfg.serviceUrl || '').trim(),
     sanzioniAmm: String(cfg.serviceUrlSanzioniAmm || '').trim(),
     attrezzature: String(cfg.serviceUrlAttrezzatureAgrTec || '').trim()
   }
@@ -829,9 +1006,9 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   }, [ambito])
 
   const load = React.useCallback(async () => {
-    if (!resolvedUrl) { setRows([]); return }
+    if (!resolvedUrl || definition?.key==='classificazione') { setRows([]); return }
     setLoading(true)
-    try { setRows(await fetchRows(resolvedUrl, definition?.key === 'attrezzature')) }
+    try { setRows(await fetchRows(resolvedUrl, definition?.key === 'attrezzature',definition?.key==='notaSpese')) }
     catch (e: any) { setRows([]); setMsg({ text: 'Errore caricamento: ' + (e?.message ?? e), ok: false }) }
     setLoading(false)
   }, [resolvedUrl, definition?.key])
@@ -945,6 +1122,19 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
     setSaving(true)
     try {
+      if(definition.key==='notaSpese' && nextForm.codice_parametro.startsWith('CLS.'))throw Error('Prefisso riservato alla classificazione del prezzario interno.')
+      if(definition.key==='notaSpese' && nextForm.codice_parametro==='IVA_PERC'){
+        const year=Number(nextForm.anno_riferimento)
+        const rate=Number(nextForm.valore_num)
+        const from=String(nextForm.data_validita_da || '')
+        const to=String(nextForm.data_validita_a || '')
+        if(!Number.isInteger(year)||year<1900||year>9999||!from||Number(from.slice(0,4))!==year||nextForm.valore_num===''||!Number.isFinite(rate)||rate<0||rate>100||(to&&to<from))throw new Error('IVA: indicare anno coerente con la decorrenza, aliquota tra 0 e 100 e periodo di validità corretto.')
+        if(String(nextForm.attivo)==='1'){
+          const others=await fetchRows(resolvedUrl,false,true)
+          const overlap=others.some(r=>String(r.codice_parametro).toUpperCase()==='IVA_PERC' && Number(r.attivo)===1 && Number(r.objectid)!==Number(nextForm.objectid) && (!r.data_validita_a||toDateValue(r.data_validita_a)>=from) && (!to||!r.data_validita_da||toDateValue(r.data_validita_da)<=to))
+          if(overlap)throw new Error('Esiste già un’aliquota IVA attiva per un periodo sovrapposto. Chiudere il periodo precedente prima di attivare il nuovo parametro.')
+        }
+      }
       await saveRow(resolvedUrl, nextForm, definition)
       setMsg({ text: form.objectid ? 'Parametro aggiornato.' : 'Parametro aggiunto.', ok: true })
       setEditing(false)
@@ -955,16 +1145,21 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
     setSaving(false)
   }
 
-  const onDelete = async (row: any) => {
-    const label = String(row?.descrizione || row?.codice_parametro || '')
-    if (!window.confirm(`Eliminare il parametro "${label}"?`)) return
-    setSaving(true)
-    try {
-      await deleteRow(resolvedUrl, Number(row.objectid))
-      setMsg({ text: 'Parametro eliminato.', ok: true })
+  const onDelete = (row: any) => {
+    if(saving||editing||remove)return
+    setRemove({label:String(row?.descrizione||row?.codice_parametro||''),row,url:resolvedUrl,phase:'confirm'})
+  }
+  const confirmDelete=async()=>{
+    if(!remove||remove.phase!=='confirm'||saving)return
+    const prev=remove
+    setSaving(true);setRemove({...prev,phase:'busy'})
+    try{
+      if(!activeDataset||!getAccessContext(ambito).allowedDatasets.includes(activeDataset)||resolvedUrl!==prev.url)throw Error('Accesso o tabella modificati. Ripetere l’operazione.')
+      await deleteRow(prev.url,Number(prev.row.objectid))
       await load()
-    } catch (e: any) { setMsg({ text: 'Errore: ' + (e?.message ?? e), ok: false }) }
-    setSaving(false)
+      setRemove({...prev,phase:'success',message:'Parametro eliminato.'})
+    }catch(e:any){setRemove({...prev,phase:'error',message:e.message||String(e)})}
+    finally{setSaving(false)}
   }
 
   if (access.allowedDatasets.length === 0) {
@@ -972,6 +1167,25 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   }
 
   if (!definition) return null
+
+  const showTextValue = definition.key === 'sanzioniAmm'
+  const valueLabel = definition.key === 'notaSpese' ? 'Aliquota (%)' : definition.key === 'attrezzature' ? 'Valore unitario (€)' : 'Valore numerico'
+  const notesField = (
+    <div className="gns-field">
+      <div className="gns-label">Note</div>
+      <input className="gns-input" value={form.note || ''} onChange={(e) => setForm((current: any) => ({ ...current, note: e.target.value }))} />
+    </div>
+  )
+  const activeField = (
+    <div className="gns-field">
+              <div className="gns-label">Attivo</div>
+              <GiiActiveToggle
+                checked={String(form.attivo ?? '1') === '1'}
+                onChange={(next) => setForm((current: any) => ({ ...current, attivo: next ? '1' : '0' }))}
+                ariaLabel='Stato del parametro'
+              />
+            </div>
+  )
 
   return (
     <Fragment>
@@ -1012,6 +1226,8 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
         <div className="gns-context" style={{ color: sectionTitleColor, fontSize: sectionTitleFontSize }}>{definition.label}</div>
 
+        {definition.key==='classificazione'?<ClassificationPanel url={resolvedUrl} onBusy={setSaving} widgetId={props.id}/>:<Fragment>
+        {definition.key === 'attrezzature' && <div role="note" style={{padding:'9px 12px',border:'1px solid #c5d9f1',borderRadius:4,background:'#eaf2fb',color:'#1F4E79',fontSize:13,lineHeight:1.45}}>Gli importi delle attrezzature devono essere inseriti comprensivi di IVA, in quanto rappresentano il costo complessivo di sostituzione a carico del Consorzio. Su tali importi non si applicano le spese generali.</div>}
         {!serviceUrl ? <div className="gns-msg gns-msg-err">Configura nel setting l'URL relativo a “{definition.label}”.</div> : null}
         {msg && <div className={`gns-msg ${msg.ok ? 'gns-msg-ok' : 'gns-msg-err'}`}>{msg.text}</div>}
 
@@ -1072,7 +1288,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
                 </div>
               </Fragment>
             ) : (
-              <div className="gns-field">
+              <div className="gns-field" style={definition.key === 'notaSpese' && !showParameterCode ? { gridColumn: '1 / -1' } : undefined}>
                 <div className="gns-label">Descrizione parametro</div>
                 <input className="gns-input" value={form.descrizione || ''} onChange={(e) => setForm((current: any) => ({ ...current, descrizione: e.target.value }))} />
               </div>
@@ -1081,24 +1297,19 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
               <div className="gns-label">Anno</div>
               <input className="gns-input" type="number" step="1" value={form.anno_riferimento || ''} onChange={(e) => setForm((current: any) => ({ ...current, anno_riferimento: e.target.value }))} />
             </div>
+            {definition.key !== 'attrezzature' && activeField}
             <div className="gns-field">
-              <div className="gns-label">{definition.key === 'attrezzature' ? 'Valore unitario (€)' : 'Valore numerico'}</div>
+              <div className="gns-label">{valueLabel}</div>
               <input className="gns-input" type="number" step="0.01" value={form.valore_num || ''} onChange={(e) => setForm((current: any) => ({ ...current, valore_num: e.target.value }))} />
             </div>
-            {definition.key !== 'attrezzature' && (
+            {definition.key === 'notaSpese' && notesField}
+            {showTextValue && (
               <div className="gns-field">
                 <div className="gns-label">Valore testo</div>
                 <input className="gns-input" value={form.valore_testo || ''} onChange={(e) => setForm((current: any) => ({ ...current, valore_testo: e.target.value }))} />
               </div>
             )}
-            <div className="gns-field">
-              <div className="gns-label">Attivo</div>
-              <GiiActiveToggle
-                checked={String(form.attivo ?? '1') === '1'}
-                onChange={(next) => setForm((current: any) => ({ ...current, attivo: next ? '1' : '0' }))}
-                ariaLabel='Stato del parametro'
-              />
-            </div>
+            {definition.key === 'attrezzature' && activeField}
             <div className="gns-field">
               <div className="gns-label">Valido da</div>
               <input className="gns-input" type="date" value={form.data_validita_da || ''} onChange={(e) => setForm((current: any) => ({ ...current, data_validita_da: e.target.value }))} />
@@ -1107,10 +1318,7 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
               <div className="gns-label">Valido a</div>
               <input className="gns-input" type="date" value={form.data_validita_a || ''} onChange={(e) => setForm((current: any) => ({ ...current, data_validita_a: e.target.value }))} />
             </div>
-            <div className="gns-field">
-              <div className="gns-label">Note</div>
-              <input className="gns-input" value={form.note || ''} onChange={(e) => setForm((current: any) => ({ ...current, note: e.target.value }))} />
-            </div>
+            {definition.key !== 'notaSpese' && notesField}
             <div className="gns-btns">
               <button className="gns-btn gns-btn-save" onClick={() => void onSave()} disabled={saving}>{saving ? 'Salvataggio...' : form.objectid ? 'Aggiorna' : 'Salva'}</button>
               <button className="gns-btn gns-btn-cancel" onClick={onCancel} disabled={saving}>Annulla</button>
@@ -1120,37 +1328,49 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
 
         <div className="gns-table-wrap">
           {loading ? <div className="gns-empty">Caricamento...</div> : (
-            <table className={`gns-table${definition.key === 'attrezzature' ? ' gns-table-attrezzature' : ''}`}>
+            <table className={`gns-table gns-table-params${definition.key === 'attrezzature' ? ' gns-table-attrezzature gns-table-balanced' : definition.key==='notaSpese'?' gns-table-balanced':''}`}>
+              {(definition.key==='notaSpese'||definition.key==='attrezzature')&&<colgroup>
+                {showParameterCode&&<col style={{width:definition.key==='attrezzature'?'8%':'14%'}}/>}
+                {definition.hasCategory&&<col style={{width:'10%'}}/>}
+                <col style={{width:definition.key==='attrezzature'?'18%':'19%'}}/>
+                <col style={{width:'6%'}}/>
+                <col style={{width:definition.key==='attrezzature'?'10%':'9%'}}/>
+                <col style={{width:'5%'}}/>
+                <col style={{width:'9%'}}/>
+                <col style={{width:'9%'}}/>
+                <col/>
+                <col style={{width:88}}/>
+              </colgroup>}
               <thead>
                 <tr>
                   {showParameterCode && <th>{definition.key === 'attrezzature' ? 'Codice' : 'Codice parametro'}</th>}
                   {definition.hasCategory && <th>Categoria</th>}
                   <th>Descrizione parametro</th>
-                  <th>Anno</th>
-                  <th>{definition.key === 'attrezzature' ? 'Valore unitario (€)' : 'Valore numerico'}</th>
-                  {definition.key !== 'attrezzature' && <th>Valore testo</th>}
-                  <th>Attivo</th>
-                  <th>Valido da</th>
-                  <th>Valido a</th>
-                  <th>Note</th>
-                  <th></th>
+                  <th className="gns-col-compact">Anno</th>
+                  <th className="gns-col-compact">{valueLabel}</th>
+                  {showTextValue && <th>Valore testo</th>}
+                  <th className="gns-col-compact">Attivo</th>
+                  <th className="gns-col-compact">Valido da</th>
+                  <th className="gns-col-compact">Valido a</th>
+                  <th className="gns-col-note">Note</th>
+                  <th className="gns-col-actions">Azioni</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.length === 0 && <tr><td colSpan={(definition.hasCategory ? 10 : 9) + (showParameterCode ? 1 : 0) - (definition.key === 'attrezzature' ? 1 : 0)} className="gns-empty">Nessun parametro presente</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={(definition.hasCategory ? 10 : 9) + (showParameterCode ? 1 : 0) - (showTextValue ? 0 : 1)} className="gns-empty">Nessun parametro presente</td></tr>}
                 {rows.map((row, index) => (
                   <tr key={row.objectid || index} className={selectedRowKey === (row.objectid || index) || (editing && form.objectid != null && form.objectid === row.objectid) ? 'gns-row-sel' : ''} onClick={() => setSelectedRowKey(row.objectid || index)}>
                     {showParameterCode && <td>{formatCell(row.codice_parametro, 'text')}</td>}
                     {definition.hasCategory && <td>{categoryLabel(row.categoria_parametro)}</td>}
                     <td>{formatCell(row.descrizione, 'text')}</td>
-                    <td>{formatCell(row.anno_riferimento, 'int')}</td>
-                    <td>{formatCell(row.valore_num, 'number2')}</td>
-                    {definition.key !== 'attrezzature' && <td>{formatCell(row.valore_testo, 'text')}</td>}
-                    <td>{formatCell(row.attivo, 'bool')}</td>
-                    <td>{formatCell(row.data_validita_da, 'date')}</td>
-                    <td>{formatCell(row.data_validita_a, 'date')}</td>
-                    <td>{formatCell(row.note, 'text')}</td>
-                    <td>
+                    <td className='gns-col-compact'>{formatCell(row.anno_riferimento, 'int')}</td>
+                    <td className='gns-col-compact'>{formatCell(row.valore_num, 'number2')}</td>
+                    {showTextValue && <td>{formatCell(row.valore_testo, 'text')}</td>}
+                    <td className='gns-col-compact'>{formatCell(row.attivo, 'bool')}</td>
+                    <td className='gns-col-compact'>{formatCell(row.data_validita_da, 'date')}</td>
+                    <td className='gns-col-compact'>{formatCell(row.data_validita_a, 'date')}</td>
+                    <td className='gns-col-note'>{formatCell(row.note, 'text')}</td>
+                    <td className='gns-col-actions'>
                       <RecordEditButton onClick={() => onEdit(row)} title='Modifica parametro' ariaLabel='Modifica parametro' />
                       <RecordDeleteButton onClick={() => void onDelete(row)} title='Elimina parametro' ariaLabel='Elimina parametro' />
                     </td>
@@ -1160,8 +1380,10 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
             </table>
           )}
         </div>
+        </Fragment>}
       </div>
       {editLockPortal}
+      {remove&&<RemovePopup id={props.id+"-remove"} state={remove} onConfirm={()=>void confirmDelete()} onClose={()=>setRemove(null)}/>}
     </Fragment>
   )
 }
