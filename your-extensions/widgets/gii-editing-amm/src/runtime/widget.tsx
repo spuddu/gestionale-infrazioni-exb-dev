@@ -14,17 +14,19 @@ import { computeReqPoint } from '../../../_shared/gii-anteprime/req-point'
 import GiiAttachmentViewer, { GII_ALLOWED_ATTACHMENT_UPLOAD_HINT, GII_ATTACHMENT_KEYWORDS, getGiiAttachmentKind, filterGiiAttachmentsForAdministrativeFascicolo, isGiiApprovedBozzaReferenceAttachment, isGiiBozzaDeterminazionePdfAttachment, isGiiLegacyBozzaDeterminazioneWordAttachment, isGiiPropostaContestazionePdfAttachment, isGiiAttoContestazionePdfAttachment, isGiiProtocolloFascicoloManifestAttachment, isGiiProtocolloAttoManifestAttachment, isGiiProtocolloFascicoloPdfAttachment, giiAttachmentKeywordValue, pickLatestGiiAttachment } from '../../../_shared/gii-anteprime/allegati/gii-attachment-viewer'
 import type { IMConfig, SummaryFieldConfig } from '../config'
 import { defaultConfig } from '../config'
+import { GiiInspectableSelect } from '../../../_shared/gii-access/inspectable-select'
 import { createPortal } from 'react-dom'
 import { ensureAttivitaCorrentiJsonOnlyQueryFormat } from '../../../_shared/gii-alerts/attivita-correnti-query-format-fix'
 import { isPracticeAssignedToCurrentIa } from '../../../_shared/gii-access/ia-assignment'
 import { getGiiPracticeContextStamp, isGiiPracticeContextStampCurrent, isGiiPracticePayloadCurrent, isGiiPracticeSelectionContextCurrent, stampGiiPracticePayload } from '../../../_shared/gii-selection/practice-context'
 import { ADMINISTRATIVE_RIMANDO_TARGET_OPTIONS, buildAdministrativeRimandoNote } from '../../../_shared/gii-workflow/administrative-rimando'
+import { GII_SUP_LAYER_URL, isGiiSupLayerUrl, readGiiConsultationRole, readGiiSupportMode, readGiiSupportRole, giiLogReadUrl } from '../../../_shared/gii-access/read-only'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
 import './pagopa-test-generator'
 
 const LOG_EVENTI_CICLI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_LOG_EVENTI_CICLI/FeatureServer/0'
 const GII_ATTIVITA_CORRENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_ATTIVITA_CORRENTI/FeatureServer/0'
-const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0'
+const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0'
 const GII_VIEW_PAGAMENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_PAGAMENTI/FeatureServer/0'
 const GII_VIEW_EDIT_PAGAMENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EDIT_PAGAMENTI/FeatureServer/0'
 const NOTA_SPESE_DETTAGLIO_VIEW_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_EB_NOTA_SPESE_DETTAGLIO/FeatureServer/0'
@@ -308,7 +310,7 @@ async function loadAmmProtocolloEmailRecipient (): Promise<string> {
   const fl = new FeatureLayer({ url: GII_UTENTI_URL })
   if (typeof fl?.load === 'function') await fl.load()
   const res = await fl.queryFeatures({
-    where: `tipo_record = 'RUBRICA'`,
+    where: `(tipo_record = 'RUBRICA' OR username IS NULL OR username = '')`,
     outFields: ['OBJECTID', 'full_name', 'email', 'uso_email'],
     returnGeometry: false
   })
@@ -340,7 +342,7 @@ async function loadAmmDeterminaEmailRecipients (): Promise<AmmDeterminaEmailReci
   const fl = new FeatureLayer({ url: GII_UTENTI_URL })
   if (typeof fl?.load === 'function') await fl.load()
   const res = await fl.queryFeatures({
-    where: `tipo_record = 'RUBRICA'`,
+    where: `(tipo_record = 'RUBRICA' OR username IS NULL OR username = '')`,
     outFields: ['OBJECTID', 'full_name', 'email', 'uso_email'],
     returnGeometry: false
   })
@@ -411,6 +413,7 @@ type IaAccessState = {
   data: any | null
   message: string
   checkedAt: number
+  supportDs?: any
 }
 
 type LayerFieldInfo = {
@@ -1383,9 +1386,9 @@ function readUserProfile (): { role: RoleCode, username: string, fullName: strin
       sessionStorage.getItem('GII_SELECTED_OPERATIONAL_ROLE') ||
       ''
     )
-    let role = ['IA', 'RIA', 'DA', 'ADMIN'].includes(contextualRole)
+    let role = readGiiConsultationRole(info) || (['IA', 'RIA', 'DA', 'ADMIN'].includes(contextualRole)
       ? contextualRole
-      : normalizeRole(info?.profiloCod || info?.profilo_cod || info?.ruoloCod || info?.ruolo_cod)
+      : normalizeRole(info?.profiloCod || info?.profilo_cod || info?.ruoloCod || info?.ruolo_cod))
     const area = normalizeArea(info?.areaCod || info?.area_cod || info?.areaLabel || info?.area)
     if (!role && (info?.isWorkflowAdmin || info?.isAdmin)) role = 'ADMIN'
     const username = String(info?.username || (window as any).__giiUser?.username || '').trim()
@@ -1400,6 +1403,7 @@ function readUserProfile (): { role: RoleCode, username: string, fullName: strin
 function currentUserIsWorkflowAdmin (): boolean {
   try {
     const info: any = (window as any).__giiUserRole || {}
+    if (readGiiConsultationRole(info)) return false
     return !!(info?.isWorkflowAdmin || info?.isAdmin) ||
       normalizeRole(info?.profiloCod || info?.profilo_cod || info?.ruoloCod || info?.ruolo_cod) === 'ADMIN'
   } catch {
@@ -1801,7 +1805,7 @@ async function loadLatestHistoricalRiaOperatorName (parentGlobalIdRaw: any, revi
   const promise = (async () => {
     try {
       const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-      const fl = new FeatureLayer({ url: LOG_EVENTI_CICLI_URL, outFields: ['*'] })
+      const fl = new FeatureLayer({ url: giiLogReadUrl(LOG_EVENTI_CICLI_URL), outFields: ['*'] })
       if (typeof fl?.load === 'function') { try { await fl.load() } catch {} }
       if (!fl?.queryFeatures) return ''
       const q = fl.createQuery ? fl.createQuery() : {}
@@ -1973,7 +1977,7 @@ async function loadCurrentRiaIntegrationCycle (parentGlobalIdRaw: any, iaOutcome
   if (!parentGlobalId) return { ...EMPTY_RIA_INTEGRATION_CYCLE }
   try {
     const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-    const fl = new FeatureLayer({ url: LOG_EVENTI_CICLI_URL, outFields: ['*'] })
+    const fl = new FeatureLayer({ url: giiLogReadUrl(LOG_EVENTI_CICLI_URL), outFields: ['*'] })
     if (typeof fl?.load === 'function') { try { await fl.load() } catch {} }
     if (!fl?.queryFeatures) return { ...EMPTY_RIA_INTEGRATION_CYCLE }
     const q = fl.createQuery ? fl.createQuery() : {}
@@ -3217,6 +3221,7 @@ function giiPaymentLayerUrl (editable: boolean): string {
 }
 
 async function getGiiPaymentLayer (editable: boolean): Promise<any> {
+  if (editable && readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Pagamenti in sola consultazione.')
   const url = giiPaymentLayerUrl(editable)
   const cached = GII_PAYMENT_LAYER_CACHE[url]
   if (cached) return cached
@@ -5049,8 +5054,8 @@ function IaOutcomeDialog (props: { outcome: IaOutcomeChoice, currentOutcome?: Ia
 
         <div style={{ display: 'grid', gap: 6 }}>
           <div style={{ fontSize: 15, fontWeight: 700 }}>Esito</div>
-          <select
-            value={props.outcome}
+          <GiiInspectableSelect
+            allowSupportChange value={props.outcome}
             disabled={!!props.saving}
             onChange={(e) => props.onChange(String(e.target.value || '') as IaOutcomeChoice)}
             style={{ width: '100%', padding: '9px 10px', borderRadius: 8, border: '1px solid rgba(0,0,0,0.18)', outline: 'none', fontSize: 15, background: '#fff' }}
@@ -5058,7 +5063,7 @@ function IaOutcomeDialog (props: { outcome: IaOutcomeChoice, currentOutcome?: Ia
             <option value='' disabled>— Seleziona —</option>
             <option value='CONFORME'>Conforme</option>
             <option value='NON_CONFORME'>Non conforme</option>
-          </select>
+          </GiiInspectableSelect>
         </div>
 
         <div style={{ fontSize: 15, color: '#374151', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{outcomeText}</div>
@@ -7045,7 +7050,7 @@ function IaVerificationSummary (props: {
   const iaEsitoAt = workflowTimestamp(pickAttrCI(d, ['dt_esito_IA']))
   const iaPresaInCaricoAt = workflowTimestamp(pickAttrCI(d, ['dt_presa_in_carico_IA']))
   const workflowParentGlobalId = String(pickAttrCI(d, ['GlobalID', 'globalid', 'GLOBALID']) || '').trim()
-  const canSeeAdministrativeIntegrationCycle = isAllowedAdminRole(role)
+  const canSeeAdministrativeIntegrationCycle = isAllowedAdminRole(role) || role === 'SUP'
   const [riaIntegrationCycle, setRiaIntegrationCycle] = React.useState<RiaIntegrationCycleInfo>({ ...EMPTY_RIA_INTEGRATION_CYCLE })
   React.useEffect(() => {
     let cancelled = false
@@ -7654,7 +7659,7 @@ function PostAttestazioneIaWorkSection (props: {
       // Le vecchie versioni potevano lasciare duplicati quando l'aggiunta riusciva
       // ma una cancellazione successiva falliva. Conserviamo la copia ufficiale più
       // recente (preferendo quella con numero/data coerenti) e rimuoviamo le altre.
-      const canRepairDeterminationAttachments = props.canEdit || roleCode === 'IA' || roleCode === 'ADMIN'
+      const canRepairDeterminationAttachments = !readGiiConsultationRole((window as any).__giiUserRole) && (props.canEdit || roleCode === 'IA' || roleCode === 'ADMIN')
       if (canRepairDeterminationAttachments && isDeterminazioneAdottata(saved) && determinationPdfs.length > 1) {
         const expectedNumber = String(pickAttrCI(saved, ['determinazione_numero']) || '').trim()
         const expectedDate = dateInputValue(pickAttrCI(saved, ['determinazione_data']))
@@ -7801,13 +7806,14 @@ function PostAttestazioneIaWorkSection (props: {
   // viene accettato solo se numero e data coincidono con gli estremi già registrati;
   // il ripristino non modifica campi, stati o workflow.
   const canRestoreMissingDeterminationPdf =
+    !readGiiConsultationRole((window as any).__giiUserRole) &&
     (roleCode === 'IA' || roleCode === 'ADMIN') &&
     determinazioneAdottata &&
     attachmentsResolved &&
     !archivedDeterminationPdf &&
     !props.saving &&
     !attachmentsBusy
-  const canUploadOfficialDeterminationPdf = determinazioneUfficialeDaAcquisire || canReplaceArchivedDeterminationPdf || canRestoreMissingDeterminationPdf
+  const canUploadOfficialDeterminationPdf = !readGiiConsultationRole((window as any).__giiUserRole) && roleCode !== 'SUP' && (determinazioneUfficialeDaAcquisire || canReplaceArchivedDeterminationPdf || canRestoreMissingDeterminationPdf)
 
   // Un PDF già caricato chiude la fase di preparazione manuale.
   // Prima dell'approvazione restano solo Trasmetti/Elimina. Dopo l'approvazione
@@ -10186,7 +10192,7 @@ function GiiPaymentDocumentsPanel (props: {
   const st = useAdminStyle()
   const data = props.data || {}
   const role = String(props.role || '').trim().toUpperCase()
-  const editableAccess = role === 'IA' || role === 'ADMIN'
+  const editableAccess = !readGiiConsultationRole((window as any).__giiUserRole) && (role === 'IA' || role === 'ADMIN')
   const canMutate = !!props.canEdit && editableAccess && !props.disabled
   const practiceGlobalId = String(pickAttrCI(data, ['GlobalID', 'globalid']) || '').trim()
   const practiceMode = getPaymentMode(data, props.fields)
@@ -10756,7 +10762,7 @@ function GiiPaymentDocumentsPanel (props: {
                 {pagoPaAuto ? (
                   <label style={paymentFieldStyle}><span style={labelStyle}>Modalità</span><input type='text' value='pagoPA' disabled style={inputStyleFrom(st, true)} /></label>
                 ) : (
-                  <label style={paymentFieldStyle}><span style={labelStyle}>Modalità</span><select value={mode} disabled={fieldDisabled || !modeEditable} onChange={e => setDraftField(row.objectId, 'modalita_pagamento', e.target.value)} style={{ ...inputStyleFrom(st, fieldDisabled || !modeEditable), cursor: fieldDisabled || !modeEditable ? 'not-allowed' : 'pointer' }}>{modeOptions.map(opt => <option key={opt.code || 'blank'} value={opt.code}>{opt.name}</option>)}</select></label>
+                  <label style={paymentFieldStyle}><span style={labelStyle}>Modalità</span><GiiInspectableSelect value={mode} disabled={fieldDisabled || !modeEditable} onChange={e => setDraftField(row.objectId, 'modalita_pagamento', e.target.value)} style={{ ...inputStyleFrom(st, fieldDisabled || !modeEditable), cursor: fieldDisabled || !modeEditable ? 'not-allowed' : 'pointer' }}>{modeOptions.map(opt => <option key={opt.code || 'blank'} value={opt.code}>{opt.name}</option>)}</GiiInspectableSelect></label>
                 )}
                 <label style={paymentFieldStyle}><span style={labelStyle}>Importo dovuto</span><input type='number' min={0} step='0.01' value={pickAttrCI(draft, ['importo_dovuto']) ?? ''} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'importo_dovuto', e.target.value)} style={inputStyleFrom(st, fieldDisabled)} /></label>
                 <label style={paymentFieldStyle}><span style={labelStyle}>Scadenza</span><input type='date' value={dateInputValue(pickAttrCI(draft, ['scadenza']))} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'scadenza', fromDateInputValue(e.target.value))} style={inputStyleFrom(st, fieldDisabled)} /></label>
@@ -10769,11 +10775,11 @@ function GiiPaymentDocumentsPanel (props: {
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 10, alignItems: 'end' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(145px, 0.65fr) minmax(200px, 1.35fr)', gap: 10, alignItems: 'end' }}>
-                    <label style={paymentFieldStyle}><span style={labelStyle}>Tipo riferimento</span><select value={String(pickAttrCI(draft, ['tipo_riferimento']) || '')} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'tipo_riferimento', e.target.value)} style={inputStyleFrom(st, fieldDisabled)}>{refOptions.map(opt => <option key={opt.code || 'blank'} value={opt.code}>{opt.name}</option>)}</select></label>
+                    <label style={paymentFieldStyle}><span style={labelStyle}>Tipo riferimento</span><GiiInspectableSelect value={String(pickAttrCI(draft, ['tipo_riferimento']) || '')} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'tipo_riferimento', e.target.value)} style={inputStyleFrom(st, fieldDisabled)}>{refOptions.map(opt => <option key={opt.code || 'blank'} value={opt.code}>{opt.name}</option>)}</GiiInspectableSelect></label>
                     <label style={paymentFieldStyle}><span style={labelStyle}>Riferimento</span><input type='text' value={String(pickAttrCI(draft, ['riferimento_pagamento']) || '')} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'riferimento_pagamento', e.target.value)} style={inputStyleFrom(st, fieldDisabled)} /></label>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(145px, 0.65fr) minmax(200px, 1.35fr)', gap: 10, alignItems: 'end' }}>
-                    <label style={paymentFieldStyle}><span style={labelStyle}>Tipo riferimento 2</span><select value={String(pickAttrCI(draft, ['tipo_riferimento_secondario']) || '')} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'tipo_riferimento_secondario', e.target.value)} style={inputStyleFrom(st, fieldDisabled)}>{refOptions.map(opt => <option key={opt.code || 'blank'} value={opt.code}>{opt.name}</option>)}</select></label>
+                    <label style={paymentFieldStyle}><span style={labelStyle}>Tipo riferimento 2</span><GiiInspectableSelect value={String(pickAttrCI(draft, ['tipo_riferimento_secondario']) || '')} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'tipo_riferimento_secondario', e.target.value)} style={inputStyleFrom(st, fieldDisabled)}>{refOptions.map(opt => <option key={opt.code || 'blank'} value={opt.code}>{opt.name}</option>)}</GiiInspectableSelect></label>
                     <label style={paymentFieldStyle}><span style={labelStyle}>Riferimento 2</span><input type='text' value={String(pickAttrCI(draft, ['riferimento_secondario']) || '')} disabled={fieldDisabled} onChange={e => setDraftField(row.objectId, 'riferimento_secondario', e.target.value)} style={inputStyleFrom(st, fieldDisabled)} /></label>
                   </div>
                 </div>
@@ -11525,22 +11531,23 @@ function NormToggleBox (props: { title: string, variant: NormToggleVariant, chil
   )
 }
 
-function useSanzioneConsultivaState (cfg: any, data: any, layerFields: LayerFieldInfo[]): SanzioneConsultivaLoadState {
+function useSanzioneConsultivaState (cfg: any, data: any, layerFields: LayerFieldInfo[], freshOnly = false): SanzioneConsultivaLoadState {
   const parametriUrl = normalizeLookupTableUrl(cfg.parametriSanzioniUrl)
   const articoliUrl = normalizeLookupTableUrl(cfg.regolamentoArticoliUrl)
   const raccordiUrl = normalizeLookupTableUrl(cfg.regolamentoRaccordiUrl)
   const urlsReady = !!parametriUrl && !!articoliUrl && !!raccordiUrl
   const casistiche = React.useMemo(() => deriveSanzioneCasistiche(data || {}, layerFields || []), [data, layerFields])
-  const [state, setState] = React.useState<{ loading: boolean, error: string, groups: SanzioneConsultivaGroup[] }>({ loading: false, error: '', groups: [] })
+  const [state, setState] = React.useState<{ loading: boolean, error: string, groups: SanzioneConsultivaGroup[], sourceData?: any, sourceCases?: string }>({ loading: false, error: '', groups: [] })
 
+  const sourceCases = casistiche.join('|')
   React.useEffect(() => {
     let cancelled = false
     const load = async () => {
       if (!urlsReady || !casistiche.length) {
-        setState({ loading: false, error: '', groups: [] })
+        setState({ loading: false, error: '', groups: [], sourceData: data, sourceCases })
         return
       }
-      setState({ loading: true, error: '', groups: [] })
+      setState({ loading: true, error: '', groups: [], sourceData: data, sourceCases })
       try {
         const refMs = getSanzioneReferenceDate(data || {})
         const [paramRows, artRows, raccordiRows, noteRows] = await Promise.all([
@@ -11553,19 +11560,20 @@ function useSanzioneConsultivaState (cfg: any, data: any, layerFields: LayerFiel
         const articoli = artRows.map(normalizeArticle).filter(a => a.codice_articolo && isRowValidAt(a, refMs))
         const raccordi = raccordiRows.map(normalizeRaccordo).filter(r => r.codice_casistica && isRowValidAt(r, refMs))
         const groups = buildSanzioneGroups(casistiche, raccordi, parametri, articoli, data || {}, noteRows)
-        if (!cancelled) setState({ loading: false, error: '', groups })
+        if (!cancelled) setState({ loading: false, error: '', groups, sourceData: data, sourceCases })
       } catch (e: any) {
-        if (!cancelled) setState({ loading: false, error: e?.message || String(e), groups: [] })
+        if (!cancelled) setState({ loading: false, error: e?.message || String(e), groups: [], sourceData: data, sourceCases })
       }
     }
     load()
     return () => { cancelled = true }
-  }, [urlsReady, parametriUrl, articoliUrl, raccordiUrl, casistiche.join('|'), data])
+  }, [urlsReady, parametriUrl, articoliUrl, raccordiUrl, sourceCases, data])
 
+  const matches = !freshOnly || (state.sourceData === data && state.sourceCases === sourceCases)
   return {
-    loading: state.loading,
-    error: state.error,
-    groups: state.groups,
+    loading: matches ? state.loading : !!(urlsReady && casistiche.length),
+    error: matches ? state.error : '',
+    groups: matches ? state.groups : [],
     urlsReady,
     casistiche
   }
@@ -14537,7 +14545,7 @@ function NoteCasisticaSelect (props: { fieldName: string, disabled?: boolean, on
   return (
     <div style={{ display: 'grid', gap: 4, width: '100%' }}>
       <label style={{ color: st.formLabelColor || '#334155', fontSize: Number(st.formLabelFontSize ?? 15), fontWeight: Number(st.formLabelFontWeight ?? 600) as any, marginBottom: Number(st.formLabelMarginBottom ?? 3) }}>Casistica note</label>
-      <select
+      <GiiInspectableSelect
         disabled={props.disabled}
         value=''
         onChange={e => {
@@ -14551,7 +14559,7 @@ function NoteCasisticaSelect (props: { fieldName: string, disabled?: boolean, on
       >
         <option value=''>- Seleziona -</option>
         {options.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
-      </select>
+      </GiiInspectableSelect>
     </div>
   )
 }
@@ -14611,10 +14619,10 @@ function FieldEditor (props: {
   } else if (field.kind === 'domain') {
     const emptyOptionLabel = field.placeholder || '- Seleziona -'
     control = (
-      <select value={raw ?? ''} disabled={readonly} onChange={e => onChange(real, e.target.value || null)} onKeyDown={blurOnEnter} style={inputStyleFrom(st, readonly)}>
+      <GiiInspectableSelect value={raw ?? ''} disabled={readonly} onChange={e => onChange(real, e.target.value || null)} onKeyDown={blurOnEnter} style={inputStyleFrom(st, readonly)}>
         <option value=''>{emptyOptionLabel}</option>
         {effectiveOptions.map(o => <option key={String(o.code)} value={String(o.code)}>{o.name}</option>)}
-      </select>
+      </GiiInspectableSelect>
     )
   } else {
     control = <TextInput value={raw ?? ''} disabled={readonly} placeholder={field.placeholder} onChange={v => onChange(real, v || null)} />
@@ -14751,9 +14759,10 @@ function mergeSavedEditableAdminFieldsOverLive (
   return merged
 }
 
-export default function Widget (props: AllWidgetProps<IMConfig>) {
+function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   const cfg: any = { ...defaultConfig, ...asJs(props.config) }
-  const useDs: any[] = asJs(props.useDataSources) || []
+  const supportMode = readGiiSupportMode((window as any).__giiUserRole) === 'SUP_AMM'
+  const useDs: any[] = supportMode ? [] : (asJs(props.useDataSources) || [])
   const [states, setStates] = React.useState<Record<string, SelectedState>>({})
   const [intentState, setIntentState] = React.useState<SelectedState>(() => {
     const editIntent = readEditIntent()
@@ -14956,18 +14965,22 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   // La pratica candidata arriva prima di tutto dall'intent impostato da gii-azioni.
   // Per IA e ADMIN i dati candidati servono soltanto a localizzare il record:
   // il contenuto viene mostrato dopo la rilettura aggiornata dal servizio.
-  const candidateSelection = (intentState?.oid != null || intentState?.data) ? intentState : (dsStatesWithSelection[0] || null)
+  const rawCandidate = (intentState?.oid != null || intentState?.data) ? intentState : (dsStatesWithSelection[0] || null)
+  const candidateSelection = supportMode
+    ? (rawCandidate && isGiiSupLayerUrl(rawCandidate.layerUrl) && rawCandidate.oid != null && Number.isFinite(Number(rawCandidate.oid)) ? rawCandidate : null)
+    : rawCandidate
   const candidateDs = candidateSelection?.ds || configuredDs
   const candidateData = candidateSelection?.data || null
   const candidateOid = candidateSelection?.oid ?? (candidateData ? pickOidFromData(candidateData, candidateSelection?.idFieldName || 'OBJECTID') : null)
   const candidateHasSelection = !!candidateData || (candidateOid != null && Number.isFinite(Number(candidateOid)))
   const currentRole = String(profile.role || '').toUpperCase()
+  const presentationRole = supportMode ? (readGiiSupportRole((window as any).__giiUserRole) || 'IA') : currentRole
   const isWorkflowAdminAccount = currentUserIsWorkflowAdmin()
   const isIaProfile = currentRole === 'IA'
   // Sia l'IA sia l'ADMIN devono rileggere il record completo dal layer. Per
   // l'ADMIN, però, la rilettura non comporta il controllo di assegnazione
   // personale previsto esclusivamente per l'Istruttore amministrativo.
-  const requiresVerifiedSelection = isIaProfile || isWorkflowAdminAccount
+  const requiresVerifiedSelection = supportMode || isIaProfile || isWorkflowAdminAccount
   const profileIdentity = userProfileIdentityKey(profile)
   const candidateLayerUrl = normalizeEditLayerUrl(candidateSelection?.layerUrl || (configuredDsState as any)?.layerUrl || getDataSourceUrl(configuredDs))
   const candidateVerificationDs = candidateLayerUrl ? null : candidateDs
@@ -14982,9 +14995,9 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   // quando la scheda Iter viene renderizzata il nome è normalmente già disponibile, evitando
   // il passaggio visibile da “—” al nominativo qualche secondo dopo.
   React.useEffect(() => {
-    if (!candidateRiaParentGlobalId || !candidateHasRiaOutcome) return
+    if (!candidateRiaParentGlobalId || !candidateHasRiaOutcome || (supportMode && !isGiiSupLayerUrl(candidateLayerUrl))) return
     void loadLatestHistoricalRiaOperatorName(candidateRiaParentGlobalId, candidateRiaOutcomeRevision)
-  }, [candidateRiaParentGlobalId, candidateHasRiaOutcome, candidateRiaOutcomeRevision])
+  }, [candidateRiaParentGlobalId, candidateHasRiaOutcome, candidateRiaOutcomeRevision, supportMode, candidateLayerUrl])
 
   React.useEffect(() => {
     const seq = ++iaAccessSeqRef.current
@@ -15007,6 +15020,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     const verify = async () => {
       try {
         const layer = await resolveLayerForEdit(candidateVerificationDs, candidateLayerUrl)
+        if (supportMode && (!layer || !isGiiSupLayerUrl(candidateLayerUrl) || !isGiiSupLayerUrl(normalizeEditLayerUrl(layer.url)))) throw new Error('Vista SUP non disponibile.')
         if (!layer) throw new Error('Pratica non disponibile.')
         const idFieldName = String(layer.objectIdField || candidateSelection?.idFieldName || 'OBJECTID').trim() || 'OBJECTID'
         const liveAttrs = await queryCurrentLayerAttrsByOid(layer, idFieldName, Number(candidateOid))
@@ -15046,12 +15060,19 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
         // appena scritti (source=edit). Usiamo il valore restituito anche per la
         // scheda: altrimenti una risposta temporaneamente obsoleta della view può
         // riportare visivamente i campi al valore precedente.
-        const cachedSelection = writeSelectedFeatureCache(candidateLayerUrl, candidateOid, idFieldName, liveAttrs, 'detail')
+        const cachedSelection = supportMode ? null : writeSelectedFeatureCache(candidateLayerUrl, candidateOid, idFieldName, liveAttrs, 'detail')
         const effectiveAttrs = cachedSelection?.data || liveAttrs
         setIaAccess({
           status: 'allowed',
           selectionKey: candidateSelectionKey,
           data: effectiveAttrs,
+          supportDs: supportMode ? {
+            id: 'gii-support-amm-read-only',
+            getDataSourceJson: () => ({ url: GII_SUP_LAYER_URL }),
+            getLayer: () => layer,
+            getIdField: () => idFieldName,
+            layer
+          } : undefined,
           message: '',
           checkedAt: Date.now()
         })
@@ -15068,7 +15089,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     }
     void verify()
     return () => { cancelled = true }
-  }, [candidateHasSelection, candidateLayerUrl, candidateOid, candidateSelection?.idFieldName, candidateSelectionKey, candidateVerificationDs, isIaProfile, isWorkflowAdminAccount, practiceContextRevision, profileIdentity, requiresVerifiedSelection])
+  }, [candidateHasSelection, candidateLayerUrl, candidateOid, candidateSelection?.idFieldName, candidateSelectionKey, candidateVerificationDs, isIaProfile, isWorkflowAdminAccount, practiceContextRevision, profileIdentity, requiresVerifiedSelection, supportMode])
 
   const iaAccessRequired = requiresVerifiedSelection && candidateHasSelection
   const iaAccessAllowed = !iaAccessRequired || (
@@ -15076,9 +15097,9 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     iaAccess.selectionKey === candidateSelectionKey &&
     !!iaAccess.data
   )
-  const activeSelection = requiresVerifiedSelection
+  const activeSelection = supportMode && !candidateHasSelection ? null : requiresVerifiedSelection
     ? (iaAccessAllowed && candidateSelection
-        ? { ...candidateSelection, data: iaAccess.data, sig: `${candidateSelection.sig}|verified:${iaAccess.checkedAt}` }
+        ? { ...candidateSelection, ds: supportMode ? iaAccess.supportDs : candidateSelection.ds, data: iaAccess.data, readOnly: supportMode || candidateSelection.readOnly, sig: `${candidateSelection.sig}|verified:${iaAccess.checkedAt}` }
         : null)
     : candidateSelection
   const active = activeSelection ? { ...activeSelection, ds: activeSelection.ds || configuredDs } : (requiresVerifiedSelection ? null : (configuredDsState || null))
@@ -15100,13 +15121,13 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     // vale solo per la pratica per cui è stata generata.
     setPersistentAnteprimaOid(prev => prev != null && prev !== currentOid ? null : prev)
   }, [activeAmmSection, oid])
-  const roleAllowed = isAllowedAdminRole(profile.role)
+  const roleAllowed = supportMode || isAllowedAdminRole(profile.role)
   const title = buildPracticeTitle(cfg, data || {}, oid)
   const titleParts = buildPracticeTitleParts(data || {}, oid)
   const headerTitleParts = titleParts
   const showHeaderProcedureNote = activeAmmSection !== 'anteprima'
   const hasDsForSave = !!configuredDs
-  const roleCanEditData = ['IA', 'ADMIN'].includes(currentRole)
+  const roleCanEditData = !supportMode && ['IA', 'ADMIN'].includes(currentRole)
   const draftOid = pickOidFromData(draft || {}, active?.idFieldName || 'OBJECTID')
   const draftBelongsToSelection = oid != null && draftOid != null && Number(draftOid) === Number(oid)
   const editStateData = draftBelongsToSelection && Object.keys(draft || {}).length ? draft : (data || {})
@@ -15122,15 +15143,15 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   // "Prendi in carico", che riporta stato_IA a 2.
   const dataEditBlockedByWorkflow = currentRole === 'IA' && !iaIsCurrentOperativeAssignee
   const dataEditBlockedByOtherUser = roleCanEditData && assignedToOtherUser
-  const readOnlyBannerBaseMessage = dataEditBlockedByRole
+  const readOnlyBannerBaseMessage = supportMode ? 'Supporto amministrativo — istruttoria in sola lettura.' : dataEditBlockedByRole
     ? 'Modifica dati non consentita per il tuo ruolo.'
     : (dataEditBlockedByOtherUser
         ? 'Modifica dati non abilitata. La pratica risulta in carico presso un altro utente.'
         : (dataEditBlockedByWorkflow ? 'Modifica dati non abilitata. La pratica non è attualmente in carico all’Istruttore amministrativo.' : ''))
   const dataEditBlocked = dataEditBlockedByOtherUser || dataEditBlockedByWorkflow
   const showContextualSectionInfo = roleAllowed && roleCanEditData && !dataEditBlockedByRole && !dataEditBlocked
-  const canEdit = roleAllowed && roleCanEditData && hasDsForSave && !dataEditBlocked
-  const canRepairAdoptedDetermination = roleAllowed && roleCanEditData && hasDsForSave
+  const canEdit = !supportMode && roleAllowed && roleCanEditData && hasDsForSave && !dataEditBlocked
+  const canRepairAdoptedDetermination = !supportMode && roleAllowed && roleCanEditData && hasDsForSave
   const adoptedDeterminationRepairRef = React.useRef('')
   React.useEffect(() => {
     if (!canRepairAdoptedDetermination || !data || oid == null || !Number.isFinite(Number(oid))) return
@@ -15170,7 +15191,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     return () => { cancelled = true }
   }, [active?.ds, active?.idFieldName, active?.layerUrl, canRepairAdoptedDetermination, configuredDs, configuredDsState, data, layerFields, oid])
   const canEditAttoNotes = canEdit
-  const sanzioniConsultive = useSanzioneConsultivaState(cfg, data || {}, layerFields)
+  const sanzioniConsultive = useSanzioneConsultivaState(cfg, data, layerFields, supportMode)
   React.useEffect(() => {
     let cancelled = false
     const load = async () => {
@@ -15205,7 +15226,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   React.useEffect(() => {
     let cancelled = false
     const refreshLiveRecord = async () => {
-      if (currentRole === 'IA') return
+      if (currentRole === 'IA' || supportMode) return
       if (!active?.ds || oid == null || !Number.isFinite(Number(oid))) return
       try {
         const layer = await resolveLayerForEdit(active.ds, active.layerUrl || (configuredDsState as any)?.layerUrl || getDataSourceUrl(configuredDs))
@@ -15223,7 +15244,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [active?.sig, configuredDs, configuredDsState, currentRole, oid])
 
   React.useEffect(() => {
-    if (!hasSelection || sanzioniConsultive.loading || sanzioniConsultive.error) {
+    if (supportMode || !hasSelection || sanzioniConsultive.loading || sanzioniConsultive.error) {
       setAutomaticValues({})
       return
     }
@@ -15235,9 +15256,22 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       if (isSystemCalculatedAdminField(name)) next[name] = value
     })
     setAutomaticValues(next)
-  }, [hasSelection, sanzioniConsultive.loading, sanzioniConsultive.error, sanzioniConsultive.groups, data, draft, layerFields, profile])
+  }, [hasSelection, sanzioniConsultive.loading, sanzioniConsultive.error, sanzioniConsultive.groups, data, draft, layerFields, profile, supportMode])
 
-  const viewData = React.useMemo(() => ({ ...(draft || data || {}), ...automaticValues }), [draft, data, automaticValues])
+  const viewData = React.useMemo(() => {
+    if (!supportMode) return { ...(draft || data || {}), ...automaticValues }
+    // Read the verified server row as the source of truth. Display calculated
+    // values for consultation without fabricating a new operator or timestamp.
+    const base = { ...(data || {}) }
+    if (!hasSelection || sanzioniConsultive.loading || sanzioniConsultive.error || !sanzioniConsultive.groups.length) return base
+    const calculated = buildAutomaticSanzioneCalculation(sanzioniConsultive.groups || [], base, layerFields, profile, base)
+    const automaticAtto = buildAutomaticAttoAmministrativo({ ...base, ...calculated })
+    const next = { ...base }
+    Object.entries({ ...calculated, ...automaticAtto }).forEach(([name, value]) => {
+      if (isSystemCalculatedAdminField(name) && !['sanzione_calcolata_il', 'sanzione_calcolata_da'].includes(name)) next[name] = value
+    })
+    return next
+  }, [draft, data, automaticValues, supportMode, hasSelection, sanzioniConsultive.loading, sanzioniConsultive.error, sanzioniConsultive.groups, layerFields, profile])
   const headerVerbaleDefinitivo = isVerbaleDefinitivo(viewData || {})
   const headerHasVerbale = tipoAttoAmmPrevedeVerbale(viewData || {})
   const verbaleNotificato = isVerbaleNotificato(viewData || {})
@@ -15283,8 +15317,9 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [readOnlyBannerMessage, showReadOnlyBanner, clearReadOnlyBannerTimers])
 
   const onFieldChange = React.useCallback((name: string, value: any) => {
+    if (supportMode) return
     setDraft(prev => ({ ...(prev || {}), [name]: value }))
-  }, [])
+  }, [supportMode])
 
   const pendingAttrs = React.useMemo(() => changedAttrs(layerFields, initialDraft, draft), [layerFields, initialDraft, draft])
   const generalIsDirty = Object.keys(pendingAttrs).length > 0
@@ -15292,7 +15327,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     !sameDraftValue(pickAttrCI(initialDraft, ['determinazione_numero']), pickAttrCI(draft, ['determinazione_numero']), 'determinazione_numero') ||
     !sameDraftValue(pickAttrCI(initialDraft, ['determinazione_data']), pickAttrCI(draft, ['determinazione_data']), 'determinazione_data')
   const hasPendingAmmAttachmentRotations = Object.values(pendingAmmAttachmentRotations).some(value => (((Math.round(Number(value || 0) / 90) * 90) % 360 + 360) % 360) !== 0)
-  const isDirty = generalIsDirty || determinationIsDirty || hasPendingAmmAttachmentRotations || paymentPendingDirty
+  const isDirty = !supportMode && (generalIsDirty || determinationIsDirty || hasPendingAmmAttachmentRotations || paymentPendingDirty)
 
   const logLayerRef = React.useRef<any | null>(null)
   const attivitaLayerRef = React.useRef<any | null>(null)
@@ -15303,6 +15338,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [practiceContextRevision])
 
   const getAttivitaLayer = React.useCallback(async () => {
+    if (readGiiConsultationRole((window as any).__giiUserRole)) return null
     if (attivitaLayerRef.current?.applyEdits) return attivitaLayerRef.current
     try {
       await ensureAttivitaCorrentiJsonOnlyQueryFormat()
@@ -15321,7 +15357,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     if (logLayerRef.current) return logLayerRef.current
     try {
       const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-      const fl = new FeatureLayer({ url: LOG_EVENTI_CICLI_URL, outFields: ['*'] })
+      const fl = new FeatureLayer({ url: giiLogReadUrl(LOG_EVENTI_CICLI_URL), outFields: ['*'] })
       if (typeof fl?.load === 'function') { try { await fl.load() } catch {} }
       logLayerRef.current = fl
       return fl
@@ -18448,7 +18484,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                   data={viewData || {}}
                   fields={layerFields}
                   profile={profile}
-                  hasDsForSave={hasDsForSave}
+                  hasDsForSave={hasDsForSave || (supportMode && hasSelection)}
                   summaryFields={Array.isArray(cfg.summaryFields) ? cfg.summaryFields : []}
                   labelSize={Number(cfg.labelFontSize || adminStyle.formLabelFontSize || 15)}
                   valueSize={Number(cfg.valueFontSize || adminStyle.formFieldFontSize || 15)}
@@ -18459,7 +18495,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                 <>
                   <SanzioniConsultiveSection loadState={sanzioniConsultive} data={viewData || {}} fields={layerFields} canEdit={false} onChange={onFieldChange} />
 
-                  {!hasDsForSave && (
+                  {!hasDsForSave && !supportMode && (
                     <InfoBox kind='warn'>
                       Configurazione non disponibile. Contattare l’amministratore.
                     </InfoBox>
@@ -18475,7 +18511,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                     savedData={initialDraft || {}}
                     fields={layerFields}
                     canEdit={canEdit}
-                    role={currentRole}
+                    role={presentationRole}
                     saving={saving}
                     onChange={onFieldChange}
                     onManageOutcome={() => {
@@ -18527,8 +18563,8 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                     savedData={initialDraft || {}}
                     fields={layerFields}
                     canEdit={canEdit && (currentRole === 'IA' || currentRole === 'ADMIN')}
-                    role={currentRole}
-                    showIaInfo={currentRole === 'IA' && canEdit}
+                    role={presentationRole}
+                    showIaInfo={presentationRole === 'IA' && (canEdit || supportMode)}
                     saving={saving}
                     onChange={onFieldChange}
                     actionBarTarget={verificationActionBarTarget}
@@ -18599,7 +18635,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
               )}
 
               {activeAmmSection === 'riapertura' && (
-                <RiaperturaAmmSection data={viewData || {}} fields={layerFields} canEdit={canEditPostNotification} showContextualInfo={showContextualSectionInfo} onChange={onFieldChange} role={profile.role} />
+                <RiaperturaAmmSection data={viewData || {}} fields={layerFields} canEdit={canEditPostNotification} showContextualInfo={showContextualSectionInfo} onChange={onFieldChange} role={presentationRole} />
               )}
 
               {activeAmmSection === 'definizione' && (
@@ -18649,7 +18685,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                   <FascicoloAmmPreviewSection
                     data={viewData || {}}
                     liveRefreshVersion={liveRefreshVersion}
-                    role={currentRole}
+                    role={presentationRole}
                     nsConfig={{
                       detailUrl: String((cfg as any).nsNotaSpeseDettaglioUrl || ''),
                       parametriUrl: String((cfg as any).nsParametriUrl || ''),
@@ -18744,4 +18780,14 @@ function secondaryButtonStyle (disabled?: boolean): React.CSSProperties {
     fontSize: 15,
     cursor: disabled ? 'not-allowed' : 'pointer'
   }
+}
+
+export default function Widget(props: AllWidgetProps<IMConfig>) {
+  const readRole=()=>{try{const u=(window as any).__giiUserRole;return String(u?.ruoloCod||u?.ruolo_cod||'').trim().toUpperCase()}catch{return ''}}
+  const [role,setRole]=React.useState(readRole)
+  React.useEffect(()=>{const sync=()=>setRole(readRole());sync();window.addEventListener('gii:userLoaded',sync);return()=>window.removeEventListener('gii:userLoaded',sync)},[])
+  const supportOnly = (props.config as any)?.supportOnly === true
+  if (supportOnly && readGiiSupportMode((window as any).__giiUserRole) !== 'SUP_AMM') return null
+  if(role==='MON'||(role==='SUP' && !supportOnly))return <div>Profilo di sola consultazione: modifica non disponibile.</div>
+  return <OperationalEditorWidget {...props} />
 }

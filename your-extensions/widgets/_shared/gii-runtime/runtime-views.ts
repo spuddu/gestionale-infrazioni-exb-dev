@@ -43,6 +43,8 @@ function makeRuntimeView (
  */
 export const GII_RUNTIME_VIEWS: GiiRuntimeView[] = [
   makeRuntimeView('ADMIN', 'GII_VIEW_ADMIN', ['ADMIN'], ''),
+  makeRuntimeView('MON', 'GII_VIEW_MON', ['MON'], ''),
+  makeRuntimeView('SUP', 'GII_VIEW_SUP', ['SUP'], ''),
   makeRuntimeView('AGR_ALL', 'GII_VIEW_AGR', ['RIT', 'DT'], 'AGR'),
   makeRuntimeView('AGR_D1', 'GII_VIEW_AGR_D1', ['IT', 'CS'], 'AGR', 'D1'),
   makeRuntimeView('AGR_D2', 'GII_VIEW_AGR_D2', ['IT', 'CS'], 'AGR', 'D2'),
@@ -96,6 +98,8 @@ export function pickGiiRuntimeView (
   const areaCode = normalizeGiiRuntimeArea(context.areaCode)
   const settoreCode = normalizeGiiRuntimeSettore(context.settoreCode)
   const role = getEffectiveGiiRuntimeRole(context.roleCode, areaCode)
+
+  if (role === 'MON' || role === 'SUP') return GII_RUNTIME_VIEWS.find(view => view.key === role) || null
 
   if (context.isAdmin || context.isWorkflowAdmin || role === 'ADMIN') {
     return GII_RUNTIME_VIEWS.find(view => view.key === 'ADMIN') || null

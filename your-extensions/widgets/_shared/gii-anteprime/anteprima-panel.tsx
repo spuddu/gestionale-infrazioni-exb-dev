@@ -1,5 +1,6 @@
 /** @jsx jsx */
 /** @jsxFrag React.Fragment */
+import { readGiiSupportRole } from '../gii-access/read-only'
 import { React, jsx, css } from 'jimu-core'
 import { buildNotaSpesePdf, type NotaSpeseData } from './documenti-tecnici/rapporto/notaspese-pdf-builder'
 import { PDFDocument } from 'pdf-lib'
@@ -28,7 +29,7 @@ import {
 import { FASCICOLO_MAP_DEFAULTS, DEFAULT_PRINT_SERVICE_URL } from './fascicolo-map-defaults'
 import { ensureCachedFeatureLayer } from './esri-layer-cache'
 
-const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0'
+const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0'
 
 
 const AREA_LABELS: Record<string, string> = {
@@ -1361,7 +1362,8 @@ export default function GiiAnteprimaPanel (p: {
   // visibili a RIA/DA prima ancora che IA li abbia inviati, e sarebbero già di nuovo
   // visibili come "disponibili" anche dopo un rimando che li ha resi superati (che riporta
   // determinazione_stato a BOZZA).
-  const isIaRole = String(p.role || '').trim().toUpperCase() === 'IA'
+  const currentRole = String(p.role || '').trim().toUpperCase()
+  const isIaRole = currentRole === 'IA' || (currentRole === 'SUP' && readGiiSupportRole((window as any).__giiUserRole) === 'IA')
   const determinazioneStatoRaw = String(pickAttrCI(p.data, ['determinazione_stato']) || '').trim().toUpperCase()
   const bozzaTrasmessaARia = !!determinazioneStatoRaw && determinazioneStatoRaw !== 'BOZZA'
   const propostaContestazioneAvailableComputed = !!propostaContestazioneAttachment && Number(pickAttrCI(p.data, ['esito_IA'])) === 2 && (isIaRole || bozzaTrasmessaARia)

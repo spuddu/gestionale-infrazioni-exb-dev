@@ -2,6 +2,7 @@
 /** @jsxFrag React.Fragment */
 import { React, jsx, ReactRedux, type IMState, type AllWidgetProps, DataSourceComponent, DataSourceManager, getAppStore } from 'jimu-core'
 import { Button } from 'jimu-ui'
+import { giiLogReadUrl, readGiiSupportRole } from '../../../_shared/gii-access/read-only'
 import { createPortal } from 'react-dom'
 import type { IMConfig, TabConfig } from '../config'
 import { defaultConfig, DETAIL_DEFAULT_TAB_FIELDS, DETAIL_NEVER_SHOW_FIELDS, DETAIL_GENERAL_FIELDS } from '../config'
@@ -18,7 +19,7 @@ type MsgKind = 'info' | 'ok' | 'err'
 type Msg = { kind: MsgKind; text: string }
 
 const GII_LOG_EVENTI_CICLI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_LOG_EVENTI_CICLI/FeatureServer/0'
-const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0'
+const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0'
 
 
 type DetailCurrentUser = Record<string, any>
@@ -3421,7 +3422,7 @@ function CicliTimeline (props: { globalId: string; hasSel: boolean; sortDir: 'as
     ;(async () => {
       try {
         const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-        const fl = new FeatureLayer({ url: GII_LOG_EVENTI_CICLI_URL })
+        const fl = new FeatureLayer({ url: giiLogReadUrl(GII_LOG_EVENTI_CICLI_URL) })
         if (typeof fl?.load === 'function') await fl.load()
         const gid = normGid(props.globalId)
         const logFields = fl?.fields || []
@@ -4684,7 +4685,7 @@ function DetailTabsPanel (props: {
   const [attachments, setAttachments] = React.useState<Array<{ id: number; name?: string; size?: number; contentType?: string; url?: string; keywords?: string }>>([])
   const [attachmentsLoading, setAttachmentsLoading] = React.useState<boolean>(false)
   const [attachmentsError, setAttachmentsError] = React.useState<string | null>(null)
-  const isAdministrativeAttachmentViewer = React.useMemo(() => ['IA', 'RIA', 'DA', 'ADMIN'].includes(normalizeRuoloCod(props.currentRole)), [props.currentRole])
+  const isAdministrativeAttachmentViewer = React.useMemo(() => ['IA', 'RIA', 'DA', 'ADMIN', 'SUP'].includes(normalizeRuoloCod(props.currentRole)), [props.currentRole])
   const technicalAttachments = React.useMemo(() => {
     const list = (Array.isArray(attachments) ? attachments : []) as any
     return filterGiiAttachmentsForTechnicalRoles(list)
@@ -6185,6 +6186,9 @@ const queryFields = React.useMemo(() => {
       setDetailAccessState('checking')
       return
     }
+    if (currentDetailRole === 'MON' || (currentDetailRole === 'SUP' && !/\/GII_VIEW_SUP\/FeatureServer\/0$/i.test(selection.layerUrl))) {
+      setForcedActive(null); setDetailAccessState('denied'); return
+    }
     setDetailAccessState(currentUserIsIa ? 'checking' : 'allowed')
     ;(async () => {
       try {
@@ -6248,7 +6252,7 @@ const queryFields = React.useMemo(() => {
         }
       }
     })()
-  }, [selection?.layerUrl, selection?.oid, selection?.idFieldName, selection?.viewName, queryFields.join('|'), selRefreshNonce, currentUserKey, currentUserReady, currentUserIsIa])
+  }, [selection?.layerUrl, selection?.oid, selection?.idFieldName, selection?.viewName, queryFields.join('|'), selRefreshNonce, currentUserKey, currentUserReady, currentUserIsIa, currentDetailRole])
 
   const currentSelectionSig = selection?.layerUrl && selection.oid != null
     ? `${selection.layerUrl}:${selection.oid}:${selRefreshNonce}`
@@ -6291,11 +6295,11 @@ const queryFields = React.useMemo(() => {
     initialViewMapWidgetIds: ((cfg as any).useMapWidgetIds?.asMutable ? (cfg as any).useMapWidgetIds.asMutable() : ((cfg as any).useMapWidgetIds || [])).map((x: any) => String(x || '')),
     webMapDataSourceId: String((cfg as any).mapWebMapDataSourceId || ''),
     mapLayerTitle: String((cfg as any).mapLayerTitle || ''),
-    mapLayerUrl: String((cfg as any).mapLayerUrl || ''),
+    mapLayerUrl: currentDetailRole === 'SUP' ? 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_SUP/FeatureServer/0' : String((cfg as any).mapLayerUrl || ''),
     mapLayerId: String((cfg as any).mapLayerId || ''),
     mapLayerLayerId: String((cfg as any).mapLayerLayerId || '')
   }), [
-    cfg.mapBasemap, cfg.mapCenterLon, cfg.mapCenterLat, cfg.mapInitZoom, cfg.mapPointZoom,
+    currentDetailRole, cfg.mapBasemap, cfg.mapCenterLon, cfg.mapCenterLat, cfg.mapInitZoom, cfg.mapPointZoom,
     cfg.mapMarkerColor, cfg.mapMarkerSize, cfg.mapMarkerOutlineColor, cfg.mapMarkerOutlineWidth,
     cfg.mapShowZoom, cfg.mapShowAttribution, cfg.mapShowScaleBar, cfg.mapShowCompass, cfg.mapShowPopup,
     cfg.mapShowHome, cfg.mapShowFullscreen, cfg.mapShowLayerList,
@@ -6345,7 +6349,7 @@ const queryFields = React.useMemo(() => {
                     articoliUrl: String((cfg as any).regolamentoArticoliUrl || '')
                   }}
                   emptyMessage={detailAccessMessage}
-                  currentRole={currentDetailRole}
+                  currentRole={currentDetailRole === 'SUP' ? (readGiiSupportRole((window as any).__giiUserRole) || 'SUP') : currentDetailRole}
                   mapCfg={detailMapCfg}
                 />
         </>

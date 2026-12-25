@@ -6,11 +6,13 @@ import { defaultConfig } from '../config'
 import { queryGiiAlerts, queryGiiCurrentActivities, archiveGiiAlert, getGiiAlertBellTone, isGiiTakeChargeAlert, summarizeGiiAlerts, type GiiAlertItem, type GiiAlertQueryResult } from '../../../_shared/gii-alerts/gii-alerts'
 import { ensureAttivitaCorrentiJsonOnlyQueryFormat } from '../../../_shared/gii-alerts/attivita-correnti-query-format-fix'
 import { ensureInfrazioniViewAllJsonOnlyQueryFormat } from '../../../_shared/gii-map/infrazioni-query-format-fix'
-import { stampGiiPracticePayload, syncGiiPracticeContextUsername, writeGiiPracticeSelectionContext } from '../../../_shared/gii-selection/practice-context'
+import { GII_MAP_VIEWS, toGiiMapProfile, readGiiMapHint, writeGiiMapHint, clearGiiMapHint, type GiiMapProfile } from '../../../_shared/gii-map/consultation-source'
+import { isGiiReadOnlyRole, readGiiConsultationRole, isGiiConsultationPageAllowed, getGiiAccessModes, readGiiSupportMode, readGiiSupportRole, supportPageForMode, GII_SUP_CREATE_PAGE, GII_SUP_TECH_PAGE, GII_SUP_AMM_PAGE, projectGiiAccessContext, readStoredGiiAccessMode, storeGiiAccessMode, clearStoredGiiAccessMode, GII_ACCESS_MODE_LABELS, GII_SUPPORT_ACCESS_MODES, type GiiAccessMode } from '../../../_shared/gii-access/read-only'
+import { stampGiiPracticePayload, syncGiiPracticeContextUsername, clearGiiPracticeContext, getGiiPracticeContextStamp, writeGiiPracticeSelectionContext } from '../../../_shared/gii-selection/practice-context'
 
 const GII_PORTAL     = 'https://cbsm-hub.maps.arcgis.com'
-const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0'
-const GII_ENABLED_ROLES = new Set(['IT', 'CS', 'RIT', 'DT', 'IA', 'RIA', 'DA', 'ADMIN'])
+const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0'
+const GII_ENABLED_ROLES = new Set(['IT', 'CS', 'RIT', 'DT', 'IA', 'RIA', 'DA', 'ADMIN', 'MON', 'SUP'])
 const GII_ACCESS_GATE_EVENT = 'gii:accessGate'
 
 type GiiAccessGateStatus = 'checking' | 'allowed' | 'denied'
@@ -44,7 +46,7 @@ function isGiiBuilderContext(): boolean {
 }
 const RUOLO_FULL:  Record<string, string> = {
   TR:'Tecnico rilevatore', IT:'Istruttore tecnico', IA:'Istruttore amministrativo', CS:'Capo Settore',
-  RIT:'Responsabile istruttoria tecnica', RIA:'Responsabile istruttoria amministrativa', DT:'Direttore d\'area', DA:'Direttore Area AA. GG. e P.F.', ADMIN:'Amministratore'
+  RIT:'Responsabile istruttoria tecnica', RIA:'Responsabile istruttoria amministrativa', DT:'Direttore d\'area', DA:'Direttore Area AA. GG. e P.F.', ADMIN:'Amministratore', MON:'Monitoraggio', SUP:'Supporto operativo'
 }
 const PROFILO_FULL: Record<string, string> = {
   ...RUOLO_FULL,
@@ -181,6 +183,27 @@ async function getToken(): Promise<string> {
   return ''
 }
 
+// The boot hint is only a datasource choice. It never grants any AGOL access.
+async function prepareGiiCartography(profile: GiiMapProfile, username: string): Promise<void> {
+  const prior = readGiiMapHint()
+  let fields: string[] = []
+  if (profile === 'MON') {
+    // Use the real schema of the restricted view, not the mother layer's field list.
+    if (prior.profile === 'MON' && prior.username === username && prior.fields.length) fields = prior.fields
+    else {
+      let layer: any
+      try {
+        const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
+        layer = new FeatureLayer({ url: GII_MAP_VIEWS.MON.url })
+        await layer.load()
+        fields = (layer.fields || []).map((f: any) => String(f?.name || '')).filter(Boolean)
+      } catch (error) { console.warn('GII: schema MON non disponibile.', error) }
+      finally { try { layer?.destroy?.() } catch {} }
+    }
+  }
+  writeGiiMapHint({ profile, username, fields })
+}
+
 function normalizeAuthUsername (value: any): string {
   return String(value || '').trim().toLowerCase()
 }
@@ -275,6 +298,8 @@ interface GiiUserRole {
   isWorkflowAdmin: boolean
   /** Tutte le assegnazioni operative associate allo stesso username AGOL. */
   assignments: GiiUserAssignment[]
+  allAssignments?: GiiUserAssignment[]
+  accessMode?: GiiAccessMode
 }
 
 function toNum(v: any): number | null {
@@ -379,22 +404,22 @@ function normalizeAssignmentFromValues(values: any, domainLabels?: DomainLabelMa
   const isWorkflowAdmin = ruoloCod === 'ADMIN'
   const areaResolved = resolveCodeAndNum(values?.area_cod ?? values?.areaCod, values?.area, AREA_LABEL, AREA_NUM)
   const settoreResolved = resolveCodeAndNum(values?.settore_cod ?? values?.settoreCod, values?.settore, SETTORE_LABEL, SETTORE_NUM)
-  const area = isWorkflowAdmin ? null : areaResolved.num
-  const areaCod = isWorkflowAdmin ? '' : areaResolved.code
-  const settore = isWorkflowAdmin ? null : settoreResolved.num
-  const settoreCod = isWorkflowAdmin ? '' : settoreResolved.code
+  const area = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? null : areaResolved.num
+  const areaCod = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : areaResolved.code
+  const settore = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? null : settoreResolved.num
+  const settoreCod = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : settoreResolved.code
 
   const ruoloFull = String(
     values?.ruoloFull || values?.ruolo_full ||
     getDomainLabel(domainLabels, 'ruolo_cod', ruoloCod) ||
     RUOLO_FULL[ruoloCod] || ruoloCod || ''
   )
-  const areaFull = isWorkflowAdmin ? '' : String(
+  const areaFull = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : String(
     values?.areaFull || values?.area_full ||
     getDomainLabelFromCandidates(domainLabels, 'area_cod', areaCod, 'area', area) ||
     AREA_FULL[areaCod] || areaCod || ''
   )
-  const settoreFull = isWorkflowAdmin ? '' : String(
+  const settoreFull = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : String(
     values?.settoreFull || values?.settore_full ||
     getDomainLabelFromCandidates(domainLabels, 'settore_cod', settoreCod, 'settore', settore) ||
     SETTORE_FULL[settoreCod] || settoreCod || ''
@@ -449,10 +474,10 @@ async function loadUser(): Promise<GiiUserRole | null> {
     const settoreResolved = resolveCodeAndNum(cached.settore_cod ?? cached.settoreCod, cached.settore, SETTORE_LABEL, SETTORE_NUM)
 
     // ADMIN trasversale: mai area/settore (anche se presenti per errore in cache)
-    const area = isWorkflowAdmin ? null : areaResolved.num
-    const areaCod = isWorkflowAdmin ? '' : areaResolved.code
-    const settore = isWorkflowAdmin ? null : settoreResolved.num
-    const settoreCod = isWorkflowAdmin ? '' : settoreResolved.code
+    const area = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? null : areaResolved.num
+    const areaCod = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : areaResolved.code
+    const settore = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? null : settoreResolved.num
+    const settoreCod = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : settoreResolved.code
 
     const fullName = String(cached.fullName || cached.full_name || cached.username)
 
@@ -467,7 +492,7 @@ async function loadUser(): Promise<GiiUserRole | null> {
 
     const profiloCod = getProfiloCod(ruoloCod, areaCod)
     const ruoloFull = String(cached.ruoloFull || RUOLO_FULL[ruoloCod] || ruoloCod || '')
-    const cachedAssignmentsRaw = Array.isArray(cached.assignments) ? cached.assignments : []
+    const cachedAssignmentsRaw = Array.isArray(cached.allAssignments) ? cached.allAssignments : (Array.isArray(cached.assignments) ? cached.assignments : [])
     const assignments = cachedAssignmentsRaw.length
       ? cachedAssignmentsRaw.map((assignment: any) => normalizeAssignmentFromValues(assignment))
       : [normalizeAssignmentFromValues(cached)]
@@ -489,11 +514,11 @@ async function loadUser(): Promise<GiiUserRole | null> {
       area,
       areaCod,
       area_cod: areaCod,
-      areaFull: String(cached.areaFull || cached.area_full || (areaCod ? AREA_FULL[areaCod] || areaCod : '')),
+      areaFull: isGiiReadOnlyRole(ruoloCod) ? '' : String(cached.areaFull || cached.area_full || (areaCod ? AREA_FULL[areaCod] || areaCod : '')),
       settore,
       settoreCod,
       settore_cod: settoreCod,
-      settoreFull: String(cached.settoreFull || cached.settore_full || (settoreCod ? SETTORE_FULL[settoreCod] || settoreCod : '')),
+      settoreFull: isGiiReadOnlyRole(ruoloCod) ? '' : String(cached.settoreFull || cached.settore_full || (settoreCod ? SETTORE_FULL[settoreCod] || settoreCod : '')),
       gruppo: String(cached.gruppo || ''),
       // Backward-compat GII: i vecchi widget che leggono isAdmin devono intendere ADMIN workflow.
       isAdmin: isWorkflowAdmin,
@@ -501,9 +526,10 @@ async function loadUser(): Promise<GiiUserRole | null> {
       isWorkflowAdmin,
       assignments
     }
-    try { (window as any).__giiUserRole = u } catch { }
+    const contextUser = projectGiiAccessContext(u, readStoredGiiAccessMode(u.username))
+    try { (window as any).__giiUserRole = contextUser } catch { }
     publishGiiAccessGate('allowed')
-    return u
+    return contextUser
   }
   try {
     const token = await getToken(); if (!token) return null
@@ -558,13 +584,13 @@ async function loadUser(): Promise<GiiUserRole | null> {
     const areaResolved = resolveCodeAndNum(a.area_cod, a.area, AREA_LABEL, AREA_NUM)
     const settoreResolved = resolveCodeAndNum(a.settore_cod, a.settore, SETTORE_LABEL, SETTORE_NUM)
 
-    const area = isWorkflowAdmin ? null : areaResolved.num
-    const areaCod = isWorkflowAdmin ? '' : areaResolved.code
-    const settore = isWorkflowAdmin ? null : settoreResolved.num
-    const settoreCod = isWorkflowAdmin ? '' : settoreResolved.code
+    const area = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? null : areaResolved.num
+    const areaCod = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : areaResolved.code
+    const settore = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? null : settoreResolved.num
+    const settoreCod = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : settoreResolved.code
     const ruoloFull = getDomainLabel(domainLabels, 'ruolo_cod', ruoloCod) || RUOLO_FULL[ruoloCod] || ruoloCod
-    const areaFull = isWorkflowAdmin ? '' : (getDomainLabelFromCandidates(domainLabels, 'area_cod', areaCod, 'area', area) || AREA_FULL[areaCod] || areaCod)
-    const settoreFull = isWorkflowAdmin ? '' : (getDomainLabelFromCandidates(domainLabels, 'settore_cod', settoreCod, 'settore', settore) || SETTORE_FULL[settoreCod] || settoreCod)
+    const areaFull = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : (getDomainLabelFromCandidates(domainLabels, 'area_cod', areaCod, 'area', area) || AREA_FULL[areaCod] || areaCod)
+    const settoreFull = (isWorkflowAdmin || isGiiReadOnlyRole(ruoloCod)) ? '' : (getDomainLabelFromCandidates(domainLabels, 'settore_cod', settoreCod, 'settore', settore) || SETTORE_FULL[settoreCod] || settoreCod)
     const profiloCod = getProfiloCod(ruoloCod, areaCod)
     const profiloLabel = getProfiloLabel(profiloCod, ruoloFull, ruoloCod, areaCod)
 
@@ -593,9 +619,10 @@ async function loadUser(): Promise<GiiUserRole | null> {
       isWorkflowAdmin,
       assignments
     }
-    try { (window as any).__giiUserRole = u } catch { }
+    const contextUser = projectGiiAccessContext(u, readStoredGiiAccessMode(u.username))
+    try { (window as any).__giiUserRole = contextUser } catch { }
     publishGiiAccessGate('allowed')
-    return u
+    return contextUser
   } catch { return null }
 }
 
@@ -685,6 +712,8 @@ function switchAccountWithoutRevokingCurrentSession(
 }
 
 async function signOut(): Promise<void> {
+  clearStoredGiiAccessMode(String((window as any).__giiUserRole?.username || ''))
+  clearGiiMapHint()
   try {
     const sm: any = SessionManager.getInstance()
     if (typeof sm?.signOut === 'function') {
@@ -3187,7 +3216,7 @@ export default function Widget(props: Props) {
   // GII_INFRAZIONI_VIEW_ALL puo' restituire HTTP 400, lasciando vuota anche
   // la FeatureTable collegata allo stesso DataSource.
   React.useEffect(() => {
-    void ensureInfrazioniViewAllJsonOnlyQueryFormat()
+    if (readGiiMapHint().profile === 'WORKFLOW') void ensureInfrazioniViewAllJsonOnlyQueryFormat()
   }, [])
 
 
@@ -3339,6 +3368,21 @@ export default function Widget(props: Props) {
         return
       }
 
+      // Re-create native WebMap data sources only when the authenticated mode changes.
+      // Normal operational users retain the original app configuration and WebMap.
+      if (u && !isGiiBuilderContext()) {
+        const actual = toGiiMapProfile(u.accessMode || u.ruoloCod)
+        const hint = readGiiMapHint()
+        const boot = (window as any).__giiMapBootProfile || hint.profile
+        if (boot !== actual || (actual !== 'WORKFLOW' && hint.username !== loadedUsername)) {
+          try {
+            await prepareGiiCartography(actual, loadedUsername)
+            if (cancelled || sequence !== refreshSequence) return
+            window.location.reload()
+            return
+          } catch (error) { console.warn('GII: inizializzazione cartografia non completata.', error) }
+        }
+      }
       clearProfileSyncRetryTimer()
       setProfileSyncError('')
       setUser(u)
@@ -4017,7 +4061,7 @@ export default function Widget(props: Props) {
   ])
 
   React.useEffect(() => {
-    if (!(cfg.alertsEnabled ?? true) || !user?.username) return
+    if (!(cfg.alertsEnabled ?? true) || !user?.username || !canUseGiiAlerts(user)) return
 
     refreshAlerts({ includeBackground: true })
 
@@ -4225,6 +4269,19 @@ export default function Widget(props: Props) {
       return
     }
 
+    const consultation = readGiiConsultationRole(user)
+    if (curId === 'page_53') { safeGoto('page_25'); return }
+    if (curId === 'page_44' && readGiiSupportRole(user) === 'IT') { safeGoto(GII_SUP_CREATE_PAGE); return }
+    if (curId === GII_SUP_CREATE_PAGE && readGiiSupportRole(user) !== 'IT') { if (inTok) safeGoto(inTok); return }
+    if (curId === GII_SUP_TECH_PAGE || curId === GII_SUP_AMM_PAGE) {
+      const mode = readGiiSupportMode(user)
+      if (!mode || curId !== supportPageForMode(mode)) { if (inTok) safeGoto(inTok); return }
+    }
+    if (consultation && curId && !isGiiConsultationPageAllowed(consultation, curId, user.accessMode)) {
+      if (inTok) safeGoto(inTok)
+      return
+    }
+
     // 2) Autenticato: se sei su Accesso (pagina post-logout), vai alla home operativa.
     // Eccezione strettissima: durante un cambio account REALE Accesso è la pagina
     // neutra su cui smontare il vecchio contesto PRIMA di installare la nuova
@@ -4427,6 +4484,8 @@ export default function Widget(props: Props) {
         return
       }
 
+      clearStoredGiiAccessMode(incomingUsername)
+      clearGiiMapHint()
       clearGiiUserRoleCache()
       publishGiiAccessGate('checking')
 
@@ -4564,14 +4623,35 @@ export default function Widget(props: Props) {
   }, [readOperationalSelection])
 
   const assignments = Array.isArray(user?.assignments) ? user!.assignments : []
+  const allAssignments = Array.isArray(user?.allAssignments) ? user!.allAssignments! : assignments
+  const accessModes = getGiiAccessModes(allAssignments)
+  const activeAccessMode = user?.accessMode || 'WORKFLOW'
+  const canSwitchAccessMode = accessModes.length > 1
+  const accessModeLabel = GII_ACCESS_MODE_LABELS
+  const switchAccessMode = async (mode: GiiAccessMode) => {
+    if (!user || mode === activeAccessMode || !accessModes.includes(mode)) return
+    try {
+      await prepareGiiCartography(toGiiMapProfile(mode), normalizeAuthUsername(user.username))
+      storeGiiAccessMode(user.username, mode)
+      clearGiiPracticeContext(user.username, user.username, Math.max(1, getGiiPracticeContextStamp().practiceContextEpoch + 1))
+      for (const key of ['GII_SELECTED_OPERATIONAL_ROLE', 'GII_SELECTED_OPERATIONAL_ROLE_LABEL', 'GII_EDIT_TAB', 'GII_NAV_SECTION', 'GII_REQUESTED_EDIT_SECTION', 'GII_NS_RETURN_PAGE']) {
+        sessionStorage.removeItem(key)
+      }
+      window.location.reload()
+    } catch (error) {
+      window.alert('Cambio modalità non riuscito: ' + String(error))
+    }
+  }
   const primaryAssignment = assignments.reduce<GiiUserAssignment | null>((best, current) => {
     if (!best) return current
     return roleRank(current) > roleRank(best) ? current : best
   }, null)
-  const displayRoleCode = operationalSelection.role || primaryAssignment?.profiloCod || primaryAssignment?.ruoloCod || user?.profiloCod || user?.ruoloCod || user?.ruolo_cod || ''
-  const displayRoleLabel = operationalSelection.label || primaryAssignment?.profiloLabel || primaryAssignment?.ruoloFull || user?.profiloLabel || user?.ruoloFull || ''
-  const displayRoleBadge = displayRoleLabel || displayRoleCode
-  const hasMultipleAssignments = assignments.length > 1
+  const displayRoleCode = (activeAccessMode === 'WORKFLOW' ? operationalSelection.role : '') || primaryAssignment?.profiloCod || primaryAssignment?.ruoloCod || user?.profiloCod || user?.ruoloCod || user?.ruolo_cod || ''
+  const displayRoleLabel = (activeAccessMode === 'WORKFLOW' ? operationalSelection.label : '') || primaryAssignment?.profiloLabel || primaryAssignment?.ruoloFull || user?.profiloLabel || user?.ruoloFull || ''
+  const displayRoleBadge = GII_SUPPORT_ACCESS_MODES.some(mode => mode === activeAccessMode)
+    ? accessModeLabel[activeAccessMode]
+    : (displayRoleLabel || displayRoleCode) + (canSwitchAccessMode && activeAccessMode === 'WORKFLOW' ? ' · Operativa' : '')
+  const hasMultipleAssignments = assignments.length > 1 || canSwitchAccessMode
   const assignmentLabel = (a: GiiUserAssignment): string => {
     const role = String(a?.profiloLabel || a?.ruoloFull || a?.profiloCod || a?.ruoloCod || '').trim()
     const parts: string[] = [role]
@@ -4584,7 +4664,7 @@ export default function Widget(props: Props) {
     if (settore) parts.push(/^Settore\b/i.test(settore) ? settore : `Settore ${settore}`)
     return parts.filter(Boolean).join(' · ')
   }
-  const orderedAssignments = assignments.slice().sort((a, b) => roleRank(b) - roleRank(a))
+  const orderedAssignments = assignments.filter(a => normCode(a?.ruoloCod ?? a?.ruolo_cod) !== 'SUP').sort((a, b) => roleRank(b) - roleRank(a))
   const accessDenied = getGiiAccessGateState().status === 'denied'
 
   return (
@@ -4748,7 +4828,7 @@ export default function Widget(props: Props) {
                       ref={hasMultipleAssignments ? roleBtnRef : undefined}
                       type='button'
                       disabled={!hasMultipleAssignments}
-                      title={hasMultipleAssignments ? 'Mostra tutte le assegnazioni operative' : [displayRoleLabel, displayRoleCode].filter(Boolean).join(' · ')}
+                      title={hasMultipleAssignments ? (canSwitchAccessMode ? 'Cambia modalità di accesso' : 'Mostra tutte le assegnazioni operative') : [displayRoleLabel, displayRoleCode].filter(Boolean).join(' · ')}
                       onClick={() => {
                         if (!hasMultipleAssignments) return
                         setMenuOpen(false)
@@ -4801,9 +4881,30 @@ export default function Widget(props: Props) {
               }}
             >
               <div style={{ padding:'2px 4px 8px',fontSize:11,fontWeight:700,letterSpacing:0.7,textTransform:'uppercase',color:'rgba(191,219,254,0.72)' }}>
-                Assegnazioni operative
+                {canSwitchAccessMode ? 'Modalità di accesso' : 'Assegnazioni operative'}
               </div>
-              <div style={{ display:'flex',flexDirection:'column',gap:6 }}>
+              {canSwitchAccessMode && (
+                <div style={{ display:'flex',flexDirection:'column',gap:6,marginBottom:12 }}>
+                  {[
+                    { label: '', modes: ['WORKFLOW'] as GiiAccessMode[] },
+                    { label: 'Supporto tecnico', modes: ['SUP_IT','SUP_CS','SUP_RIT','SUP_DT'] as GiiAccessMode[] },
+                    { label: 'Supporto amministrativo', modes: ['SUP_IA','SUP_RIA'] as GiiAccessMode[] },
+                    { label: '', modes: ['MON'] as GiiAccessMode[] }
+                  ].filter(group => group.modes.some(mode => accessModes.includes(mode))).map(group => (
+                    <div key={group.modes[0]} style={{ display:'flex',flexDirection:'column',gap:4 }}>
+                      {group.label && <div style={{ fontSize:11,fontWeight:700,color:'#bfdbfe',marginTop:4,paddingLeft:4 }}>{group.label}</div>}
+                      {group.modes.filter(mode => accessModes.includes(mode)).map(mode => (
+                        <button key={mode} type='button' disabled={mode === activeAccessMode}
+                          onClick={() => switchAccessMode(mode)}
+                          style={{ ...menuItemBtnStyle, marginBottom:0, opacity:1, background:mode === activeAccessMode ? 'rgba(59,130,246,0.24)' : 'rgba(255,255,255,0.06)', cursor:mode === activeAccessMode ? 'default' : 'pointer' }}>
+                          {({SUP_IT:'Istruttore tecnico (IT)',SUP_CS:'Capo Settore (CS)',SUP_RIT:'Responsabile istruttoria tecnica (RIT)',SUP_DT:'Direttore tecnico (DT)',SUP_IA:'Istruttore amministrativo (IA)',SUP_RIA:'Responsabile istruttoria amministrativa (RIA)'} as Partial<Record<GiiAccessMode,string>>)[mode] || accessModeLabel[mode]}{mode === activeAccessMode ? ' ✓' : ''}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {!GII_SUPPORT_ACCESS_MODES.some(mode => mode === activeAccessMode) && orderedAssignments.length > 0 && <div style={{ display:'flex',flexDirection:'column',gap:6 }}>
                 {orderedAssignments.map((a, index) => (
                   <div key={`${a.profiloCod || a.ruoloCod}-${a.areaCod}-${a.settoreCod}-${index}`} style={{
                     padding:'7px 9px',borderRadius:7,background:index === 0 ? 'rgba(59,130,246,0.12)' : 'rgba(255,255,255,0.045)',
@@ -4813,7 +4914,7 @@ export default function Widget(props: Props) {
                     {assignmentLabel(a)}
                   </div>
                 ))}
-              </div>
+              </div>}
             </div>
           </div>,
           document.body

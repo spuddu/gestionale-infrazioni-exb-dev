@@ -65,7 +65,7 @@ function cleanCode (v: any): string {
   return String(v ?? '').trim().toUpperCase()
 }
 
-const WORKFLOW_ROLE_CODES = new Set(['TR', 'IT', 'CS', 'RIT', 'DT', 'DA', 'ADMIN', 'RIA', 'IA'])
+const WORKFLOW_ROLE_CODES = new Set(['TR', 'IT', 'CS', 'RIT', 'DT', 'DA', 'ADMIN', 'RIA', 'IA', 'MON', 'SUP'])
 
 function normalizeRuoloCode (ruoloCod: any, isAdmin?: boolean): string {
   const raw = cleanCode(ruoloCod).replace(/[\s-]+/g, '_')
@@ -218,7 +218,7 @@ function getRoleLastTouchMs (d: any, role: string): number | null {
 
 function getLastTouchMs (d: any): number | null {
   const candidates: Array<number | null> = [
-    parseToMs(d['dt_ultimo_passaggio']),
+    parseToMs(d['GII_dt'] ?? d['dt_ultimo_passaggio']),
     parseToMs(d['EditDate_1']),
     parseToMs(d['EditDate']),
     parseToMs(d['CreationDate_1']),
@@ -294,9 +294,10 @@ function getVisibleAssignmentsForRecord (d: any, user: GiiUserInfo | null): GiiA
 
 function isRecordVisibleForCurrentUser (d: any, user: GiiUserInfo | null): boolean {
   if (!user) return false
-  if (user.isAdmin || user.isWorkflowAdmin) return true
+  if (user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'SUP') return true
   const archVal = d['GII_arch'] ?? d['gii_arch'] ?? d['GII_ARCH']
   if (archVal !== null && archVal !== undefined && archVal !== '' && Number(archVal) === 1) return false
+  if (user.ruoloCod === 'MON') return true
   return getVisibleAssignmentsForRecord(d, user).length > 0
 }
 
@@ -342,19 +343,19 @@ function isAttesaAltriUnderAssignment (d: any, user: GiiUserInfo, assignment: Gi
 }
 
 function isAttesaMia (d: any, user: GiiUserInfo | null): boolean {
-  if (!user || user.isAdmin || user.isWorkflowAdmin) return false
+  if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return false
   return getVisibleAssignmentsForRecord(d, user).some(assignment => isAttesaMiaUnderAssignment(d, user, assignment))
 }
 
 function isAttesaAltri (d: any, user: GiiUserInfo | null): boolean {
-  if (!user || user.isAdmin || user.isWorkflowAdmin) return false
+  if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return false
   const assignments = getVisibleAssignmentsForRecord(d, user)
   if (assignments.some(assignment => isAttesaMiaUnderAssignment(d, user, assignment))) return false
   return assignments.some(assignment => isAttesaAltriUnderAssignment(d, user, assignment))
 }
 
 function isDaPrendereInCarico (d: any, user: GiiUserInfo | null): boolean {
-  if (!user || user.isAdmin || user.isWorkflowAdmin) return false
+  if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return false
   return getVisibleAssignmentsForRecord(d, user).some(assignment => {
     const role = getEffectiveRole(assignment.ruoloCod || '', assignment.areaCod)
     if (!role || role === 'DA') return false
@@ -365,7 +366,7 @@ function isDaPrendereInCarico (d: any, user: GiiUserInfo | null): boolean {
 }
 
 function getMyStateValueForRecord (d: any, user: GiiUserInfo | null): any {
-  if (!user || user.isAdmin || user.isWorkflowAdmin) return null
+  if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return null
   const assignments = getVisibleAssignmentsForRecord(d, user)
   if (!assignments.length) return null
   const chosen = assignments.find(assignment => isAttesaMiaUnderAssignment(d, user, assignment)) || assignments[0]
@@ -421,7 +422,7 @@ function getNumeroRapporto (d: any): string {
 
 
 function getComune (d: any): string {
-  return getFirst(d, ['comune', 'Comune', 'COMUNE'], '—')
+  return getFirst(d, ['nome_comun', 'comune', 'Comune', 'COMUNE'], '—')
 }
 
 function statoLabel (v: any): string {
@@ -1270,7 +1271,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [displayRecords])
 
   const byStatus = React.useMemo(() => {
-    if (!user || user.isAdmin || user.isWorkflowAdmin) return [] as ChartItem[]
+    if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return [] as ChartItem[]
     const map = new Map<string, number>()
     for (const r of displayRecords) {
       const k = statoLabel(getMyStateValueForRecord(r, user))
@@ -1336,7 +1337,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       ['Indicatore', 'Pratiche'],
       ['Pratiche analizzate', displayRecords.length]
     ]
-    if (!(user?.isAdmin || user?.isWorkflowAdmin)) {
+    if (!(user?.isAdmin || user?.isWorkflowAdmin || user?.ruoloCod === 'MON' || user?.ruoloCod === 'SUP')) {
       rows.push(['In attesa mia', attesaMia], ['Da prendere in carico', daPrendere], ['In attesa di altri', attesaAltri])
     }
     rows.push([`Ferme da più di ${Number(cfg.staleDays || 15)} giorni`, ferme], ['Fase sanzionatoria', sanz])
@@ -1474,7 +1475,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
             daPrendere={daPrendere}
             ferme={ferme}
             sanz={sanz}
-            showWorkloadSplit={!(user?.isAdmin || user?.isWorkflowAdmin)}
+            showWorkloadSplit={!(user?.isAdmin || user?.isWorkflowAdmin || user?.ruoloCod === 'MON' || user?.ruoloCod === 'SUP')}
           />
 
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
@@ -1549,8 +1550,8 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
             </CardShell>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: (user?.isAdmin || user?.isWorkflowAdmin) ? '1fr' : 'minmax(280px, 0.72fr) minmax(360px, 1.28fr)', gap: 12, marginBottom: 12 }}>
-            {!(user?.isAdmin || user?.isWorkflowAdmin) && (
+          <div style={{ display: 'grid', gridTemplateColumns: (user?.isAdmin || user?.isWorkflowAdmin || user?.ruoloCod === 'MON' || user?.ruoloCod === 'SUP') ? '1fr' : 'minmax(280px, 0.72fr) minmax(360px, 1.28fr)', gap: 12, marginBottom: 12 }}>
+            {!(user?.isAdmin || user?.isWorkflowAdmin || user?.ruoloCod === 'MON' || user?.ruoloCod === 'SUP') && (
               <HorizontalBars title='Stato delle attività' items={byStatus} total={displayRecords.length} cfg={cfg} accent='#fbbf24' />
             )}
             <CardShell cfg={cfg} title='Sintesi operativa' minHeight={220}>
@@ -1598,14 +1599,14 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                 daPrendere={daPrendere}
                 ferme={ferme}
                 sanz={sanz}
-                showWorkloadSplit={!(user?.isAdmin || user?.isWorkflowAdmin)}
+                showWorkloadSplit={!(user?.isAdmin || user?.isWorkflowAdmin || user?.ruoloCod === 'MON' || user?.ruoloCod === 'SUP')}
               />
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12, marginBottom: 12 }}>
                 <HorizontalBars title='Pratiche per fase di lavorazione' items={byFase} total={displayRecords.length} cfg={cfg} />
                 <HorizontalBars title='Pratiche per ruolo competente' items={byRole} total={displayRecords.length} cfg={cfg} accent='#a78bfa' />
-                {user?.isAdmin || user?.isWorkflowAdmin
-                  ? <CardShell cfg={cfg} title='Stato delle attività' minHeight={260}><EmptyState cfg={cfg} text='Per l’amministratore non è previsto uno stato attività specifico.' /></CardShell>
+                {user?.isAdmin || user?.isWorkflowAdmin || user?.ruoloCod === 'MON' || user?.ruoloCod === 'SUP'
+                  ? <CardShell cfg={cfg} title='Stato delle attività' minHeight={260}><EmptyState cfg={cfg} text='Per questo profilo non è previsto uno stato attività individuale.' /></CardShell>
                   : <HorizontalBars title='Stato delle attività' items={byStatus} total={displayRecords.length} cfg={cfg} accent='#fbbf24' />}
               </div>
             </React.Fragment>

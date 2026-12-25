@@ -4,6 +4,8 @@ import { React, jsx, type AllWidgetProps, SessionManager, UrlManager, getAppStor
 import type { IMConfig, NavItem } from '../config'
 import { defaultConfig } from '../config'
 
+import { isGiiReadOnlyRole, isGiiConsultationPageAllowed, consultationMapPage } from '../../../_shared/gii-access/read-only'
+
 const GII_PORTAL = 'https://cbsm-hub.maps.arcgis.com'
 const RUOLO_FULL: Record<string, string> = {
   TR:'Tecnico Rilevatore', IT:'Istruttore tecnico', IA:'Istruttore amministrativo', CS:'Capo Settore',
@@ -11,7 +13,7 @@ const RUOLO_FULL: Record<string, string> = {
 }
 const AREA_LABEL: Record<number, string> = { 1:'AMM', 2:'AGR', 3:'TEC' }
 const SETTORE_LABEL: Record<number, string> = { 1:'CR', 2:'GI', 3:'D1', 4:'D2', 5:'D3', 6:'D4', 7:'D5', 8:'D6', 9:'DS', 10:'D7' }
-const RUOLI_VALIDI = new Set(['TR', 'IT', 'CS', 'RIT', 'RIA', 'IA', 'DT', 'DA', 'ADMIN'])
+const RUOLI_VALIDI = new Set(['TR', 'IT', 'CS', 'RIT', 'RIA', 'IA', 'DT', 'DA', 'ADMIN', 'MON', 'SUP'])
 const AREE_VALIDE = new Set(['AMM', 'AGR', 'TEC'])
 const SETTORI_VALIDI = new Set(['CR', 'GI', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'DS'])
 
@@ -434,7 +436,8 @@ function setSidebarBaselineToCurrent (sidebarWidgetId: string): void {
 }
 
 function isNavItemActive (item: NavItem, cfg: any, currentPageId: string | null, currentSection: string, currentViewId: string | null): boolean {
-  const itemPageId = item.hashPage ? resolvePageId(item.hashPage) : null
+  const rawPageId = item.hashPage ? resolvePageId(item.hashPage) : null
+  const itemPageId = rawPageId ? consultationMapPage(rawPageId) : null
   const itemSection = normalizeSectionId(item.section)
   const currentSectionNorm = normalizeSectionId(currentSection)
   const sectionId = String(cfg.sectionId || '').trim()
@@ -574,7 +577,7 @@ function gotoPage(pageToken: string, section?: string): void {
       window.setTimeout(() => persistAndBroadcastSection(section), 80)
       return
     }
-    UrlManager.getInstance().changePage(pageId)
+    UrlManager.getInstance().changePage(consultationMapPage(pageId))
     window.setTimeout(() => applyOptionalSectionToUrl(section), 30)
     window.setTimeout(() => persistAndBroadcastSection(section), 80)
     window.setTimeout(() => persistAndBroadcastSection(section), 250)
@@ -868,6 +871,10 @@ export default function Widget (props: Props) {
 
   const isVisible = (item: NavItem) => {
     if (!item.visible) return false
+    if (user && isGiiReadOnlyRole(user.ruoloLabel)) {
+      const page = item.hashPage ? resolvePageId(item.hashPage) : null
+      return !!page && isGiiConsultationPageAllowed(user.ruoloLabel, consultationMapPage(page), (window as any).__giiUserRole?.accessMode)
+    }
     if (item.roles.includes('*')) return true
     if (uLoad) return false
     if (!user) return false

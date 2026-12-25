@@ -6,6 +6,8 @@ import { defaultConfig } from '../config'
 import { buildNavItemsFromHome, resolvePageIdFromAppConfig } from '../home-card-colors'
 
 
+import { isGiiReadOnlyRole, isGiiConsultationPageAllowed, consultationMapPage } from '../../../_shared/gii-access/read-only'
+
 const GII_PORTAL     = 'https://cbsm-hub.maps.arcgis.com'
 const RUOLO_FULL:  Record<string, string> = {
   TR:'Tecnico Rilevatore', IT:'Istruttore tecnico', IA:'Istruttore amministrativo', CS:'Capo Settore',
@@ -13,7 +15,7 @@ const RUOLO_FULL:  Record<string, string> = {
   DA:'Direttore Amministrativo', ADMIN:'Amministratore'
 }
 const AREA_LABEL: Record<number, string> = { 1:'AMM', 2:'AGR', 3:'TEC' }
-const RUOLI_VALIDI = new Set(['TR', 'IT', 'IA', 'CS', 'RIT', 'RIA', 'DT', 'DA', 'ADMIN'])
+const RUOLI_VALIDI = new Set(['TR', 'IT', 'IA', 'CS', 'RIT', 'RIA', 'DT', 'DA', 'ADMIN', 'MON', 'SUP'])
 const AREE_VALIDE = new Set(['AMM', 'AGR', 'TEC'])
 
 function normCode(value: any): string {
@@ -143,7 +145,7 @@ function resolvePageId(pageTokenRaw: string): string | null {
 function gotoPage(pageToken: string): void {
   const pageId = resolvePageId(pageToken)
   if (pageId) {
-    UrlManager.getInstance().changePage(pageId)
+    UrlManager.getInstance().changePage(consultationMapPage(pageId))
     return
   }
 
@@ -375,6 +377,10 @@ export default function Widget(props: Props) {
 
   const isVisible = (item: NavItem) => {
     if (!item.visible) return false
+    if (user && isGiiReadOnlyRole(user.ruoloLabel)) {
+      const page = item.hashPage ? resolvePageId(item.hashPage) : null
+      return !!page && isGiiConsultationPageAllowed(user.ruoloLabel, consultationMapPage(page), (window as any).__giiUserRole?.accessMode)
+    }
     if (item.roles.includes('*')) return true
     if (uLoad) return false
     if (!user) return false
@@ -390,7 +396,10 @@ export default function Widget(props: Props) {
   // stessa sezione (pagine collegate dal nav orizzontale), così "Gestione prezzari" resta
   // accesa anche passando a Voci interne, Analisi prezzi, ecc.
   const pageGroups = React.useMemo(() => buildHorizontalNavPageGroups(appConfig), [appConfig])
-  const itemPage = (item: NavItem) => (item.hashPage ? resolvePageIdFromAppConfig(appConfig, item.hashPage) || resolvePageId(item.hashPage) : null)
+  const itemPage = (item: NavItem) => {
+    const pid = item.hashPage ? resolvePageIdFromAppConfig(appConfig, item.hashPage) || resolvePageId(item.hashPage) : null
+    return pid ? consultationMapPage(pid) : null
+  }
   const exactActive = !!currentPageId && visibleItems.some(item => itemPage(item) === currentPageId)
   const currentGroup = currentPageId ? pageGroups.find(g => g.includes(currentPageId)) || null : null
   const isItemActive = (item: NavItem): boolean => {

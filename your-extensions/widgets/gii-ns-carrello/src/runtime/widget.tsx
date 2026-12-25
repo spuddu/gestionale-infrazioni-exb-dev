@@ -2,6 +2,7 @@
 /** @jsxFrag React.Fragment */
 import { React, jsx, type AllWidgetProps, getAppStore, UrlManager } from 'jimu-core'
 import { createPortal } from 'react-dom'
+import { readGiiConsultationRole } from '../../../_shared/gii-access/read-only'
 import type { IMConfig } from '../config'
 import { createNsIvaCalculator } from '../../../_shared/gii-runtime/ns-iva'
 
@@ -241,6 +242,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   const barBorderColor = String(cfg.barBorderColor || '#c5d9f1')
 
   const [cart, setCart] = React.useState<CartItem[]>([])
+  const [supportPreview, setSupportPreview] = React.useState(() => readGiiConsultationRole((window as any).__giiUserRole) === 'SUP')
   const [ivaBusy, setIvaBusy] = React.useState(false)
   const ivaBusyRef = React.useRef(false)
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null)
@@ -337,6 +339,27 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     } catch {}
   }, [])
 
+  React.useEffect(() => {
+    const sync = () => {
+      const active = readGiiConsultationRole((window as any).__giiUserRole) === 'SUP'
+      setSupportPreview(active)
+      if (active) {
+        clearCartState()
+        try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {}
+      }
+    }
+    window.addEventListener('gii:userLoaded', sync)
+    // Native pages can remain mounted; never retain a support simulation when leaving the browser.
+    const store = getAppStore()
+    let prevPage = String(store?.getState()?.appRuntimeInfo?.currentPageId || '')
+    const unsubscribe = store?.subscribe?.(() => {
+      const curPage = String(store?.getState()?.appRuntimeInfo?.currentPageId || '')
+      if (prevPage === 'page_38' && curPage !== 'page_38' && readGiiConsultationRole((window as any).__giiUserRole) === 'SUP') clearCartState()
+      prevPage = curPage
+    })
+    return () => { window.removeEventListener('gii:userLoaded', sync); unsubscribe?.() }
+  }, [clearCartState])
+
   const doClearAll = React.useCallback(() => {
     clearCartState()
     setMsg({ ok: true, text: 'Elenco svuotato.' })
@@ -346,7 +369,9 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     setListOpen(false)
     let targetPageId = ''
     try { targetPageId = sessionStorage.getItem(GII_NS_RETURN_KEY) || '' } catch {}
-    if (!targetPageId) targetPageId = resolvePageId(returnPageSlug)
+    if (readGiiConsultationRole((window as any).__giiUserRole)) {
+      if (targetPageId !== 'page_54') targetPageId = 'page_3'
+    } else if (!targetPageId) targetPageId = resolvePageId(returnPageSlug)
     if (!targetPageId) {
       setMsg({ ok: false, text: `Pagina di ritorno non trovata. Configura lo slug "${returnPageSlug}" nel pannello setting.` })
       return false
@@ -362,7 +387,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [returnPageSlug])
 
   const onConfirm = React.useCallback(async () => {
-    if (cart.length === 0 || ivaBusyRef.current) return
+    if (readGiiConsultationRole((window as any).__giiUserRole) || cart.length === 0 || ivaBusyRef.current) return
     ivaBusyRef.current = true
     setIvaBusy(true)
     setMsg(null)
@@ -370,6 +395,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       const calculate = ivaCalculatorForCart()
       const calculated = []
       for (const item of cart) calculated.push({ ...item, iva: await calculate(item) })
+      if (readGiiConsultationRole((window as any).__giiUserRole)) return
       sessionStorage.setItem(GII_NS_CART_KEY, JSON.stringify(calculated))
       if (doNavigateBack()) clearCartState()
       else sessionStorage.removeItem(GII_NS_CART_KEY)
@@ -478,7 +504,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
           {msg && <span className={`gnc-msg ${msg.ok ? 'gnc-msg-ok' : 'gnc-msg-err'}`} style={{ marginRight: 'auto' }}>{msg.text}</span>}
           <button type='button' onClick={onAdd} disabled={ivaBusy} title='Aggiungi' aria-label='Aggiungi' style={cartIconButtonStyle}><AggiungiIcon /></button>
           <span className='gnc-badge' onClick={() => { if (cart.length > 0) setListOpen((p) => !p) }} style={{ cursor: cart.length > 0 ? 'pointer' : 'default' }} title={cart.length > 0 ? (listOpen ? 'Chiudi elenco' : 'Mostra voci aggiunte') : ''}>Voci aggiunte: {cart.length} {cart.length > 0 ? (listOpen ? '▲' : '▼') : ''}</span>
-          <button className='gnc-btn gnc-btn-confirm' onClick={onConfirm} disabled={ivaBusy || cart.length === 0}>{ivaBusy ? 'Calcolo IVA…' : `Conferma (${cart.length})`}</button>
+          <button className='gnc-btn gnc-btn-confirm' onClick={onConfirm} disabled={supportPreview || ivaBusy || cart.length === 0} title={supportPreview ? 'Solo consultazione: le voci non vengono trasferite' : undefined}>{ivaBusy ? 'Calcolo IVA…' : `Conferma (${cart.length})`}</button>
           <button className='gnc-btn gnc-btn-cancel' onClick={onCancel} disabled={ivaBusy}>Annulla</button>
         </div>
       </div>

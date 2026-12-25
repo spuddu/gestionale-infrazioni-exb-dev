@@ -4,8 +4,10 @@ import { React, jsx, ReactRedux, type IMState, type AllWidgetProps, SessionManag
 import type { IMConfig, CardConfig, GroupOffset } from '../config'
 import { defaultConfig } from '../config'
 
+import { isGiiReadOnlyRole, isGiiConsultationPageAllowed, consultationMapPage } from '../../../_shared/gii-access/read-only'
+
 const GII_PORTAL = 'https://cbsm-hub.maps.arcgis.com'
-const ROLE_CODES = new Set(['TR', 'IT', 'CS', 'RIT', 'DT', 'DA', 'RIA', 'IA', 'ADMIN'])
+const ROLE_CODES = new Set(['TR', 'IT', 'CS', 'RIT', 'DT', 'DA', 'RIA', 'IA', 'ADMIN', 'MON', 'SUP'])
 const AREA_CODES = new Set(['AMM', 'AGR', 'TEC'])
 const SETTORE_CODES = new Set(['CR', 'GI', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'DS', 'D7'])
 const AREA_FROM_NUM: Record<number, string> = { 1:'AMM', 2:'AGR', 3:'TEC' }
@@ -347,7 +349,7 @@ function mergeCardsWithPages(existing: CardConfig[], excludedPageIds: string[]):
 function gotoPage(pageToken: string): void {
   const pageId = resolvePageId(pageToken)
   if (pageId) {
-    UrlManager.getInstance().changePage(pageId)
+    UrlManager.getInstance().changePage(consultationMapPage(pageId))
     return
   }
 
@@ -557,6 +559,10 @@ export default function Widget(props: Props) {
       if (!visiblePageIdSet.has(pid)) return false
     }
 
+    if (user && isGiiReadOnlyRole(user.ruoloCod)) {
+      const page = tok ? resolvePageId(tok) : null
+      return !!page && isGiiConsultationPageAllowed(user.ruoloCod, consultationMapPage(page), (window as any).__giiUserRole?.accessMode)
+    }
     if (c.roles.includes('*')) return true
     if (!user) return false
     if (user.isAdmin) return true

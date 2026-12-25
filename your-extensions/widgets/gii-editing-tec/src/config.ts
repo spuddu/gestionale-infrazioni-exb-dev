@@ -45,6 +45,8 @@ export interface LayoutRow {
 }
 
 export interface Config {
+  supportOnly?: boolean
+  supportCreatePreview?: boolean
   // --- Snapshot schema usato dal setting
   schemaLayerUrl?: string
   schemaLayerLabel?: string
@@ -299,6 +301,8 @@ export interface Config {
 
 
   // --- Nuova pratica inline + mappa
+  /** Dedicated consultation surface; never mount for workflow actors. */
+  supportOnly?: boolean
   enableCreateWithoutSelection: boolean
   useMapWidgetIds: string[]
 
@@ -553,6 +557,7 @@ export const defaultConfig: Config = {
   showDatiGenerali: false,
 
 
+  supportOnly: false,
   enableCreateWithoutSelection: true,
   useMapWidgetIds: [],
 

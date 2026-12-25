@@ -6,6 +6,8 @@ export interface SummaryFieldConfig {
 }
 
 export interface Config {
+  /** Dedicated consultation page for SUP, never for operational roles. */
+  supportOnly?: boolean
   title: string
   subtitle: string
   detailTitlePrefix: string
@@ -263,6 +265,7 @@ export const defaultSummaryFields: SummaryFieldConfig[] = [
 ]
 
 export const defaultConfig: Config = {
+  supportOnly: false,
   title: 'Istruttoria amministrativa',
   subtitle: 'Proposta di contestazione, determinazione, atto di accertamento, pagamento e notifica.',
   detailTitlePrefix: 'Pratica selezionata',

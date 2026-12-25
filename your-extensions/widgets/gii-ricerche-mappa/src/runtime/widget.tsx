@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom'
 import { JimuMapViewComponent, type JimuMapView } from 'jimu-arcgis'
 import type { IMConfig } from '../config'
 import { defaultConfig, type MapSearchConfig, type SearchFieldConfig } from '../config'
+import { readGiiConsultationRole } from '../../../_shared/gii-access/read-only'
+import { giiMapServiceForProfile, isGiiOriginalMapService, isGiiConsultationMapService, GII_MAP_VIEWS } from '../../../_shared/gii-map/consultation-source'
 import { buildIaAssignmentWhereClause } from '../../../_shared/gii-access/ia-assignment'
 import { buildReqPointSqlWhereClause, REQ_POINT_VIEW_FLAG_FIELDS } from '../../../_shared/gii-anteprime/req-point'
 
@@ -441,6 +443,7 @@ function buildRoleVisibilityWhereClauseForAssignment (user: GiiMapVisibilityUser
 // confinato alla sola assegnazione principale.
 function buildRoleVisibilityWhereClause (user: ReturnType<typeof readGiiUserForMapVisibility>): string {
   if (!user) return '1=0'
+  if (user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return '1=1' // Existing AGOL views enforce their own scope.
   if (user.isAdmin) return '1=1'
   const clauses = Array.from(new Set((user.assignments || [])
     .map(assignment => buildRoleVisibilityWhereClauseForAssignment(user, assignment))
@@ -479,8 +482,8 @@ function getGiiMapVisibilityUserKey (): string {
 }
 
 function isGiiInfrazioniBaseLayer (layer: any): boolean {
-  const u = txt(layer?.url || layer?.sourceJSON?.url || '').toUpperCase()
-  return u.includes('GII_INFRAZIONI_VIEW_ALL')
+  const u = txt(layer?.url || layer?.sourceJSON?.url || '')
+  return isGiiOriginalMapService(u) || isGiiConsultationMapService(u)
 }
 
 function findGiiInfrazioniBaseLayer (view: any): any {
@@ -569,6 +572,17 @@ function findMapLayer(view: any, search: MapSearchConfig): any {
   return null
 }
 async function getConfiguredLayer(mapView: any, search: MapSearchConfig): Promise<any> {
+  const role = readGiiConsultationRole((window as any).__giiUserRole)
+  if (role && isGiiOriginalMapService(search.layerUrl)) {
+    const target = GII_MAP_VIEWS[role].url
+    const mapLayer = collectMapLayers(mapView).find((l: any) => sameUrl(l?.url, target, '0') || sameUrl(l?.sourceJSON?.url, target, '0'))
+    if (mapLayer) {
+      try { await mapLayer.load?.() } catch {}
+      if (Array.isArray(mapLayer.fields) && mapLayer.fields.length) return mapLayer
+    }
+    return getLayer(giiMapServiceForProfile(search.layerUrl, role), '0')
+  }
+
   // Opzione della ricerca: interroga il servizio senza il filtro della copia nella mappa
   // (es. copie dei Manufatti filtrate per tipo: la ricerca trova tutti i manufatti).
   if (search.ignoreMapFilter === true && search.layerUrl) return getLayer(search.layerUrl, search.layerLayerId)
@@ -713,7 +727,7 @@ function SearchableFilter(props: SearchableFilterProps) {
   )
 }
 
-export default function Widget(props: Props) {
+function ExistingMapSearchWidget(props: Props) {
   const cfg = { ...asJs<any>(defaultConfig), ...(asJs<any>(props.config) || {}) }
   const mapWidgetId = (asJs<string[]>(cfg.useMapWidgetIds || []) || [])[0] || ''
   const searches = React.useMemo(() => normalizeSearches(cfg), [props.config])
@@ -851,7 +865,7 @@ export default function Widget(props: Props) {
       } finally { if (!cancelled) setBusy(false) }
     })()
     return () => { cancelled = true }
-  }, [activeSearch?.id, activeSearch?.layerUrl, activeSearch?.layerTitle, activeSearch?.layerId, activeSearch?.layerLayerId, activeSearch?.ignoreMapFilter, mapView, clearHighlight])
+  }, [activeSearch?.id, activeSearch?.layerUrl, activeSearch?.layerTitle, activeSearch?.layerId, activeSearch?.layerLayerId, activeSearch?.ignoreMapFilter, mapView, mapVisibilityUserKey, clearHighlight])
 
   const activeValues = values[activeSearch?.id || ''] || {}
   React.useEffect(() => {
@@ -1192,11 +1206,11 @@ export default function Widget(props: Props) {
               </div>
               <div className='fieldBlock' style={{ width: 200, flex: '0 1 200px' }}>
                 <label className='filterLabel'>Nominativo / Ragione sociale</label>
-                <input className='filterInput' type='text' value={praticaValues.nominativo} disabled={busy || !layer} placeholder='Nome, Cognome o Ragione sociale…' onChange={e => setPraticaValues(prev => ({ ...prev, nominativo: e.target.value }))} />
+                <input className='filterInput' type='text' value={praticaValues.nominativo} disabled={busy || !layer || (readGiiConsultationRole((window as any).__giiUserRole) === 'MON' && !['nome','cognome','ragione_sociale'].every(field => hasResolvedField(layer, field)))} placeholder='Nome, Cognome o Ragione sociale…' onChange={e => setPraticaValues(prev => ({ ...prev, nominativo: e.target.value }))} />
               </div>
               <div className='fieldBlock' style={{ width: 160, flex: '0 1 160px' }}>
                 <label className='filterLabel'>CF / P. IVA</label>
-                <input className='filterInput' type='text' value={praticaValues.cfPiva} disabled={busy || !layer} placeholder='Codice fiscale o P. IVA…' onChange={e => setPraticaValues(prev => ({ ...prev, cfPiva: e.target.value }))} />
+                <input className='filterInput' type='text' value={praticaValues.cfPiva} disabled={busy || !layer || (readGiiConsultationRole((window as any).__giiUserRole) === 'MON' && !['codice_fiscale','piva'].every(field => hasResolvedField(layer, field)))} placeholder='Codice fiscale o P. IVA…' onChange={e => setPraticaValues(prev => ({ ...prev, cfPiva: e.target.value }))} />
               </div>
               <div className='actionBlock'>
                 <label className='filterLabel'>&nbsp;</label>
@@ -1254,3 +1268,5 @@ export default function Widget(props: Props) {
     </div>
   )
 }
+
+export default function Widget(props: Props) { return <ExistingMapSearchWidget {...props} /> }

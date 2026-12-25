@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts, degrees, type PDFFont, type PDFPage, rgb } 
 import fontkit from '@pdf-lib/fontkit'
 import { CALIBRI_REGULAR_B64, CALIBRI_BOLD_B64 } from './calibri-fonts'
 import { ensureCachedFeatureLayer } from '../../esri-layer-cache'
+import { giiLogReadUrl } from '../../../gii-access/read-only'
 import { BASE_PDF_B64 } from './base-pdf'
 
 // ── Costanti ──
@@ -646,7 +647,7 @@ export async function loadRapportoIterCicliForPdf (globalId: any): Promise<Rappo
   if (!gid) return []
 
   try {
-    const fl = await ensureCachedFeatureLayer(GII_LOG_EVENTI_CICLI_URL)
+    const fl = await ensureCachedFeatureLayer(giiLogReadUrl(GII_LOG_EVENTI_CICLI_URL))
     if (!fl) return []
 
     const res = await fl.queryFeatures({

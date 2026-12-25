@@ -226,7 +226,7 @@ function loadEsriModule<T = any> (path: string): Promise<T> {
   })
 }
 
-const WORKFLOW_ROLE_CODES = new Set(['TR', 'IT', 'CS', 'RIT', 'DT', 'DA', 'ADMIN', 'RIA', 'IA'])
+const WORKFLOW_ROLE_CODES = new Set(['TR', 'IT', 'CS', 'RIT', 'DT', 'DA', 'ADMIN', 'RIA', 'IA', 'MON', 'SUP'])
 
 function normalizeRoleCode (ruolo: any): string {
   const raw = String(ruolo ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_')
@@ -367,7 +367,7 @@ function getRoleLastTouchMs (d: any, role: string): number | null {
 
 function getLastTouchMs (d: any): number | null {
   const candidates: Array<number | null> = [
-    parseToMs(d['dt_ultimo_passaggio']),
+    parseToMs(d['GII_dt'] ?? d['dt_ultimo_passaggio']),
     parseToMs(d['EditDate_1']),
     parseToMs(d['EditDate']),
     parseToMs(d['CreationDate_1']),
@@ -450,9 +450,10 @@ function getVisibleAssignmentsForRecord (d: any, user: GiiUserInfo | null): GiiA
 
 function isRecordVisibleForCurrentUser (d: any, user: GiiUserInfo | null): boolean {
   if (!user) return false
-  if (user.isAdmin || user.isWorkflowAdmin) return true
+  if (user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'SUP') return true
   const archVal = d['GII_arch'] ?? d['gii_arch'] ?? d['GII_ARCH']
   if (archVal !== null && archVal !== undefined && archVal !== '' && Number(archVal) === 1) return false
+  if (user.ruoloCod === 'MON') return true
   return getVisibleAssignmentsForRecord(d, user).length > 0
 }
 
@@ -497,12 +498,12 @@ function isAttesaAltriUnderAssignment (d: any, user: GiiUserInfo, assignment: Gi
 }
 
 function isAttesaMia (d: any, user: GiiUserInfo | null): boolean {
-  if (!user || user.isAdmin || user.isWorkflowAdmin) return false
+  if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return false
   return getVisibleAssignmentsForRecord(d, user).some(assignment => isAttesaMiaUnderAssignment(d, user, assignment))
 }
 
 function isAttesaAltri (d: any, user: GiiUserInfo | null): boolean {
-  if (!user || user.isAdmin || user.isWorkflowAdmin) return false
+  if (!user || user.isAdmin || user.isWorkflowAdmin || user.ruoloCod === 'MON' || user.ruoloCod === 'SUP') return false
   const assignments = getVisibleAssignmentsForRecord(d, user)
   if (assignments.some(assignment => isAttesaMiaUnderAssignment(d, user, assignment))) return false
   return assignments.some(assignment => isAttesaAltriUnderAssignment(d, user, assignment))
@@ -668,7 +669,7 @@ function isRoleApproved (d: any, role: string): boolean {
 
 function isNotificaPerfezionataReport (d: any): boolean {
   const esito = String(pickField(d, 'notifica_esito') || '').trim().toUpperCase()
-  return (esito === 'NOTIFICATA' || esito === 'COMPIUTA_GIACENZA') && meaningful(pickField(d, 'notifica_data'))
+  return (esito === 'NOTIFICATA' || esito === 'COMPIUTA_GIACENZA') && meaningful(pickField(d, 'notifica_esito_prot_data')) && meaningful(pickField(d, 'notifica_esito_prot_numero'))
 }
 
 function isAttoAccertamentoDefinitivoReport (d: any): boolean {
@@ -845,7 +846,7 @@ function uniqueList (items: string[]): string[] {
 }
 
 function getComune (d: any): string {
-  return getFirst(d, ['comune', 'Comune', 'COMUNE', 'comune_infrazione', 'Comune_infrazione'])
+  return getFirst(d, ['nome_comun', 'comune', 'Comune', 'COMUNE', 'comune_infrazione', 'Comune_infrazione'])
 }
 
 
@@ -1053,6 +1054,10 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   const views = React.useMemo(() => pickRuntimeViewsForUser(user), [user])
   const viewsKey = React.useMemo(() => views.map(v => v.layerUrl).sort().join('|'), [views])
   const effectiveRole = getEffectiveRole(user?.ruoloCod || '', user?.area, user?.areaCod)
+  const consultation = effectiveRole === 'MON' || effectiveRole === 'SUP'
+  React.useEffect(() => {
+    if (consultation && (situationFilter === 'da_gestire' || situationFilter === 'attesa_altri')) setSituationFilter('tutte')
+  }, [consultation, situationFilter])
 
   // Domini ufficiali AGOL del layer/vista runtime: fonte primaria per label Area/Settore.
   // I record continuano a determinare quali opzioni mostrare; i domini determinano come chiamarle.
@@ -1475,8 +1480,8 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
               <FieldLabel cfg={cfg}>Situazione</FieldLabel>
               <Select value={situationFilter} onChange={v => setSituationFilter(v as SituationFilter)} cfg={cfg}>
                 <option value='tutte'>Tutte</option>
-                <option value='da_gestire'>In attesa mia</option>
-                <option value='attesa_altri'>In attesa di altri</option>
+                {!consultation && <option value='da_gestire'>In attesa mia</option>}
+                {!consultation && <option value='attesa_altri'>In attesa di altri</option>}
                 <option value='ferme'>Ferme</option>
                 <option value='sanzionatoria'>Fase sanzionatoria</option>
               </Select>

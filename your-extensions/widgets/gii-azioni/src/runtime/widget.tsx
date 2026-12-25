@@ -2,6 +2,7 @@
 /** @jsxFrag React.Fragment */
 import { React, jsx, type AllWidgetProps, DataSourceComponent, DataSourceManager, UrlManager, getAppStore } from 'jimu-core'
 import { Button } from 'jimu-ui'
+import { GII_SUP_LAYER_URL, supportPageForMode, isGiiSupLayerUrl, readGiiSupportMode, readGiiSupportRole, giiLogReadUrl, readGiiConsultationRole } from '../../../_shared/gii-access/read-only'
 import { createPortal } from 'react-dom'
 import { computeSanzioneAutomatica } from '../../../_shared/gii-anteprime/sanzione-automatica'
 import { buildVerbalePdfBlob } from '../../../_shared/gii-anteprime/documenti-amministrativi/proposta-contestazione/proposta-contestazione-data-map'
@@ -19,7 +20,7 @@ import { filterGiiAttachmentsForAdministrativeGenericSection } from '../../../_s
 
 
 const GII_LOG_EVENTI_CICLI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_LOG_EVENTI_CICLI/FeatureServer/0'
-const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0'
+const GII_UTENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0'
 const GII_ATTIVITA_CORRENTI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_ATTIVITA_CORRENTI/FeatureServer/0'
 
 // ── Trasferimento di Settore delle rilevazioni del Tecnico rilevatore ───────
@@ -1316,6 +1317,7 @@ function InlineEditOverlay(props: {
   const updateDraft = (field: string, value: any) => setDraft(prev => ({ ...prev, [field]: value }))
 
   const handleSave = async () => {
+    if (readGiiConsultationRole((window as any).__giiUserRole)) return
     setSaving(true)
     setSaveMsg(null)
     try {
@@ -1654,9 +1656,12 @@ function ActionsPanel (props: {
   nsConfig: { detailUrl: string; parametriUrl: string; parametroCode: string; attrezzatureParametriUrl: string }
   sanzioneConfig: { parametriSanzioniUrl: string; regolamentoArticoliUrl: string; regolamentoRaccordiUrl: string }
   accessGate?: DirectPracticeAccessGate
+  supportPreview?: boolean
 }) {
   const { active, roleCode, buttonText, buttonColors, ui } = props
   const role = String(roleCode || 'DT').trim().toUpperCase()
+  const supportPreview = props.supportPreview === true
+  const writesBlocked = () => supportPreview || !!readGiiConsultationRole((window as any).__giiUserRole)
   const usesStateOnlyWorkflow = (r: string): boolean => ['IT', 'CS', 'RIT'].includes(String(r || '').trim().toUpperCase())
   const roleUsesStateOnlyWorkflow = usesStateOnlyWorkflow(role)
   // scorciatoie (usate spesso nel render)
@@ -1926,7 +1931,7 @@ function ActionsPanel (props: {
   const getCycleLogLayer = async () => {
     if (logCycleLayerRef.current) return logCycleLayerRef.current
     const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-    const fl = new FeatureLayer({ url: GII_LOG_EVENTI_CICLI_URL, outFields: ['*'] })
+    const fl = new FeatureLayer({ url: giiLogReadUrl(GII_LOG_EVENTI_CICLI_URL), outFields: ['*'] })
     if (typeof fl.load === 'function') {
       try { await fl.load() } catch {}
     }
@@ -2679,6 +2684,7 @@ function ActionsPanel (props: {
   }
 
   const openCycleLog = async (opts: { eventoApertura?: string, fase?: string, context?: Partial<CycleContext>, forceNew?: boolean }) => {
+    if (writesBlocked()) return
     try {
       if (oid == null) return
       const fallbackCtx = opts.context?.parentGlobalId ? null : await getCurrentCycleContextAsync()
@@ -2844,6 +2850,7 @@ function ActionsPanel (props: {
   }
 
   const closeCycleLog = async (opts: { eventoChiusura: string, ruoloDestinatario?: string, utenteDestinatario?: string, noteChiusura?: string, fase?: string, settoreIndicato?: string, auditOldMap?: Record<string, any>, auditNewMap?: Record<string, any> }) => {
+    if (writesBlocked()) return
     try {
       if (oid == null) return
       const { parentGlobalId, area, settore, username } = await getCurrentCycleContextAsync()
@@ -3056,6 +3063,7 @@ function ActionsPanel (props: {
   const attivitaLayerRef = React.useRef<any>(null)
 
   const getAttivitaLayer = async (): Promise<any> => {
+    if (writesBlocked()) throw new Error('Modalità di sola consultazione.')
     if (attivitaLayerRef.current?.applyEdits) return attivitaLayerRef.current
     await ensureAttivitaCorrentiJsonOnlyQueryFormat()
     const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
@@ -3252,6 +3260,7 @@ function ActionsPanel (props: {
     ruoloDestRaw: string,
     excludeKey?: string
   ): Promise<DeleteCurrentActivitiesResult> => {
+    if (writesBlocked()) return { deletedActivities: [], confirmed: false }
     const ruoloDest = normalizeActivityDestRole(String(ruoloDestRaw || ''))
     if (!ruoloDest || !hasSel || oid == null) return { deletedActivities: [], confirmed: false }
     try {
@@ -3333,6 +3342,7 @@ function ActionsPanel (props: {
     logOpts: { eventoChiusura: string, ruoloDestinatario?: string, utenteDestinatario?: string, noteChiusura?: string, fase?: string },
     overrideAttrs?: Record<string, any>
   ) => {
+    if (writesBlocked()) return
     const ruoloDest = normalizeActivityDestRole(String(logOpts?.ruoloDestinatario || ''))
     if (!ruoloDest) return
     const parentGlobalId = await getActivityParentGlobalId()
@@ -3406,6 +3416,7 @@ function ActionsPanel (props: {
 
 
   const deleteCurrentActivityForCurrentRole = async () => {
+    if (writesBlocked()) return
     if (!hasSel || oid == null) return
     const currentRole = normalizeActivityDestRole(role)
     if (!currentRole) return
@@ -3559,9 +3570,9 @@ function ActionsPanel (props: {
     ? String(pickAttrCI(data, ['it_assegnato_username']) || '').trim().toLowerCase()
     : ''
   const isOwnedByCurrentRole = role === 'IA'
-    ? isPracticeAssignedToCurrentIa(data, currentGiiUser)
+    ? (supportPreview ? hasIaAssignment(data) : isPracticeAssignedToCurrentIa(data, currentGiiUser))
     : role === 'IT'
-      ? (!!currentTiUsername && !!assignedTiUsername && currentTiUsername === assignedTiUsername)
+      ? (supportPreview ? !!assignedTiUsername : (!!currentTiUsername && !!assignedTiUsername && currentTiUsername === assignedTiUsername))
       : (role === 'CS' || role === 'RIT' || role === 'DT' || role === 'RIA' || role === 'DA')
 
   const iaGateStatus = props.accessGate?.status || 'idle'
@@ -3743,10 +3754,10 @@ function ActionsPanel (props: {
     !canEdit &&
     !roleToBeTakenInCharge
 
-  const canOpenEditPage = canEdit || canOpenReadOnly
-  const openInReadOnly = canOpenReadOnly
+  const canOpenEditPage = supportPreview ? hasSel && !loading && pending === null && canShowEdit && isGiiSupLayerUrl(active?.key) : canEdit || canOpenReadOnly
+  const openInReadOnly = supportPreview || canOpenReadOnly
 
-  const editButtonTitle = canEdit
+  const editButtonTitle = supportPreview ? 'Apri la gestione della pratica in sola consultazione' : canEdit
     ? (isAmmEditRole ? 'Apri la gestione amministrativa della pratica' : 'Apri la gestione tecnica della pratica')
     : (openInReadOnly
       ? (isAmmEditRole
@@ -3758,18 +3769,21 @@ function ActionsPanel (props: {
 
   const openEditPage = (requestedSection?: 'violazione') => {
     if (!canOpenEditPage) return
+    const mode = readGiiSupportMode((window as any).__giiUserRole)
+    if (supportPreview && (!mode || !isGiiSupLayerUrl(active?.key))) return
+    if (!supportPreview && writesBlocked()) return
     try {
       const payload = stampGiiPracticePayload({
         oid,
         data: { ...data },
         idFieldName: active?.state?.idFieldName || 'OBJECTID',
-        dsId: active?.state?.ds?.id ?? null,
-        layerUrl: active?.state?.ds?.getDataSourceJson?.()?.url ?? active?.state?.ds?.dataSourceJson?.url ?? null,
+        dsId: supportPreview ? null : active?.state?.ds?.id ?? null,
+        layerUrl: supportPreview ? GII_SUP_LAYER_URL : active?.state?.ds?.getDataSourceJson?.()?.url ?? active?.state?.ds?.dataSourceJson?.url ?? null,
         readOnly: openInReadOnly,
-        readOnlyMessage: openInReadOnly
+        readOnlyMessage: supportPreview ? 'Supporto — istruttoria in sola lettura.' : openInReadOnly
           ? 'Pratica aperta in consultazione. Le modifiche sono consentite solo nei casi previsti dal ruolo e dallo stato istruttorio.'
           : '',
-        operationalRole: roleCode,
+        operationalRole: supportPreview ? 'SUP' : roleCode,
         ts: Date.now()
       })
       ;(window as any).__giiEdit = payload
@@ -3806,7 +3820,7 @@ function ActionsPanel (props: {
       return null
     }
 
-    const pageToken = String(isAmmEditRole ? (ec.ammPageId || 'page_48') : (ec.pageId || 'page_45')).trim()
+    const pageToken = String(supportPreview && mode ? supportPageForMode(mode) : isAmmEditRole ? (ec.ammPageId || 'page_48') : (ec.pageId || 'page_45')).trim()
     const pageId = resolveConfiguredPageId(pageToken)
     if (!pageId) {
       const expected = isAmmEditRole ? 'page_48' : 'page_45'
@@ -4767,7 +4781,7 @@ function ActionsPanel (props: {
   const creatorUsername = String(pickAttrCI(data, ['creator', 'Creator', 'created_user', 'created_by', 'CreatedUser', 'CREATOR', 'utente_ins', 'utente']) || '').trim()
   // Se il campo creator non è esposto dalla vista, assumiamo ownership:
   // isRecordVisibleForCurrentUser ha già filtrato i record di IT garantendo visibilità solo sui propri.
-  const isOwner = !creatorUsername || (!!currentUsername && currentUsername.toLowerCase() === creatorUsername.toLowerCase())
+  const isOwner = supportPreview && role === 'IT' ? (!creatorUsername || !assignedTiUsername || assignedTiUsername === creatorUsername.toLowerCase()) : (!creatorUsername || (!!currentUsername && currentUsername.toLowerCase() === creatorUsername.toLowerCase()))
 
   const hasRoleTouched = (r: string): boolean => {
     const stateOnly = usesStateOnlyWorkflow(r)
@@ -5652,6 +5666,7 @@ function ActionsPanel (props: {
     okText: string,
     logOpts: { eventoChiusura: string, ruoloDestinatario?: string, utenteDestinatario?: string, noteChiusura?: string, fase?: string, settoreIndicato?: string, skipCurrentActivity?: boolean }
   ) => {
+    if (writesBlocked()) return
     const operationContextStamp = getGiiPracticeContextStamp()
     const operationContextIsCurrent = () => isGiiPracticeContextStampCurrent(operationContextStamp)
     const resolvedLogOpts = { ...logOpts }
@@ -5686,6 +5701,7 @@ function ActionsPanel (props: {
   }
 
   const runApplyEdits = async (attributesIn: Record<string, any>, okText: string, options?: RunApplyEditsOptions) => {
+    if (writesBlocked()) return false
     if (!ds) throw new Error('DataSource non disponibile.')
     if (!hasSel || oid == null) throw new Error('Selezione non valida.')
 
@@ -5829,6 +5845,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmTakeInCharge = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     setLoading(true)
     setMsg(null)
@@ -5868,6 +5885,7 @@ function ActionsPanel (props: {
 
 
   const onConfirmAssegnaTi = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!tiSelected) return
     setLoading(true)
@@ -5918,6 +5936,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmAssegnaIa = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!iaSelected) return
     setLoading(true)
@@ -6023,6 +6042,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmRestituisciIa = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     setLoading(true)
     setMsg(null)
@@ -6068,6 +6088,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmIntegrazione = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     if (integrationReasonInvalid || integrationTargetsInvalid || noteInvalid || (hasOtherMotivation && !noteDraftTrim)) return
     setLoading(true)
@@ -6174,6 +6195,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmEsito = async (esito: number, label: string, esitoOpts?: { eventoOverride?: string, settoreIndicato?: string }) => {
+    if (writesBlocked()) return
     setLoading(true)
     setMsg(null)
 
@@ -6589,6 +6611,7 @@ function ActionsPanel (props: {
   // aggiunti durante l'istruttoria, riporta il punto nella posizione di partenza e consegna
   // la rilevazione, da prendere in carico, al Capo Settore del Settore di destinazione.
   const onConfirmTrasferisciSettore = async () => {
+    if (writesBlocked()) return
     setLoading(true)
     setMsg(null)
     const dest = settoreIndicatoDaIt
@@ -6773,6 +6796,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmRespinta = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!reasonTrim) return
     if (noteIsRequired && !noteDraftTrim) return
@@ -6805,6 +6829,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmElimina = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!noteTrim) return  // nota obbligatoria (Matrice_TI caso 1/b)
     setLoading(true)
@@ -7277,7 +7302,7 @@ function ActionsPanel (props: {
   }
 
   const canConfirmWorkflowAction = (() => {
-    if (!pending || loading || !selectedWorkflowMenuItem) return false
+    if (supportPreview || !pending || loading || !selectedWorkflowMenuItem) return false
     if (pending === 'ASSEGNA_IT') return !!tiSelected
     if (pending === 'ASSEGNA_IA') return !!iaSelected
     if (pending === 'INTEGRAZIONE' || pending === 'INTEGRAZIONE_IA' || pending === 'INTEGRAZIONE_TECNICA') return !integrationReasonInvalid && !integrationTargetsInvalid && !noteInvalid && (!hasOtherMotivation || !!noteDraftTrim)
@@ -7292,6 +7317,7 @@ function ActionsPanel (props: {
   })()
 
   const confirmApprovaWithNotaSpeseWarning = async () => {
+    if (writesBlocked()) return
     setLoading(true)
     setMsg(null)
 
@@ -7318,6 +7344,7 @@ function ActionsPanel (props: {
   }
 
   const confirmWorkflowAction = async () => {
+    if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!canConfirmWorkflowAction || !pending) return
 
@@ -7767,14 +7794,14 @@ function ActionsPanel (props: {
               style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid rgba(0,0,0,0.18)', background: '#fff', color: '#374151', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
               Annulla
             </button>
-            {pending === 'TAKE' && <button type='button' onClick={onConfirmTakeInCharge} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>Conferma</button>}
-            {pending === 'ASSEGNA_IT' && <button type='button' onClick={onConfirmAssegnaTi} disabled={!tiSelected} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: !tiSelected ? 'not-allowed' : 'pointer', opacity: !tiSelected ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'ASSEGNA_IA' && <button type='button' onClick={onConfirmAssegnaIa} disabled={!iaSelected} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: !iaSelected ? 'not-allowed' : 'pointer', opacity: !iaSelected ? 0.6 : 1 }}>Conferma</button>}
-            {(pending === 'INVIA_IA' || pending === 'RESTITUISCI_IA') && <button type='button' onClick={onConfirmRestituisciIa} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>Conferma</button>}
-            {(pending === 'INTEGRAZIONE' || pending === 'INTEGRAZIONE_IA' || pending === 'INTEGRAZIONE_TECNICA') && <button type='button' onClick={onConfirmIntegrazione} disabled={isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid) ? 'not-allowed' : 'pointer', opacity: isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid) ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'APPROVA' && <button type='button' onClick={() => { void confirmApprovaWithNotaSpeseWarning() }} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>Conferma</button>}
-            {pending === 'RESPINGI' && <button type='button' onClick={onConfirmRespinta} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>Conferma</button>}
-            {pending === 'ELIMINA' && <button type='button' onClick={onConfirmElimina} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>Conferma</button>}
+            {pending === 'TAKE' && <button type='button' onClick={onConfirmTakeInCharge} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'ASSEGNA_IT' && <button type='button' onClick={onConfirmAssegnaTi} disabled={supportPreview || (!tiSelected)} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview || !tiSelected ? 'not-allowed' : 'pointer', opacity: supportPreview || !tiSelected ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'ASSEGNA_IA' && <button type='button' onClick={onConfirmAssegnaIa} disabled={supportPreview || (!iaSelected)} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview || !iaSelected ? 'not-allowed' : 'pointer', opacity: supportPreview || !iaSelected ? 0.6 : 1 }}>Conferma</button>}
+            {(pending === 'INVIA_IA' || pending === 'RESTITUISCI_IA') && <button type='button' onClick={onConfirmRestituisciIa} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
+            {(pending === 'INTEGRAZIONE' || pending === 'INTEGRAZIONE_IA' || pending === 'INTEGRAZIONE_TECNICA') && <button type='button' onClick={onConfirmIntegrazione} disabled={supportPreview || (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid))} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview || (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)) ? 'not-allowed' : 'pointer', opacity: supportPreview || (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)) ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'APPROVA' && <button type='button' onClick={() => { void confirmApprovaWithNotaSpeseWarning() }} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'RESPINGI' && <button type='button' onClick={onConfirmRespinta} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'ELIMINA' && <button type='button' onClick={onConfirmElimina} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
           </div>
         )}
       </div>
@@ -7853,11 +7880,12 @@ function ActionsPanel (props: {
           <button
             type='button'
             onClick={async () => {
+              if (writesBlocked()) return
               setZeroNotaSpeseWarning([])
               await onConfirmEsito(ESITO_APPROVATA, approvaDoneLabel)
               setActionsMenuOpen(false)
             }}
-            disabled={loading}
+            disabled={supportPreview || loading}
             style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid #f97316', background: '#f97316', color: '#fff', fontWeight: 800, fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.65 : 1 }}
           >Conferma trasmissione</button>
         </div>
@@ -8107,7 +8135,7 @@ function parseGradiViolazioniForRapporto (raw: any): Record<string, string> {
 
 
 
-export default function Widget (props: AllWidgetProps<IMConfig>) {
+function OperationalActionsWidget (props: AllWidgetProps<IMConfig>) {
   const cfgMutable: any = (props.config && (props.config as any).asMutable)
     ? (props.config as any).asMutable({ deep: true })
     : (props.config as any || {})
@@ -8126,7 +8154,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       try {
         const info = { ...((window as any).__giiUserRole || {}) }
         const areaCod = normalizeAreaCod(info?.areaCod || info?.area_cod || info?.areaLabel || info?.area)
-        const role = canonicalWorkflowRole(info?.ruoloCod || info?.ruolo_cod, areaCod)
+        const role = readGiiSupportRole(info) || canonicalWorkflowRole(info?.ruoloCod || info?.ruolo_cod, areaCod)
         const username = String(info?.username || '').trim()
         setDetectedUser(info)
         setDetectedRole(!role || role === 'ADMIN' ? '' : role)
@@ -8159,7 +8187,9 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     }
   }, [])
 
-  const roleCode = detectedOperationalRole || detectedRole
+  const supportRole = readGiiSupportRole(detectedUser)
+  const supportPreview = !!supportRole
+  const roleCode = supportRole || detectedOperationalRole || detectedRole
   const detectedUserKey = [
     String(detectedUser?.username || '').trim().toLowerCase(),
     String(detectedUser?.fullName || detectedUser?.full_name || '').trim().toLowerCase(),
@@ -8338,7 +8368,7 @@ const queryFields = React.useMemo(() => ['*'], [])
       return
     }
 
-    if (!selection?.layerUrl || selection.oid == null) {
+    if (!selection?.layerUrl || selection.oid == null || (supportPreview && !isGiiSupLayerUrl(selection.layerUrl))) {
       forcedContextRef.current = ''
       setForcedActive(null)
       setDirectAccessGate({ status: 'idle' })
@@ -8381,7 +8411,7 @@ const queryFields = React.useMemo(() => ['*'], [])
         const baseData = cacheEntry?.data && typeof cacheEntry.data === 'object' ? cacheEntry.data : null
         const baseOid = baseData ? Number(baseData[idFieldName] ?? baseData.OBJECTID ?? selection.oid) : NaN
 
-        if (!isIaSelection && baseData && Number.isFinite(baseOid) && baseOid === selection.oid) {
+        if (!supportPreview && !isIaSelection && baseData && Number.isFinite(baseOid) && baseOid === selection.oid) {
           const quickState: SelState = { ds: dsTry, oid: selection.oid, idFieldName, data: baseData, sig: stateKey }
           setForcedActive({ key: selection.layerUrl, state: quickState })
         }
@@ -8408,7 +8438,7 @@ const queryFields = React.useMemo(() => ['*'], [])
         // L'assegnazione live decide quindi la disponibilità OPERATIVA, non il diritto di
         // consultare una pratica già visibile. Se non coincide più, la pratica resta
         // caricata ma viene forzata in sola consultazione.
-        const iaAssignedLive = !isIaSelection || isPracticeAssignedToCurrentIa(fetched, detectedUser)
+        const iaAssignedLive = !isIaSelection || (supportPreview ? hasIaAssignment(fetched) : isPracticeAssignedToCurrentIa(fetched, detectedUser))
 
         const cached = readSelectedFeatureCache(selection.layerUrl, selection.oid)
         const freshEdit = cached && cached.source === 'edit' && (Date.now() - Number(cached.ts || 0) < 15000)
@@ -8446,10 +8476,10 @@ const queryFields = React.useMemo(() => ['*'], [])
         setDirectAccessGate({ status: isIaSelection ? 'unavailable' : 'idle' })
       }
     })()
-  }, [selection?.layerUrl, selection?.oid, selection?.idFieldName, selection?.viewName, queryFields.join('|'), selRefreshNonce, roleCode, detectedUserKey, profileReady])
+  }, [selection?.layerUrl, selection?.oid, selection?.idFieldName, selection?.viewName, queryFields.join('|'), selRefreshNonce, roleCode, detectedUserKey, profileReady, supportPreview])
 
 
-  const activeGate = forcedActive
+  const activeGate = supportPreview && (!selection || !isGiiSupLayerUrl(selection.layerUrl) || !isGiiSupLayerUrl(forcedActive?.key) || forcedActive?.state.oid !== selection.oid) ? null : forcedActive
 
 
   return (
@@ -8473,7 +8503,16 @@ const queryFields = React.useMemo(() => ['*'], [])
             regolamentoRaccordiUrl: String(cfg.regolamentoRaccordiUrl || '')
           }}
           accessGate={directAccessGate}
+          supportPreview={supportPreview}
         />
     </div>
   )
+}
+
+export default function Widget(props: AllWidgetProps<IMConfig>) {
+  const readRole = () => { try { const u = (window as any).__giiUserRole; return String(u?.ruoloCod || u?.ruolo_cod || '').trim().toUpperCase() } catch { return '' } }
+  const [role, setRole] = React.useState(readRole)
+  React.useEffect(() => { const sync = () => setRole(readRole()); sync(); window.addEventListener('gii:userLoaded', sync); return () => window.removeEventListener('gii:userLoaded', sync) }, [])
+  if (!role || role === 'MON') return null
+  return <OperationalActionsWidget {...props} />
 }

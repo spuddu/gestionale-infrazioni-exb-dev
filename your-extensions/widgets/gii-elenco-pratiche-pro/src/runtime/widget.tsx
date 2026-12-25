@@ -11,6 +11,7 @@ import {
 } from "jimu-core";
 
 import { Loading } from "jimu-ui";
+import { giiLogReadUrl, readGiiSupportRole } from '../../../_shared/gii-access/read-only'
 import type { AllWidgetProps } from "jimu-core";
 import type { IMConfig, ColumnDef } from "../config";
 import { defaultConfig, DEFAULT_COLUMNS, OGGETTO_STATUS_CATALOG } from "../config";
@@ -1046,7 +1047,7 @@ const GII_PORTAL = "https://cbsm-hub.maps.arcgis.com";
 const LOG_TABLE_URL =
   "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_LOG_EVENTI_CICLI/FeatureServer/0";
 const UTENTI_TABLE_URL =
-  "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0";
+  "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0";
 
 type LogHistoryItem = {
   evento: string;
@@ -1254,7 +1255,7 @@ function resolveSettoreCode(
 }
 
 const WORKFLOW_ROLE_CODES = new Set([
-  "TR", "IT", "CS", "RIT", "DT", "DA", "ADMIN", "RIA", "IA",
+  "TR", "IT", "CS", "RIT", "DT", "DA", "ADMIN", "RIA", "IA", "MON", "SUP",
 ]);
 
 function resolveRoleCode(
@@ -2015,7 +2016,7 @@ function readGiiUserFromHeader(): GiiUserInfo | null {
     cachedRoleCode === "ADMIN" ||
     !!cached.isWorkflowAdmin;
   const isAdmin =
-    !!cached.isAdmin || inferredAdmin || isWorkflowAdmin;
+    (cachedRoleCode !== "MON" && cachedRoleCode !== "SUP") && (!!cached.isAdmin || inferredAdmin || isWorkflowAdmin);
 
   const area = cached.area != null ? Number(cached.area) : null;
   const settore = cached.settore != null ? Number(cached.settore) : null;
@@ -2223,7 +2224,7 @@ function getStatoFieldForRuolo(ruoloLabel: string): string {
 
 // Priorità ordinamento operativo: prima ciò che devo prendere/lavorare,
 // poi ciò che ho già rimandato/trasmesso ad altri, infine chiusi/non attivi.
-export default function Widget(props: Props) {
+function PracticeListWidget(props: Props) {
   const cfg: any = (props.config ?? defaultConfig) as any;
 
   const useDsImm: any = props.useDataSources ?? [];
@@ -2535,7 +2536,8 @@ export default function Widget(props: Props) {
     };
   }, [resolvedViews]);
 
-  const statoRuoloField = giiUser?.isAdmin ? null : ((giiUser?.assignments?.length || 0) > 0 ? "__multi__" : null);
+  const supportReference = giiUser?.ruoloCod === "SUP" ? readGiiSupportRole((window as any).__giiUserRole) : "";
+  const statoRuoloField = supportReference ? "__multi__" : (giiUser?.isAdmin || giiUser?.ruoloCod === "SUP" || giiUser?.ruoloCod === "MON") ? null : ((giiUser?.assignments?.length || 0) > 0 ? "__multi__" : null);
 
   // ── Enrichment: GII_LOG_EVENTI_CICLI + GII_utenti (colonne virtuali Mittente/Causale/Data) ──
   const logMapRef = React.useRef<Map<string, LogEntry>>(new Map());
@@ -2553,7 +2555,8 @@ export default function Widget(props: Props) {
     { id: "tutte", label: "Tutte le pratiche" },
   ];
   const [activeRoleTab, setActiveRoleTab] =
-    React.useState<string>("attesa_mia");
+    React.useState<string>(() => readGiiSupportRole((window as any).__giiUserRole) ? "tutte" : "attesa_mia");
+  React.useEffect(() => { if (supportReference) setActiveRoleTab("tutte"); }, [supportReference]);
 
   // Funzione filtro per tab ruolo
   const passesRoleTab = React.useCallback(
@@ -2589,6 +2592,7 @@ export default function Widget(props: Props) {
     },
     [
       statoRuoloField,
+      supportReference,
       giiUser?.ruoloLabel,
       giiUser?.area,
       giiUser?.username,
@@ -2658,7 +2662,8 @@ export default function Widget(props: Props) {
 
   const isRecordVisibleForCurrentUser = React.useCallback(
     (r: DataRecord): boolean => {
-      if (giiUser?.isAdmin) return true;
+      if (giiUser?.isAdmin || giiUser?.ruoloCod === "SUP") return true;
+      if (giiUser?.ruoloCod === "MON") return false;
       const d: any = r.getData?.() || {};
       const archVal = d["GII_arch"] ?? d["gii_arch"] ?? d["GII_ARCH"];
       if (archVal !== null && archVal !== undefined && archVal !== "" && Number(archVal) === 1) return false;
@@ -2986,7 +2991,7 @@ export default function Widget(props: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const layer = await getLoadedFeatureLayer(LOG_TABLE_URL);
+        const layer = await getLoadedFeatureLayer(giiLogReadUrl(LOG_TABLE_URL));
 
         const map = new Map<string, LogEntry>();
         const chunks: string[][] = [];
@@ -4532,7 +4537,8 @@ export default function Widget(props: Props) {
     statoForChip: number | null;
     ruoloOperativoLabel?: string;
   } {
-    if (!giiUser || giiUser.isAdmin) return normalizeMioStatoView(computeSintetico(d));
+    if (supportReference) return normalizeMioStatoView(computeMioStato(d, supportReference));
+    if (!giiUser || giiUser.isAdmin || giiUser.ruoloCod === "SUP") return normalizeMioStatoView(computeSintetico(d));
     const candidates = getVisibleAssignmentsForRecord(d);
     if (!candidates.length) return normalizeMioStatoView(computeSintetico(d));
     const sintRole = normalizeWorkflowRole(computeSintetico(d).ruolo);
@@ -4570,6 +4576,7 @@ export default function Widget(props: Props) {
   }
 
   function getOperationalSelectionMeta(d: any): { operationalRole: string; operationalRoleLabel: string } {
+    if (giiUser?.ruoloCod === 'SUP') return { operationalRole: 'SUP', operationalRoleLabel: 'Supporto operativo' };
     const view = computeDisplaySintetico(d || {});
     const label = normalizeMioStatoLabel(String(view?.label || "")).toLowerCase();
     const role = normalizeWorkflowRole(view?.ruolo);
@@ -6906,7 +6913,7 @@ export default function Widget(props: Props) {
           )}
 
           {/* Indicatore admin: vede tutto senza filtri */}
-          {!userLoading && giiUser?.isAdmin && (
+          {!userLoading && (giiUser?.isAdmin || giiUser?.ruoloCod === "SUP") && (
             <div
               style={{
                 padding: "6px 12px",
@@ -6916,7 +6923,7 @@ export default function Widget(props: Props) {
                 background: "#fafafa",
               }}
             >
-              👤 ADMIN — visualizzazione completa senza filtri ruolo
+              👤 {giiUser?.ruoloCod === "SUP" ? "SUP — consultazione completa per il ruolo di riferimento, sola lettura" : "ADMIN — visualizzazione completa senza filtri ruolo"}
             </div>
           )}
 
@@ -7875,4 +7882,12 @@ export default function Widget(props: Props) {
         })()}
     </div>
   );
+}
+
+export default function Widget(props: AllWidgetProps<IMConfig>) {
+  const readRole = () => { try { const u = (window as any).__giiUserRole; return String(u?.ruoloCod || u?.ruolo_cod || '').trim().toUpperCase() } catch { return '' } }
+  const [role,setRole]=React.useState(readRole)
+  React.useEffect(()=>{const sync=()=>setRole(readRole());sync();window.addEventListener('gii:userLoaded',sync);return()=>window.removeEventListener('gii:userLoaded',sync)},[])
+  if(role==='MON')return null
+  return <PracticeListWidget {...props} />
 }

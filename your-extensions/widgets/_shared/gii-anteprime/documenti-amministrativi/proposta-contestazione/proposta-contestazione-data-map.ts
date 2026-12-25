@@ -8,6 +8,7 @@
 import { buildPropostaContestazionePdf as buildVerbalePdf, getPropostaContestazionePdfFilePrefix as getVerbalePdfFilePrefix } from '../proposta-contestazione/proposta-contestazione-pdf-builder'
 import { buildAttoFinalePdf, getAttoFinalePdfFilePrefix } from '../verbale-contestazione/verbale-pdf-builder'
 import { ensureCachedFeatureLayer } from '../../esri-layer-cache'
+import { giiLogReadUrl } from '../../../gii-access/read-only'
 
 export type LayerFieldInfo = {
   name: string
@@ -57,7 +58,7 @@ async function enrichAdministrativeIterFromLog (data: any, map: Record<string, s
   if (!gid) return map
 
   try {
-    const fl = await ensureCachedFeatureLayer(GII_LOG_EVENTI_CICLI_URL)
+    const fl = await ensureCachedFeatureLayer(giiLogReadUrl(GII_LOG_EVENTI_CICLI_URL))
     if (!fl?.queryFeatures) return map
     const result = await fl.queryFeatures({
       where: `LOWER(parent_globalid) = '${gid}' OR LOWER(parent_globalid) = '{${gid}}'`,

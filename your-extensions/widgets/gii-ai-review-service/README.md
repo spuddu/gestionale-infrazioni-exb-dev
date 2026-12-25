@@ -48,7 +48,7 @@ La struttura usa il modello di programmazione Python v2, raccomandato da Microso
 
 Nel file di esempio, `vH5RykSdaAwiEGOJ` è ricavato dagli URL dei servizi nel JSON allegato. Verificare nel portale che coincida con l'ID dell'organizzazione prima della pubblicazione. Il dominio dell'applicazione è invece ancora un segnaposto.
 
-La tabella/vista configurata deve essere leggibile dall'IT e contenere `username`, `ruolo_cod` e `tipo_record`. Se `GII_utenti` non è direttamente leggibile, predisporre una vista privata minima con questi campi e configurarne l'URL. Il servizio non usa un token amministrativo sostitutivo.
+La tabella/vista configurata deve essere leggibile dall'IT e contenere `username`, `ruolo_cod` e `tipo_record`. Dal GII 161 l'URL deve puntare alla vista `GII_VIEW_UTENTI_RO/FeatureServer/0`; aggiornare anche la variabile d'ambiente del servizio già distribuito prima di rendere privata la sorgente `GII_utenti`. Il servizio non usa un token amministrativo sostitutivo.
 
 ## Prova locale
 

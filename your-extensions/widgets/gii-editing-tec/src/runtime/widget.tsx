@@ -2,6 +2,7 @@
 /** @jsxFrag React.Fragment */
 import { React, jsx, type AllWidgetProps, DataSourceComponent, DataSourceManager, UrlManager, getAppStore } from 'jimu-core'
 import { JimuMapViewComponent, type JimuMapView } from 'jimu-arcgis'
+import { GiiInspectableSelect, GiiSupportLocalDraftContext } from '../../../_shared/gii-access/inspectable-select'
 import { createPortal } from 'react-dom'
 import type { IMConfig, TabConfig } from '../config'
 import { defaultConfig, DEFAULT_FIELD_LAYOUTS } from '../config'
@@ -9,6 +10,7 @@ import AnteprimaPanel, { clearGiiAnteprimaDocumentMemory } from '../../../_share
 import { NORMA3_REQ_POINT, parseNorma3Codes, computeReqPoint } from '../../../_shared/gii-anteprime/req-point'
 import GiiAttachmentViewer, { GII_ALLOWED_ATTACHMENT_UPLOAD_HINT, type GiiAttachmentViewerItem, filterGiiAttachmentsForTechnicalRoles } from '../../../_shared/gii-anteprime/allegati/gii-attachment-viewer'
 import { getGiiPracticeContextStamp, isGiiPracticeContextStampCurrent, isGiiPracticePayloadCurrent, isGiiPracticeSelectionContextCurrent, stampGiiPracticePayload, writeGiiPracticeSelectionContext, type GiiPracticeContextStamp } from '../../../_shared/gii-selection/practice-context'
+import { isGiiSupLayerUrl, readGiiConsultationRole, readGiiSupportMode, readGiiSupportRole, giiLogReadUrl } from '../../../_shared/gii-access/read-only'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
 
 type SelState = {
@@ -1584,6 +1586,7 @@ function readGiiUserContext (useOperationalRole = false): { username: string, ro
     w.__giiRuoloCod, w.__giiRoleCode
   )
   const profileRole = normalizeRoleCode(roleRaw) || String(roleRaw || '').trim()
+  if (profileRole === 'SUP') return { username, role: 'SUP', area: '', settore: '', areaRaw: '', settoreRaw: '', gruppo: 'GII_SUP' }
   const operationalRole = useOperationalRole ? readSelectedOperationalRole() : ''
   const role = operationalRole || profileRole
 
@@ -2557,7 +2560,7 @@ function NpSel(p: { value: string; onChange: (v: string) => void; options: reado
     ? { textAlign: 'center' as const, textAlignLast: 'center' as any }
     : undefined
   return (
-    <select
+    <GiiInspectableSelect
       value={p.value}
       onChange={e => p.onChange(e.target.value)}
       title={attention ? (p.attentionTitle || 'Campo da valorizzare') : undefined}
@@ -2582,7 +2585,7 @@ function NpSel(p: { value: string; onChange: (v: string) => void; options: reado
     >
       {allowEmpty && <option value='' style={centeredOptionStyle}>— seleziona —</option>}
       {p.options.map(o => <option key={o.v} value={o.v} style={centeredOptionStyle}>{o.l}</option>)}
-    </select>
+    </GiiInspectableSelect>
   )
 }
 
@@ -2804,7 +2807,7 @@ function CapIstatInput (p: { value: string; onChange: (v: string) => void; optio
   const disabled = !!p.disabled || opts.length === 0
   const st = fieldBaseStyle(fs, disabled)
   return (
-    <select
+    <GiiInspectableSelect
       value={value}
       onChange={e => p.onChange(String(e.target.value || '').trim())}
       style={{ ...st, paddingTop: 0, paddingBottom: 0, cursor: disabled ? 'not-allowed' : 'pointer' }}
@@ -2813,7 +2816,7 @@ function CapIstatInput (p: { value: string; onChange: (v: string) => void; optio
       <option value=''>{disabled ? '' : '— seleziona CAP —'}</option>
       {value && !hasCurrentValueInOptions ? <option value={value}>{value}</option> : null}
       {opts.map(o => <option key={`${o.cap}-${o.codice_comune_alfanumerico}-${o.codice_catastale}`} value={o.cap}>{o.cap}</option>)}
-    </select>
+    </GiiInspectableSelect>
   )
 }
 
@@ -4610,9 +4613,12 @@ function NuovaPraticaForm (p: {
   const editIdFieldName = String(p.editIdFieldName || ds?.getIdField?.() || 'OBJECTID')
   const currentUserContext = p.userContext
   const currentUserContextKey = giiUserContextIdentityKey(currentUserContext)
-  const currentProfileRole = normalizeRoleCode(currentUserContext.role)
-  const isPureConsultationRole = mode === 'edit' && (currentProfileRole === 'CS' || currentProfileRole === 'DT')
+  const currentProfileRole = readGiiSupportRole((window as any).__giiUserRole) || normalizeRoleCode(currentUserContext.role)
+  const isPureConsultationRole = mode === 'edit' && (currentProfileRole === 'CS' || currentProfileRole === 'DT' || currentUserContext.role === 'SUP')
   const isReadOnly = mode === 'edit' && (p.readOnly === true || isPureConsultationRole)
+  const supportCreatePreview = mode === 'create' && (cfg as any).supportCreatePreview === true && readGiiSupportRole((window as any).__giiUserRole) === 'IT'
+  const saveBlocked = isReadOnly || !!readGiiConsultationRole((window as any).__giiUserRole)
+  const showConsultationBanner = isReadOnly || supportCreatePreview
   const readOnlyBannerText = String(p.readOnlyMessage || 'Pratica aperta in consultazione. Le modifiche sono consentite solo nei casi previsti dal ruolo e dallo stato istruttorio.')
   const [readOnlyBannerMounted, setReadOnlyBannerMounted] = React.useState(false)
   const [readOnlyBannerOpen, setReadOnlyBannerOpen] = React.useState(false)
@@ -4623,7 +4629,7 @@ function NuovaPraticaForm (p: {
   }, [])
   const showReadOnlyBanner = React.useCallback(() => {
     clearReadOnlyBannerTimers()
-    if (!isReadOnly) {
+    if (!showConsultationBanner) {
       setReadOnlyBannerOpen(false)
       setReadOnlyBannerMounted(false)
       return
@@ -4632,17 +4638,17 @@ function NuovaPraticaForm (p: {
     const openTimer = window.setTimeout(() => setReadOnlyBannerOpen(true), 20)
     const closeTimer = window.setTimeout(() => setReadOnlyBannerOpen(false), 4000)
     readOnlyBannerTimersRef.current = [openTimer, closeTimer]
-  }, [clearReadOnlyBannerTimers, isReadOnly])
+  }, [clearReadOnlyBannerTimers, showConsultationBanner])
   React.useEffect(() => {
-    if (isReadOnly) showReadOnlyBanner()
+    if (showConsultationBanner) showReadOnlyBanner()
     else {
       clearReadOnlyBannerTimers()
       setReadOnlyBannerOpen(false)
       setReadOnlyBannerMounted(false)
     }
     return clearReadOnlyBannerTimers
-  }, [isReadOnly, readOnlyBannerText, showReadOnlyBanner, clearReadOnlyBannerTimers])
-  const readOnlyInfoButton = isReadOnly ? (
+  }, [showConsultationBanner, readOnlyBannerText, showReadOnlyBanner, clearReadOnlyBannerTimers])
+  const readOnlyInfoButton = showConsultationBanner ? (
     <button
       type='button'
       title='Informazioni sulla modifica dati'
@@ -5310,8 +5316,9 @@ function NuovaPraticaForm (p: {
   }, [npTab, mode, currentOid])
 
   const currentLayerUrl = React.useMemo(() => {
+    if (supportCreatePreview) return ensureLayerIndex(normalizeFeatureLayerUrl(String(cfg.schemaLayerUrl || cfg.motherLayerUrl || '')))
     return ensureLayerIndex(normalizeFeatureLayerUrl(p.editLayerUrl) || normalizeFeatureLayerUrl(readDynamicSelection().layerUrl))
-  }, [p.editLayerUrl])
+  }, [p.editLayerUrl, supportCreatePreview, cfg.schemaLayerUrl, cfg.motherLayerUrl])
   const createStartedAtRef = React.useRef<number>(Date.now())
   const [attachmentFiles, setAttachmentFiles] = React.useState<File[]>([])
   const [attachmentInputKey, setAttachmentInputKey] = React.useState(0)
@@ -5448,8 +5455,8 @@ function NuovaPraticaForm (p: {
     return draftDirty || art15SelectionDirty || !!p.clickedPointWgs84 || hasPendingAttachments || hasPendingAttachmentDeletes || hasPendingAttachmentReplacements || hasPendingAttachmentRotations || noteSpeseDraftDirty
   }, [isReadOnly, draft, baselineDraft, art15SelectionDirty, isRitAgrTecLimitedEdit, p.clickedPointWgs84, hasPendingAttachments, hasPendingAttachmentDeletes, hasPendingAttachmentReplacements, hasPendingAttachmentRotations, noteSpeseDraftDirty])
   React.useEffect(() => {
-    p.onDirtyChange?.(isDirty)
-  }, [isDirty, p.onDirtyChange])
+    p.onDirtyChange?.(supportCreatePreview ? false : isDirty)
+  }, [isDirty, p.onDirtyChange, supportCreatePreview])
 
   const set = (k: string, v: any) => {
     if (isReadOnly) return
@@ -5796,7 +5803,7 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
       if (!activeNotaSpeseCasistica && effectiveNotaSpeseCasistica && noteSpeseExpectedCodesForRestore.has(effectiveNotaSpeseCasistica)) setActiveNotaSpeseCasistica(effectiveNotaSpeseCasistica)
     }
     let raw: string | null = null
-    try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {}
+    if (currentUserContext.role !== 'SUP') { try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {} }
     if (raw) {
       try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {}
       const isArt30Effective = effectiveNotaSpeseCasistica === 'C104_ATTREZZATURE_DANNEGGIATE'
@@ -5894,7 +5901,7 @@ React.useEffect(() => {
 }, [mode, currentOid, currentGlobalId, noteSpeseMissing.length, loadNotaSpeseDraft])
 
 React.useEffect(() => {
-  if (mode !== 'edit' || currentOid == null || !currentGlobalId) return
+  if (mode !== 'edit' || currentOid == null || !currentGlobalId || currentUserContext.role === 'SUP') return
   const id = window.setInterval(() => {
     let raw: string | null = null
     try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {}
@@ -5967,7 +5974,7 @@ React.useEffect(() => {
     })
   }, 500)
   return () => window.clearInterval(id)
-}, [mode, currentOid, currentGlobalId, activeNotaSpeseCasistica, activeAttrezzaturaRiferimentoId, art30RecuperoMode])
+}, [mode, currentOid, currentGlobalId, activeNotaSpeseCasistica, activeAttrezzaturaRiferimentoId, art30RecuperoMode, currentUserContext.role])
 
 React.useEffect(() => {
   setNoteSpeseSummary(nsComputeSummaryFromRows(nsRowsByCategoryToFlat(noteSpeseRowsDraft), noteSpesePercent))
@@ -6505,7 +6512,7 @@ React.useEffect(() => {
     if (logLayerRef.current) return logLayerRef.current
     try {
       const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-      const fl = new FeatureLayer({ url: LOG_EVENTI_CICLI_URL })
+      const fl = new FeatureLayer({ url: giiLogReadUrl(LOG_EVENTI_CICLI_URL) })
       if (typeof fl?.load === 'function') { try { await fl.load() } catch {} }
       logLayerRef.current = fl
       return fl
@@ -7063,12 +7070,12 @@ React.useEffect(() => {
   }
 
   const handleCloseEdit = () => {
-    if (saving || isDirty) return
+    if (saving || (isDirty && !supportCreatePreview)) return
     p.onCloseEdit?.()
   }
 
   const handleSave = async () => {
-    if (isReadOnly) return
+    if (saveBlocked || readGiiConsultationRole((window as any).__giiUserRole)) return
     if (spatialLookupRunningRef.current) {
       setMsg({ kind: 'err', text: 'Attendi il completamento della rilevazione automatica dei dati territoriali prima di salvare.' })
       return
@@ -7913,7 +7920,8 @@ ${e?.message || String(e)}`
     }
   }, [activeNotaSpeseRows, activeNotaSpeseCasistica])
   const activeNotaSpeseIncompleteRowsCount = activeNotaSpeseIncompleteBreakdown.matricola.length + activeNotaSpeseIncompleteBreakdown.quantita.length
-  const noteSpeseBrowseDisabled = isReadOnly || isRitAgrTecLimitedEdit || noteSpeseBusy || !!recuperableTesseraEdit || !activeNotaSpeseCasistica || noteSpeseCasistiche.length === 0 ||
+  const supportCanBrowse = currentProfileRole === 'IT' && readGiiSupportRole((window as any).__giiUserRole) === 'IT' && mode === 'edit' && currentOid != null
+  const noteSpeseBrowseDisabled = supportCanBrowse ? noteSpeseBusy : isReadOnly || isRitAgrTecLimitedEdit || noteSpeseBusy || !!recuperableTesseraEdit || !activeNotaSpeseCasistica || noteSpeseCasistiche.length === 0 ||
     (activeNotaSpeseCasistica === 'C104_ATTREZZATURE_DANNEGGIATE' && art30RecuperoMode === 'recuperabile' && !activeAttrezzaturaRiferimentoId)
   // La combo seleziona soltanto quale nota spese consultare: resta attiva anche in sola consultazione.
   // Non va disabilitata quando c'e' una sola violazione selezionabile: se quella
@@ -9596,10 +9604,10 @@ ${e?.message || String(e)}`
       <div style={{
         flex: '0 0 auto',
         position: 'relative',
-        padding: isReadOnly && readOnlyBannerMounted ? (readOnlyBannerOpen ? `48px 0 ${toolbarBottomPad}px` : `0 0 ${toolbarBottomPad}px`) : `0 0 ${toolbarBottomPad}px`,
+        padding: showConsultationBanner && readOnlyBannerMounted ? (readOnlyBannerOpen ? `48px 0 ${toolbarBottomPad}px` : `0 0 ${toolbarBottomPad}px`) : `0 0 ${toolbarBottomPad}px`,
         transition: 'padding 280ms ease'
       }}>
-        {isReadOnly && readOnlyBannerMounted && (
+        {showConsultationBanner && readOnlyBannerMounted && (
           <div style={{
             position: 'absolute',
             // Il banner resta fermo verticalmente: l'apertura crea spazio spostando solo la riga toolbar.
@@ -9646,11 +9654,11 @@ ${e?.message || String(e)}`
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: 8,
-          minHeight: isReadOnly && readOnlyBannerMounted ? 36 : undefined,
+          minHeight: showConsultationBanner && readOnlyBannerMounted ? 36 : undefined,
           padding: `${formStyle.titlePaddingTop}px ${formStyle.titlePaddingRight}px ${formStyle.titlePaddingBottom + (formStyle.showTitleDivider ? formStyle.titleDividerPaddingBottom : 0)}px ${formStyle.titlePaddingLeft}px`,
           boxSizing: 'border-box'
         }}>
-          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: isReadOnly && readOnlyBannerMounted ? 44 : 0, transition: 'padding-left 220ms ease', flex: '1 1 280px' }}>
+          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: showConsultationBanner && readOnlyBannerMounted ? 44 : 0, transition: 'padding-left 220ms ease', flex: '1 1 280px' }}>
             <GiiPageTitle
               title={toolbarTitleInfo.title}
               icon={toolbarTitleInfo.icon}
@@ -9665,7 +9673,7 @@ ${e?.message || String(e)}`
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'flex-end', flex: '0 0 auto', marginLeft: 'auto', flexWrap: 'nowrap' }}>
             {msg && msg.kind === 'ok' && <span style={{ fontSize: formStyle.msgFontSize, color: '#1a7f37' }}>{msg.text}</span>}
-            {npTab === 'nota_spese' && mode === 'edit' && currentOid != null && noteSpeseMissing.length === 0 && currentGlobalId && (
+            {npTab === 'nota_spese' && mode === 'edit' && currentOid != null && (supportCanBrowse || (noteSpeseMissing.length === 0 && currentGlobalId)) && (
               <button
                 type='button'
                 onClick={() => {
@@ -9675,10 +9683,31 @@ ${e?.message || String(e)}`
                     }
                     return
                   }
+                  if (supportCanBrowse) {
+                    const pg = resolvePageId('browser-nota-spese')
+                    if (!pg) return
+                    try {
+                      sessionStorage.removeItem(GII_NS_CART_KEY)
+                      if (isArt30NotaSpeseCasistica && art30RecuperoMode === 'non_recuperabile') {
+                        sessionStorage.setItem('GII_NS_FORCE_SOURCE', 'ATTREZZATURE')
+                        sessionStorage.removeItem('GII_NS_EXCLUDE_SOURCE')
+                      } else {
+                        sessionStorage.removeItem('GII_NS_FORCE_SOURCE')
+                        if (activeNotaSpeseCasistica) sessionStorage.setItem('GII_NS_EXCLUDE_SOURCE', 'ATTREZZATURE')
+                        else sessionStorage.removeItem('GII_NS_EXCLUDE_SOURCE')
+                      }
+                      sessionStorage.setItem('GII_NS_RETURN_PAGE', 'page_54')
+                      sessionStorage.setItem('GII_EDIT_TAB', 'nota_spese')
+                      sessionStorage.setItem('GII_NAV_SECTION', 'nota-spese')
+                      window.dispatchEvent(new CustomEvent('gii:ns-source-flags-changed'))
+                      UrlManager.getInstance().changePage(pg)
+                    } catch (e: any) { setNoteSpeseMsg({ ok: false, text: e?.message || String(e) }) }
+                    return
+                  }
                   try { const pg = resolvePageId('browser-nota-spese'); if (pg) { if (noteSpeseDraftStorageKey) nsWriteDraftSnapshot(noteSpeseDraftStorageKey, noteSpeseRowsDraft, activeNotaSpeseCasistica); try { if (isArt30NotaSpeseCasistica && art30RecuperoMode === 'non_recuperabile') { sessionStorage.setItem('GII_NS_FORCE_SOURCE', 'ATTREZZATURE'); sessionStorage.removeItem('GII_NS_EXCLUDE_SOURCE') } else { sessionStorage.removeItem('GII_NS_FORCE_SOURCE'); sessionStorage.setItem('GII_NS_EXCLUDE_SOURCE', 'ATTREZZATURE') } window.dispatchEvent(new CustomEvent('gii:ns-source-flags-changed')) } catch {} try { const curPage = getAppStore()?.getState()?.appRuntimeInfo?.currentPageId || ''; sessionStorage.setItem('GII_NS_RETURN_PAGE', curPage) } catch {} UrlManager.getInstance().changePage(pg) } else { setNoteSpeseMsg({ ok: false, text: 'Pagina "browser-nota-spese" non trovata. Configura una pagina ExB con il widget consultazione prezzario e il widget gii-ns-carrello.' }) } } catch (e: any) { setNoteSpeseMsg({ ok: false, text: e?.message || String(e) }) }
                 }}
                 disabled={noteSpeseBrowseDisabled}
-                title={!activeNotaSpeseCasistica || noteSpeseCasistiche.length === 0 ? 'Seleziona prima una violazione collegabile alla nota spese.' : 'Sfoglia prezzario'}
+                title={!supportCanBrowse && (!activeNotaSpeseCasistica || noteSpeseCasistiche.length === 0) ? 'Seleziona prima una violazione collegabile alla nota spese.' : 'Sfoglia prezzario'}
                 aria-label='Sfoglia prezzario'
                 style={{
                   ...toolbarIconBtnBase,
@@ -9735,13 +9764,13 @@ ${e?.message || String(e)}`
                 </button>
               </>
             )}
-            <button ref={setToolbarSaveButtonEl} type='button' disabled={isReadOnly || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit} onClick={handleSave}
+            <button ref={setToolbarSaveButtonEl} type='button' disabled={saveBlocked || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit} onClick={handleSave}
               style={{
                 ...btnBase,
-                border: (isReadOnly || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? 'none' : '1px solid rgba(0,0,0,0.18)',
-                background: (isReadOnly || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? '#e5e7eb' : '#1a7f37',
-                color: (isReadOnly || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? '#9ca3af' : '#fff',
-                cursor: (isReadOnly || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? 'not-allowed' : 'pointer'
+                border: (saveBlocked || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? 'none' : '1px solid rgba(0,0,0,0.18)',
+                background: (saveBlocked || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? '#e5e7eb' : '#1a7f37',
+                color: (saveBlocked || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? '#9ca3af' : '#fff',
+                cursor: (saveBlocked || saving || spatialLookupState.running || !isDirty || !!recuperableTesseraEdit) ? 'not-allowed' : 'pointer'
               }}>
               {saving ? 'Salvataggio…' : (p.saveText || 'Salva')}
             </button>
@@ -9977,8 +10006,8 @@ ${e?.message || String(e)}`
               <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <div style={{ flex: '0 0 auto', width: 460, maxWidth: '100%', paddingTop: 6 }}>
                   <label style={{ display: 'block', height: 18, lineHeight: '18px', fontSize: 13, fontWeight: 900, color: noteSpeseCasisticaDisabled ? '#64748b' : '#0f4f50' }}>Seleziona la violazione</label>
-                  <select
-                    value={activeNotaSpeseCasistica}
+                  <GiiInspectableSelect
+                    allowSupportChange value={activeNotaSpeseCasistica}
                     onChange={(e) => setActiveNotaSpeseCasistica(e.target.value)}
                     title={isReadOnly || isRitAgrTecLimitedEdit ? 'Seleziona la violazione per consultare la relativa nota spese.' : undefined}
                     style={{
@@ -9998,14 +10027,14 @@ ${e?.message || String(e)}`
                     disabled={noteSpeseCasisticaDisabled}
                   >
                     {noteSpeseCasistiche.map(opt => <option key={opt.codice} value={opt.codice}>{opt.label}</option>)}
-                  </select>
+                  </GiiInspectableSelect>
                   <div style={{ fontSize: 11, color: noteSpeseCasisticaDisabled ? '#64748b' : '#336666', lineHeight: 1.35, marginTop: 4 }}>{isReadOnly || isRitAgrTecLimitedEdit ? 'Seleziona la violazione per consultare la relativa nota spese.' : 'Le voci aggiunte dal prezzario saranno collegate alla violazione selezionata.'}</div>
                 </div>
                 {isArt30NotaSpeseCasistica && (
                   <div style={{ flex: '0 0 auto', width: 220, maxWidth: '100%', paddingTop: 6 }}>
                     <label style={{ display: 'block', height: 18, lineHeight: '18px', fontSize: 13, fontWeight: 900, color: noteSpeseCasisticaDisabled ? '#64748b' : '#0f4f50' }}>Seleziona lo stato</label>
-                    <select
-                      value={art30RecuperoMode}
+                    <GiiInspectableSelect
+                      allowSupportChange value={art30RecuperoMode}
                       onChange={(e) => { setArt30RecuperoMode(e.target.value as 'recuperabile' | 'non_recuperabile'); setActiveAttrezzaturaRiferimentoId(''); setAttrezzatureNuovoPickerOpen(false) }}
                       style={{
                         ...fieldBaseStyle(formStyle, noteSpeseCasisticaDisabled),
@@ -10024,7 +10053,7 @@ ${e?.message || String(e)}`
                     >
                       <option value='recuperabile'>Recuperabile</option>
                       <option value='non_recuperabile'>Non recuperabile</option>
-                    </select>
+                    </GiiInspectableSelect>
                   </div>
                 )}
                 {isArt30NotaSpeseCasistica && art30RecuperoMode === 'recuperabile' && (() => {
@@ -10040,8 +10069,8 @@ ${e?.message || String(e)}`
                     <div style={{ flex: '0 0 auto', width: noteSpeseRoleReadOnly ? 460 : 504, maxWidth: '100%', paddingTop: 6 }}>
                       <label style={{ display: 'block', height: 18, lineHeight: '18px', fontSize: 13, fontWeight: 900, color: comboDisabled ? '#64748b' : '#0f4f50' }}>Seleziona l'attrezzatura</label>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4, flexWrap: 'nowrap' }}>
-                        <select
-                          value={activeAttrezzaturaRiferimentoId}
+                        <GiiInspectableSelect
+                          allowSupportChange value={activeAttrezzaturaRiferimentoId}
                           onChange={(e) => { setActiveAttrezzaturaRiferimentoId(e.target.value); setPendingAttrezzaturaMsg('') }}
                           style={{
                             ...fieldBaseStyle(formStyle, comboDisabled),
@@ -10062,7 +10091,7 @@ ${e?.message || String(e)}`
                         >
                           <option value=''>{noAttrezzatureCreate ? 'Nessuna attrezzatura presente' : 'Seleziona attrezzatura'}</option>
                           {attrezzatureIstanzeOptions.map(opt => <option key={opt.id} value={opt.id}>{opt.label}</option>)}
-                        </select>
+                        </GiiInspectableSelect>
 
                         {!noteSpeseRoleReadOnly && (
                           <div style={{ position: 'relative', flex: '0 0 auto', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
@@ -11719,7 +11748,7 @@ function useDynamicActiveSelection (queryFields: string[], label?: string, enabl
   return active
 }
 
-export default function Widget (props: AllWidgetProps<IMConfig>) {
+function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   const cfgMutable: any = (props.config && (props.config as any).asMutable)
     ? (props.config as any).asMutable({ deep: true })
     : (props.config as any || {})
@@ -11734,6 +11763,8 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     left: Number.isFinite(Number(cfgMutable?.widgetPaddingLeft)) ? Number(cfgMutable.widgetPaddingLeft) : legacyWidgetPadding
   }
   const isCreatePage = cfg.enableCreateWithoutSelection === true
+  const supportMode = readGiiConsultationRole((window as any).__giiUserRole) === 'SUP'
+  const supportCreatePreview = isCreatePage && (cfg as any).supportCreatePreview === true && readGiiSupportRole((window as any).__giiUserRole) === 'IT'
 
   const baseUserContext = useReactiveGiiUserContext(!isCreatePage)
   const createItAssignments = useReactiveCreateItAssignments()
@@ -11760,8 +11791,8 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     }
   }, [isCreatePage, createAsAdmin, selectedCreateItAssignment?.key, giiUserContextIdentityKey(baseUserContext)])
   const currentUserContextKey = giiUserContextIdentityKey(currentUserContext)
-  const createAssignmentMissing = isCreatePage && !createAsAdmin && createItAssignments.length === 0
-  const createAssignmentRequired = isCreatePage && !createAsAdmin && createItAssignments.length > 1 && !selectedCreateItAssignment
+  const createAssignmentMissing = isCreatePage && !supportCreatePreview && !createAsAdmin && createItAssignments.length === 0
+  const createAssignmentRequired = isCreatePage && !supportCreatePreview && !createAsAdmin && createItAssignments.length > 1 && !selectedCreateItAssignment
   const detectedRoleRaw = normalizeRoleCode(currentUserContext.role) || String(currentUserContext.role || '').trim().toUpperCase()
   const detectedRole = detectedRoleRaw && detectedRoleRaw !== 'ADMIN' ? detectedRoleRaw : ''
 
@@ -11830,6 +11861,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   const [editIntent, setEditIntent] = React.useState<EditIntentInfo | null>(null)
   const [editDs, setEditDs] = React.useState<any | null>(null)
   const [editRecordData, setEditRecordData] = React.useState<any | null>(null)
+  const [supportReadResult, setSupportReadResult] = React.useState<{key: string; data: any | null} | null>(null)
   const [selectionIntent, setSelectionIntent] = React.useState<EditIntentInfo | null>(null)
   const [practiceContextRevision, setPracticeContextRevision] = React.useState(0)
 
@@ -11912,7 +11944,12 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
     }
   }, [isCreatePage])
 
-  const effectiveIntent = !isCreatePage ? (editIntent || selectionIntent) : null
+  const rawIntent = !isCreatePage ? (editIntent || selectionIntent) : null
+  const effectiveIntent = supportMode
+    ? (rawIntent && isGiiSupLayerUrl(rawIntent.layerUrl) ? (rawIntent.readOnly === true ? rawIntent : { ...rawIntent, readOnly: true }) : null)
+    : rawIntent
+  const supportReadKey = supportMode && effectiveIntent ? String(effectiveIntent.layerUrl) + '|' + String(effectiveIntent.oid) + '|' + String(effectiveIntent.ts) : ''
+  const supportReadReady = !!supportReadKey && supportReadResult?.key === supportReadKey && !!supportReadResult.data
 
   React.useEffect(() => {
     if (!effectiveIntent && !isCreatePage) clearGiiAnteprimaDocumentMemory()
@@ -11935,16 +11972,23 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
           const where = `${effectiveIntent.idFieldName} = ${Number(effectiveIntent.oid)}`
           const res: any = await fl.queryFeatures({ where, outFields: ['*'], returnGeometry: true, num: 1 })
           const feat = res?.features?.[0] || null
-          if (!cancelled) setEditRecordData(feat?.attributes ? { ...feat.attributes } : (effectiveIntent.data || null))
+          if (!cancelled) {
+            setEditRecordData(feat?.attributes ? { ...feat.attributes } : (effectiveIntent.data || null))
+            if (supportMode) setSupportReadResult({ key: supportReadKey, data: feat?.attributes ? { ...feat.attributes } : null })
+          }
         } else if (!cancelled) {
           setEditRecordData(effectiveIntent.data || null)
+          if (supportMode) setSupportReadResult({ key: supportReadKey, data: null })
         }
       } catch {
-        if (!cancelled) setEditRecordData(effectiveIntent.data || null)
+        if (!cancelled) {
+          setEditRecordData(effectiveIntent.data || null)
+          if (supportMode) setSupportReadResult({ key: supportReadKey, data: null })
+        }
       }
-    })().catch(() => {})
+    })().catch(() => { if (!cancelled && supportMode) setSupportReadResult({ key: supportReadKey, data: null }) })
     return () => { cancelled = true }
-  }, [effectiveIntent?.oid, effectiveIntent?.layerUrl, effectiveIntent?.idFieldName, effectiveIntent?.ts, isCreatePage])
+  }, [effectiveIntent?.oid, effectiveIntent?.layerUrl, effectiveIntent?.idFieldName, effectiveIntent?.ts, isCreatePage, supportMode, supportReadKey])
 
   const activeGate = useDynamicActiveSelection(['*'], 'GII view dinamica', !isCreatePage && !!effectiveIntent)
   const [intentEditDs, setIntentEditDs] = React.useState<any | null>(null)
@@ -12285,9 +12329,11 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
 
   const editSelectionMatchesIntent = !!effectiveIntent && !!activeGate?.state && Number(activeGate.state.oid) === Number(effectiveIntent.oid) && String((activeGate.state.ds as any)?.getDataSourceJson?.()?.url || (activeGate.state.ds as any)?.dataSourceJson?.url || (activeGate.state.ds as any)?.layer?.url || '').trim() === String(effectiveIntent.layerUrl || '').trim()
   const inCreateMode = isCreatePage
-  const currentEditDs = !inCreateMode ? ((editSelectionMatchesIntent ? activeGate?.state?.ds : null) || intentEditDs || editDs || null) : null
-  const anyDs = inCreateMode ? createDs : currentEditDs
-  const initialEditData = !inCreateMode ? (editRecordData || effectiveIntent?.data || activeGate?.state?.data || null) : null
+  const currentEditDs = !inCreateMode && (!supportMode || effectiveIntent) ? ((editSelectionMatchesIntent ? activeGate?.state?.ds : null) || intentEditDs || editDs || null) : null
+  const anyDs = inCreateMode ? createDs : (supportMode
+    ? (effectiveIntent && supportReadReady && isGiiSupLayerUrl((currentEditDs as any)?.getDataSourceJson?.()?.url || (currentEditDs as any)?.dataSourceJson?.url || (currentEditDs as any)?.layer?.url || (currentEditDs as any)?.url) ? currentEditDs : null)
+    : currentEditDs)
+  const initialEditData = !inCreateMode ? (supportMode ? (supportReadReady ? supportReadResult?.data : null) : (editRecordData || effectiveIntent?.data || activeGate?.state?.data || null)) : null
   const editOid = !inCreateMode && effectiveIntent ? Number(effectiveIntent.oid) : null
   const editIdFieldName = !inCreateMode ? String(effectiveIntent?.idFieldName || activeGate?.state?.idFieldName || currentEditDs?.getIdField?.() || 'OBJECTID') : undefined
 
@@ -12336,11 +12382,12 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
   }, [inCreateMode, effectiveIntent?.readOnly, initialEditData, technicalEditAvailability, currentUserContextKey])
 
   const readOnlyEditMode = !inCreateMode && (
+    supportMode ||
     technicalReadOnlyReason !== '' ||
     technicalEditAvailability === false ||
     (technicalEditAvailability == null && effectiveIntent?.readOnly === true)
   )
-  const readOnlyEditMessage = technicalReadOnlyReason === 'role'
+  const readOnlyEditMessage = supportCreatePreview ? 'Supporto IT — simulazione locale, nessuna pratica sarà registrata.' : supportMode ? 'Supporto tecnico — istruttoria in sola lettura.' : technicalReadOnlyReason === 'role'
     ? 'Modifica dati non consentita per il tuo ruolo.'
     : (technicalReadOnlyReason === 'otherUser'
       ? 'Modifica dati non abilitata. La pratica risulta in carico presso un altro utente.'
@@ -12710,8 +12757,9 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
               </div>
             </div>
           ) : anyDs ? (
+            <GiiSupportLocalDraftContext.Provider value={supportCreatePreview}>
             <NuovaPraticaForm
-              key={`${inCreateMode ? `create:${selectedCreateItAssignment?.key || (createAsAdmin ? 'ADMIN' : 'single')}` : `edit:${editOid ?? ''}`}|ctx:${practiceContextRevision}`}
+              key={`${inCreateMode ? `create:${selectedCreateItAssignment?.key || (createAsAdmin ? 'ADMIN' : 'single')}` : `edit:${editOid ?? ''}`}|ctx:${practiceContextRevision}${supportCreatePreview ? `|preview:${pageVisitCount}` : ''}`}
               ds={anyDs}
               cfg={cfg}
               showDatiGenerali={showDatiGenerali}
@@ -12737,6 +12785,7 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
               onCloseEdit={handleCloseEditPage}
               userContext={currentUserContext}
               onSaved={(savedOid: number, savedData?: any, originStamp?: GiiPracticeContextStamp) => {
+                if (supportMode) return
                 if (originStamp && !isGiiPracticeContextStampCurrent(originStamp)) return
                 if (inCreateMode) {
                   setClickedPointWgs84(null)
@@ -12760,6 +12809,13 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
                 try { window.dispatchEvent(new CustomEvent('gii-force-refresh-selection', { detail: { oid: savedOid, layerUrl: nextLayerUrl } })) } catch {}
               }}
             />
+            </GiiSupportLocalDraftContext.Provider>
+          ) : supportMode ? (
+            <div style={{ padding: 12 }}>{!effectiveIntent
+              ? 'Selezionare una pratica dall’elenco per consultare l’istruttoria tecnica.'
+              : (supportReadResult?.key === supportReadKey && !supportReadResult?.data
+                ? 'Pratica non disponibile nella vista di supporto. Tornare all’elenco e riprovare.'
+                : 'Caricamento istruttoria tecnica…')}</div>
           ) : inCreateMode ? (
             <div style={{ padding: 12 }}>Datasource dinamica non pronta: configura il layer schema oppure seleziona una pratica.</div>
           ) : null}
@@ -12769,4 +12825,15 @@ export default function Widget (props: AllWidgetProps<IMConfig>) {
       <DirtyNavigationLockOverlay active={pageVisible && (((!inCreateMode && !!effectiveIntent) || formDirty))} targetRef={rootRef} />
     </div>
   )
+}
+
+export default function Widget(props: AllWidgetProps<IMConfig>) {
+  const readRole=()=>{try{const u=(window as any).__giiUserRole;return String(u?.ruoloCod||u?.ruolo_cod||'').trim().toUpperCase()}catch{return ''}}
+  const [role,setRole]=React.useState(readRole)
+  React.useEffect(()=>{const sync=()=>setRole(readRole());sync();window.addEventListener('gii:userLoaded',sync);return()=>window.removeEventListener('gii:userLoaded',sync)},[])
+  const supportOnly = (props.config as any)?.supportOnly === true
+  if ((props.config as any)?.supportCreatePreview === true && readGiiSupportRole((window as any).__giiUserRole) !== 'IT') return null
+  if (supportOnly && readGiiSupportMode((window as any).__giiUserRole) !== 'SUP_TEC') return null
+  if(role==='MON'||(role==='SUP' && !supportOnly))return <div>Profilo di sola consultazione: modifica non disponibile.</div>
+  return <OperationalEditorWidget {...props} />
 }

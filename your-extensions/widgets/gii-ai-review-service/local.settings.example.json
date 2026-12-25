@@ -9,7 +9,7 @@
     "AZURE_OPENAI_API_KEY": "",
     "ARCGIS_PORTAL_URL": "https://cbsm-hub.maps.arcgis.com",
     "ARCGIS_ALLOWED_ORG_ID": "vH5RykSdaAwiEGOJ",
-    "ARCGIS_USERS_LAYER_URL": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0",
+    "ARCGIS_USERS_LAYER_URL": "https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0",
     "ALLOWED_ORIGINS": "https://localhost:3001,https://DOMINIO-GESTIONALE",
     "FUNCTIONS_WORKER_PROCESS_COUNT": "1"
   },

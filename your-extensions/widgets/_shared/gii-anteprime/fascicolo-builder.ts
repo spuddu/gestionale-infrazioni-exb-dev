@@ -169,7 +169,7 @@ function isImageAttachment (att: AttachmentInfo): boolean {
 async function ensureUtentiCache (): Promise<Map<string, UtenteCached> | null> {
   try {
     const FeatureLayer = await loadEsriModule<any>('esri/layers/FeatureLayer')
-    const layer = new FeatureLayer({ url: 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_utenti/FeatureServer/0' })
+    const layer = new FeatureLayer({ url: 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_UTENTI_RO/FeatureServer/0' })
     if (typeof layer.load === 'function') await layer.load()
     const res = await layer.queryFeatures({ where: '1=1', outFields: ['*'], returnGeometry: false })
     const map = new Map<string, UtenteCached>()

@@ -191,6 +191,8 @@ function loadEsriModule<T = any>(path: string): Promise<T> {
 
 // ── Mappa gruppo → Group ID AGOL ──────────────────────────────────────────
 const GROUP_MAP: Record<string, string> = {
+  'GII_MON': '79a7c4a165e4432bbe19523354ab2ae6',
+  'GII_SUP': '442ee3484725472ea7bb99798b3c9c69',
   'GII_AGR_D1_TR': '5f7a1c6083024ed6912642dea33df836',
   'GII_AGR_D1_IT': 'd2538065685a4e278418d9d4ee63b4f5',
   'GII_AGR_D1_CS': '77e930cf78684ec28554cb47e09de22c',
@@ -392,6 +394,9 @@ async function fetchAgolUserProfile(username: string, token: string): Promise<Ag
   }
 }
 
+/** Un profilo di consultazione non deve ereditare accessi da altri gruppi GII.
+ * Verifica senza rimuovere automaticamente gruppi estranei al record che si sta modificando.
+ */
 async function ensureAgolUserExists(username: string, token: string): Promise<void> {
   const cleanUsername = String(username || '').trim()
   if (!cleanUsername) throw new Error('Username AGOL obbligatorio')
@@ -556,9 +561,13 @@ const RUOLI = [
   { code: 'DT',    desc: 'Direttore tecnico' },
   { code: 'DA',    desc: 'Direttore amministrativo' },
   { code: 'ADMIN', desc: 'Amministratore' },
+  { code: 'MON', desc: 'Monitoraggio' },
+  { code: 'SUP', desc: 'Supporto operativo' },
 ] as const
 
 type RuoloCod = typeof RUOLI[number]['code']
+const isConsultationRole = (r: any): boolean => ['MON', 'SUP'].includes(String(r || '').trim().toUpperCase())
+const isGlobalRole = (r: any): boolean => r === 'ADMIN' || isConsultationRole(r)
 
 function normalizeRuoloCod(value: any): RuoloCod | null {
   const code = String(value ?? '').trim().toUpperCase()
@@ -608,7 +617,7 @@ function getAreePerRuolo(ruoloCod: string | null | undefined): number[] {
 
 function getSettoriPerRuoloArea(ruoloCod: string | null | undefined, area: number): number[] {
   const ruolo = normalizeRuoloCod(ruoloCod)
-  if (ruolo === 'DT' || ruolo === 'DA' || ruolo === 'ADMIN') return []
+  if (ruolo === 'DT' || ruolo === 'DA' || isGlobalRole(ruolo)) return []
   if (ruolo === 'RIT') {                             // RIT → settore fisso per area tecnica
     if (area === 2) return [2]                         // AGR → GI
     if (area === 3) return [9]                         // TEC → DS
@@ -625,6 +634,7 @@ function getSettoriPerRuoloArea(ruoloCod: string | null | undefined, area: numbe
 function calcolaGruppo(ruoloCod: string | null | undefined, area: number, settore: number): string {
   const r = normalizeRuoloCod(ruoloCod) || ''
   if (r === 'ADMIN') return ''
+  if (isConsultationRole(r)) return `GII_${r}`
   const a = AREE.find(x => x.value === area)?.label ?? ''
   const s = SETTORI.find(x => x.value === settore)?.label ?? ''
   if (a === 'AGR') {
@@ -990,7 +1000,7 @@ async function fetchUtenti(serviceUrl: string): Promise<UtenteRecord[]> {
     // Gestione Utenti deve mostrare esclusivamente i profili applicativi: i record
     // storici restano con tipo_record NULL; l'eventuale codice UTENTE è accettato
     // per compatibilità, mentre RUBRICA viene sempre escluso.
-    where: `(tipo_record IS NULL OR tipo_record = 'UTENTE')`,
+    where: `username IS NOT NULL AND username <> '' AND (tipo_record IS NULL OR tipo_record = 'UTENTE')`,
     outFields,
     returnGeometry: false,
   })
@@ -1703,6 +1713,9 @@ async function saveDirectoryFunction(serviceUrl: string, tab: DirectoryTab, form
     uso_email: tab === 'email' ? rubricaClean(form.uso_email) : null,
     email: tab === 'email' ? rubricaClean(form.email).toLowerCase() : null
   })
+  if (serviceUrl.includes('/GII_VIEW_RUBRICA/')) {
+    for (const k of ['tipo_record','username','area','settore','gruppo','gruppo_precedente','ruolo_cod','area_cod','settore_cod']) delete attrs[k]
+  }
   const res = await fl.applyEdits({ addFeatures: [{ attributes: attrs }] })
   const err = res?.addFeatureResults?.[0]?.error
   if (err) throw new Error(err.description || err.message || 'Salvataggio non completato')
@@ -1712,7 +1725,7 @@ async function removeDirectoryFunction(serviceUrl: string, tab: DirectoryTab, re
   const fl = await getFL(serviceUrl)
   const hasUserProfile = !!rubricaClean(record.username)
   const hasOtherFunction = tab === 'email' ? record.firmatario === 1 : !!rubricaClean(record.uso_email)
-  if (!hasUserProfile && !hasOtherFunction && record.tipo_record === RUBRICA_TIPO) {
+  if (!serviceUrl.includes('/GII_VIEW_RUBRICA/') && !hasUserProfile && !hasOtherFunction && (record.tipo_record === RUBRICA_TIPO || !record.tipo_record)) {
     const Graphic = await loadEsriModule<any>('esri/Graphic')
     const res = await fl.applyEdits({ deleteFeatures: [new Graphic({ attributes: { OBJECTID: record.objectid } })] })
     const err = res?.deleteFeatureResults?.[0]?.error
@@ -1729,7 +1742,14 @@ async function removeDirectoryFunction(serviceUrl: string, tab: DirectoryTab, re
 
 function RubricaWidget(props: AllWidgetProps<IMConfig>) {
   const cfg: any = props.config || {}
-  const serviceUrl = rubricaClean(cfg.serviceUrl || DEFAULT_SERVICE_URL) || DEFAULT_SERVICE_URL
+  const [role, setRole] = React.useState<string>(() => rubricaWorkflowRole())
+  React.useEffect(() => {
+    const sync = () => setRole(rubricaWorkflowRole())
+    sync()
+    window.addEventListener('gii:userLoaded', sync)
+    return () => window.removeEventListener('gii:userLoaded', sync)
+  }, [])
+  const serviceUrl = role === 'RIA' ? 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_RUBRICA/FeatureServer/0' : (rubricaClean(cfg.serviceUrl || DEFAULT_SERVICE_URL) || DEFAULT_SERVICE_URL)
   const title = rubricaClean(cfg.title || 'Rubrica') || 'Rubrica'
   const titleColor = String(cfg.titleColor || '#93c5fd')
   const titleFontSize = Number(cfg.titleFontSize || 15)
@@ -1764,8 +1784,7 @@ function RubricaWidget(props: AllWidgetProps<IMConfig>) {
   const confirmCancelRef = useRef<HTMLButtonElement | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const [editLockRects, setEditLockRects] = useState<GguLockRect[]>([])
-  const role = rubricaWorkflowRole()
-  const allowed = !role || role === 'RIA' || role === 'ADMIN'
+  const allowed = role === 'RIA' || role === 'ADMIN'
 
   const visibleRecords = useMemo(() => {
     return records.filter(r => tab === 'email' ? !!r.uso_email : r.firmatario === 1)
@@ -2598,8 +2617,8 @@ function UtentiWidget(props: AllWidgetProps<IMConfig>) {
 
     // ADMIN: non assegnare automaticamente area/settore né gruppi.
     // L'utente admin (owner) ha già privilegi nativi e, se serve, può essere messo manualmente nei gruppi AGOL.
-    if (ruoloCod === 'ADMIN') {
-      setForm(f => ({ ...f, ruolo_cod: 'ADMIN', area: null, settore: null, area_cod: null, settore_cod: null, gruppo: '' }))
+    if (isGlobalRole(ruoloCod)) {
+      setForm(f => ({ ...f, ruolo_cod: ruoloCod, area: null, settore: null, area_cod: null, settore_cod: null, gruppo: calcolaGruppo(ruoloCod, 0, 0) }))
       return
     }
     const aree = ruoloCod ? getAreePerRuolo(ruoloCod) : []
@@ -2922,11 +2941,12 @@ function UtentiWidget(props: AllWidgetProps<IMConfig>) {
     if (isIa && !normalizedEmail) { showMsg('Per l’Istruttore amministrativo è necessario indicare l’indirizzo e-mail.', false); return }
     if (normalizedEmail && !rubricaEmailValida(normalizedEmail)) { showMsg('Inserire un indirizzo e-mail valido per il destinatario.', false); return }
     // ADMIN: non richiede area/settore e non gestisce gruppi (ha privilegi nativi AGOL).
-    if (normalizeRuoloCod(form.ruolo_cod) !== 'ADMIN') {
+    if (!isGlobalRole(normalizeRuoloCod(form.ruolo_cod))) {
       if (!form.area)             { showMsg('Area obbligatoria', false); return }
       const settoriPrevisti = getSettoriPerRuoloArea(form.ruolo_cod, form.area)
       if (settoriPrevisti.length > 0 && !form.settore) { showMsg('Settore obbligatorio', false); return }
     }
+    const selectedRole = normalizeRuoloCod(form.ruolo_cod)
     const duplicateAssignment = utenti.find(u =>
       u.objectid !== form.objectid &&
       u.objectid !== assignmentSourceObjectId &&
@@ -2989,8 +3009,8 @@ function UtentiWidget(props: AllWidgetProps<IMConfig>) {
       const normalizedCognome = normalizePersonPart(form.cognome)
       const computedFullName = composeFullName(normalizedNome, normalizedCognome)
       const normalizedEmail = String(form.email || '').trim().toLowerCase()
-      const formSan = normalizeRuoloCod(form.ruolo_cod) === 'ADMIN'
-        ? { ...form, username: form.username.trim(), nome: normalizedNome, cognome: normalizedCognome, email: normalizedEmail, full_name: computedFullName, area: null, settore: null, ruolo_cod: 'ADMIN', area_cod: null, settore_cod: null, gruppo: '', gruppo_precedente: '' }
+      const formSan = isGlobalRole(normalizeRuoloCod(form.ruolo_cod))
+        ? { ...form, username: form.username.trim(), nome: normalizedNome, cognome: normalizedCognome, email: normalizedEmail, full_name: computedFullName, area: null, settore: null, ruolo_cod: normalizeRuoloCod(form.ruolo_cod), area_cod: null, settore_cod: null, gruppo: calcolaGruppo(form.ruolo_cod, 0, 0), gruppo_precedente: selectedRole === 'ADMIN' ? '' : form.gruppo_precedente }
         : { ...form, username: form.username.trim(), nome: normalizedNome, cognome: normalizedCognome, email: normalizedEmail, full_name: computedFullName }
 
       const token = await getAGOLToken(props.config?.clientSecret ?? '')
@@ -3056,7 +3076,7 @@ function UtentiWidget(props: AllWidgetProps<IMConfig>) {
   const isAreaAuto     = areeDisp.length === 1
   const currentRole = normalizeRuoloCod(form.ruolo_cod)
   const isSettoreFisso = !!currentRole && (
-    currentRole === 'DT' || currentRole === 'DA' || currentRole === 'ADMIN' || currentRole === 'TR' ||
+    currentRole === 'DT' || currentRole === 'DA' || isGlobalRole(currentRole) || currentRole === 'TR' ||
     (currentRole === 'RIT' || currentRole === 'RIA') ||
     (currentRole === 'IA' && form.area === 1)
   )
@@ -3443,8 +3463,8 @@ function UtentiWidget(props: AllWidgetProps<IMConfig>) {
                 </select>
               </div>
               <div className="ggu-field ggu-user-area">
-                <div className="ggu-label">Area{currentRole && currentRole !== 'ADMIN' && !isAreaAuto ? ' *' : ''}</div>
-                {currentRole === 'ADMIN'
+                <div className="ggu-label">Area{currentRole && !isGlobalRole(currentRole) && !isAreaAuto ? ' *' : ''}</div>
+                {isGlobalRole(currentRole)
                   ? <input className="ggu-input" disabled value="—" />
                   : <select className={`ggu-select${userValidationAttempted && currentRole != null && !isAreaAuto && !form.area ? ' ggu-required-missing' : ''}`} value={form.area ?? ''}
                       disabled={!currentRole || isAreaAuto}
@@ -3543,5 +3563,14 @@ export default function Widget(props: AllWidgetProps<IMConfig>) {
   }, [])
 
   const mode = String((props.config as any)?.mode || 'utenti').trim().toLowerCase()
-  return mode === 'rubrica' ? <RubricaWidget {...props} /> : <UtentiWidget {...props} />
+  const [role, setRole] = React.useState<string>(() => rubricaWorkflowRole())
+  useEffect(() => {
+    const sync = () => setRole(rubricaWorkflowRole())
+    sync()
+    window.addEventListener('gii:userLoaded', sync)
+    return () => window.removeEventListener('gii:userLoaded', sync)
+  }, [])
+  if (mode === 'rubrica') return <RubricaWidget {...props} />
+  if (role !== 'ADMIN') return <div>Funzione riservata all’amministratore.</div>
+  return <UtentiWidget {...props} />
 }
