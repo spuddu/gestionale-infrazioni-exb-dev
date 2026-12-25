@@ -14,12 +14,13 @@ import { computeReqPoint } from '../../../_shared/gii-anteprime/req-point'
 import GiiAttachmentViewer, { GII_ALLOWED_ATTACHMENT_UPLOAD_HINT, GII_ATTACHMENT_KEYWORDS, getGiiAttachmentKind, filterGiiAttachmentsForAdministrativeFascicolo, isGiiApprovedBozzaReferenceAttachment, isGiiBozzaDeterminazionePdfAttachment, isGiiLegacyBozzaDeterminazioneWordAttachment, isGiiPropostaContestazionePdfAttachment, isGiiAttoContestazionePdfAttachment, isGiiProtocolloFascicoloManifestAttachment, isGiiProtocolloAttoManifestAttachment, isGiiProtocolloFascicoloPdfAttachment, giiAttachmentKeywordValue, pickLatestGiiAttachment } from '../../../_shared/gii-anteprime/allegati/gii-attachment-viewer'
 import type { IMConfig, SummaryFieldConfig } from '../config'
 import { defaultConfig } from '../config'
-import { GiiInspectableSelect } from '../../../_shared/gii-access/inspectable-select'
+import { GiiInspectableSelect, GiiSupportLocalDraftContext } from '../../../_shared/gii-access/inspectable-select'
 import { createPortal } from 'react-dom'
 import { ensureAttivitaCorrentiJsonOnlyQueryFormat } from '../../../_shared/gii-alerts/attivita-correnti-query-format-fix'
 import { isPracticeAssignedToCurrentIa } from '../../../_shared/gii-access/ia-assignment'
 import { getGiiPracticeContextStamp, isGiiPracticeContextStampCurrent, isGiiPracticePayloadCurrent, isGiiPracticeSelectionContextCurrent, stampGiiPracticePayload } from '../../../_shared/gii-selection/practice-context'
 import { ADMINISTRATIVE_RIMANDO_TARGET_OPTIONS, buildAdministrativeRimandoNote } from '../../../_shared/gii-workflow/administrative-rimando'
+import { supportScope } from '../../../_shared/gii-access/support-draft'
 import { GII_SUP_LAYER_URL, isGiiSupLayerUrl, readGiiConsultationRole, readGiiSupportMode, readGiiSupportRole, giiLogReadUrl } from '../../../_shared/gii-access/read-only'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
 import './pagopa-test-generator'
@@ -3216,6 +3217,18 @@ type GiiPagoPaExtractedData = {
 const GII_PAYMENT_DOCUMENT_KEYWORD = 'GII_PAGAMENTO_DOCUMENTO'
 const GII_PAYMENT_LAYER_CACHE: Record<string, any> = {}
 
+function assertAmmWriteAllowed (url?: string): void {
+  if (readGiiConsultationRole((window as any).__giiUserRole) || isGiiSupLayerUrl(url) ||
+      String(url || '').replace(/\/+$/, '').toLowerCase() === GII_VIEW_PAGAMENTI_URL.toLowerCase()) {
+    throw new Error('Nessuna scrittura consentita in consultazione.')
+  }
+}
+
+async function applyAmmEdits (layer: any, edits: any, options?: any): Promise<any> {
+  assertAmmWriteAllowed(layer?.url)
+  return options === undefined ? layer.applyEdits(edits) : layer.applyEdits(edits, options)
+}
+
 function giiPaymentLayerUrl (editable: boolean): string {
   return editable ? GII_VIEW_EDIT_PAGAMENTI_URL : GII_VIEW_PAGAMENTI_URL
 }
@@ -3302,7 +3315,7 @@ function throwPaymentEditFailure (result: any, actionLabel: string): void {
 async function addGiiPaymentPositions (attributesList: Array<Record<string, any>>): Promise<void> {
   if (!attributesList.length) return
   const layer = await getGiiPaymentLayer(true)
-  const result = await layer.applyEdits({ addFeatures: attributesList.map(attributes => ({ attributes })) })
+  const result = await applyAmmEdits(layer, { addFeatures: attributesList.map(attributes => ({ attributes })) })
   throwPaymentEditFailure(result, 'Creazione delle posizioni di pagamento non riuscita')
 }
 
@@ -3310,7 +3323,7 @@ async function updateGiiPaymentPosition (objectId: number, attrs: Record<string,
   if (!objectId) return
   const layer = await getGiiPaymentLayer(true)
   const oidField = String(layer?.objectIdField || 'OBJECTID')
-  const result = await layer.applyEdits({ updateFeatures: [{ attributes: { ...attrs, [oidField]: objectId } }] })
+  const result = await applyAmmEdits(layer, { updateFeatures: [{ attributes: { ...attrs, [oidField]: objectId } }] })
   throwPaymentEditFailure(result, 'Aggiornamento della posizione di pagamento non riuscito')
 }
 
@@ -3327,7 +3340,7 @@ async function replaceGiiPaymentPositions (positions: GiiPaymentPosition[], attr
   // FeatureLayer.applyEdits richiede Graphic reali per deleteFeatures. Passare
   // semplici oggetti { objectId } può generare internamente "getAttribute is not a function".
   const deleteFeatures = await giiPaymentDeleteGraphics(layer, positions.map(row => row.objectId))
-  const result = await layer.applyEdits({
+  const result = await applyAmmEdits(layer, {
     deleteFeatures,
     addFeatures: attributesList.map(attributes => ({ attributes }))
   }, { rollbackOnFailureEnabled: true })
@@ -3768,7 +3781,50 @@ function attachmentRawUrl (att: AmmAttachmentInfo, oid: number, layerUrl: string
   return `${layerUrl}/${Number(oid)}/attachments/${Number(att.id)}`
 }
 
+// Local attachment overlay for the query-only SUP layer. No REST mutation is
+// used, including for accounts that also have operational group membership.
+type SupportAttachmentOverlay = { scope: string; nextId: number; rows: Map<string, Map<number, AmmAttachmentInfo | null>>; urls: Set<string> }
+let supportAmmOverlay: SupportAttachmentOverlay | null = null
+function clearAmmSupportAttachments (): void {
+  if (supportAmmOverlay) for (const url of supportAmmOverlay.urls) { try { URL.revokeObjectURL(url) } catch {} }
+  supportAmmOverlay = null
+}
+function getAmmSupportOverlay (): SupportAttachmentOverlay | null {
+  const scope = supportScope()
+  if (supportAmmOverlay?.scope !== scope) clearAmmSupportAttachments()
+  if (!scope) return null
+  if (!supportAmmOverlay) supportAmmOverlay = { scope, nextId: 2000000000, rows: new Map(), urls: new Set() }
+  return supportAmmOverlay
+}
+function supportAttachmentRows (url: string, oid: number): Map<number, AmmAttachmentInfo | null> {
+  const overlay = getAmmSupportOverlay()
+  if (!overlay || !isGiiSupLayerUrl(url)) throw new Error('Allegati di simulazione non disponibili.')
+  const key = String(oid)
+  if (!overlay.rows.has(key)) overlay.rows.set(key, new Map())
+  return overlay.rows.get(key)!
+}
+function putSupportAttachment (url: string, oid: number, file: File, id?: number, keywords?: string): number {
+  const rows = supportAttachmentRows(url, oid)
+  const overlay = getAmmSupportOverlay()!
+  const nextId = id || overlay.nextId++
+  const blobUrl = URL.createObjectURL(file)
+  overlay.urls.add(blobUrl)
+  rows.set(nextId, { id: nextId, name: file.name, size: file.size, contentType: file.type, url: blobUrl, keywords: keywords || rows.get(nextId)?.keywords, created: Date.now() })
+  return nextId
+}
 async function queryAmmAttachments (layer: any, oid: number, layerUrl: string): Promise<AmmAttachmentInfo[]> {
+  const scope = supportScope()
+  const real = await queryAmmAttachmentsServer(layer, oid, layerUrl)
+  if (!scope || scope !== supportScope() || !isGiiSupLayerUrl(layerUrl)) return real
+  const rows = new Map<number, AmmAttachmentInfo>(real.map(att => [Number(att.id), att]))
+  for (const [id, att] of supportAttachmentRows(layerUrl, oid)) {
+    if (att) rows.set(id, att)
+    else rows.delete(id)
+  }
+  return [...rows.values()]
+}
+
+async function queryAmmAttachmentsServer (layer: any, oid: number, layerUrl: string): Promise<AmmAttachmentInfo[]> {
   if (!oid) return []
 
   const oidField = String(layer?.objectIdField || 'OBJECTID')
@@ -3826,6 +3882,8 @@ async function queryAmmAttachments (layer: any, oid: number, layerUrl: string): 
 
 async function addAmmAttachments (layer: any, oid: number, files: File[], layerUrl: string, keywords?: string): Promise<number[]> {
   if (!oid || !Array.isArray(files) || files.length === 0) return []
+  if (readGiiConsultationRole((window as any).__giiUserRole) === 'SUP') return files.map(file => putSupportAttachment(layerUrl, oid, file, undefined, keywords))
+  assertAmmWriteAllowed(layerUrl)
   if (!layerUrl) throw new Error('Allegati non disponibili.')
 
   const addedIds: number[] = []
@@ -3836,6 +3894,7 @@ async function addAmmAttachments (layer: any, oid: number, files: File[], layerU
     fd.append('f', 'json')
     if (keywords) fd.append('keywords', keywords)
     if (token) fd.append('token', token)
+    assertAmmWriteAllowed(layerUrl)
     const resp = await fetch(`${layerUrl}/${Number(oid)}/addAttachment`, { method: 'POST', body: fd })
     const json: any = await resp.json().catch(() => ({}))
     const addRes = json?.addAttachmentResult || json
@@ -3850,6 +3909,8 @@ async function addAmmAttachments (layer: any, oid: number, files: File[], layerU
 
 async function deleteAmmAttachment (layer: any, oid: number, attachmentId: number, layerUrl: string): Promise<void> {
   if (!oid || !attachmentId) return
+  if (readGiiConsultationRole((window as any).__giiUserRole) === 'SUP') { supportAttachmentRows(layerUrl, oid).set(Number(attachmentId), null); return }
+  assertAmmWriteAllowed(layerUrl)
   if (!layerUrl) throw new Error('Allegati non disponibili.')
 
   const token = await getEsriTokenForUrl(layerUrl)
@@ -3857,6 +3918,7 @@ async function deleteAmmAttachment (layer: any, oid: number, attachmentId: numbe
   fd.append('f', 'json')
   fd.append('attachmentIds', String(attachmentId))
   if (token) fd.append('token', token)
+  assertAmmWriteAllowed(layerUrl)
   const resp = await fetch(`${layerUrl}/${Number(oid)}/deleteAttachments`, { method: 'POST', body: fd })
   const json: any = await resp.json().catch(() => ({}))
   const result = Array.isArray(json?.deleteAttachmentResults) ? json.deleteAttachmentResults[0] : null
@@ -3874,6 +3936,8 @@ async function updateAmmAttachmentFile (
   layerUrl: string
 ): Promise<void> {
   if (!oid || !attachmentId || !file) throw new Error('Allegato non disponibile per la sostituzione.')
+  if (readGiiConsultationRole((window as any).__giiUserRole) === 'SUP') { putSupportAttachment(layerUrl, oid, file, attachmentId); return }
+  assertAmmWriteAllowed(layerUrl)
   if (!layerUrl) throw new Error('Allegati non disponibili.')
 
   const token = await getEsriTokenForUrl(layerUrl)
@@ -3882,6 +3946,7 @@ async function updateAmmAttachmentFile (
   fd.append('attachment', file)
   fd.append('f', 'json')
   if (token) fd.append('token', token)
+  assertAmmWriteAllowed(layerUrl)
   const resp = await fetch(`${layerUrl}/${Number(oid)}/updateAttachment`, { method: 'POST', body: fd, cache: 'no-store' })
   const json: any = await resp.json().catch(() => ({}))
   const result = json?.updateAttachmentResult || json
@@ -4343,6 +4408,8 @@ async function openAmmAttachmentInNewTab (att: AmmAttachmentInfo, oid: number, l
 
 async function updateAmmAttachment (oid: number, attachmentId: number, file: File, layerUrl: string): Promise<void> {
   if (!oid || !attachmentId || !file) return
+  if (readGiiConsultationRole((window as any).__giiUserRole) === 'SUP') { putSupportAttachment(layerUrl, oid, file, attachmentId); return }
+  assertAmmWriteAllowed(layerUrl)
   if (!layerUrl) throw new Error('Allegati non disponibili.')
   const fd = new FormData()
   fd.append('f', 'json')
@@ -4350,6 +4417,7 @@ async function updateAmmAttachment (oid: number, attachmentId: number, file: Fil
   if (token) fd.append('token', token)
   fd.append('attachmentId', String(Number(attachmentId)))
   fd.append('attachment', file)
+  assertAmmWriteAllowed(layerUrl)
   const resp = await fetch(`${layerUrl}/${Number(oid)}/updateAttachment`, { method: 'POST', body: fd })
   const json = await resp.json().catch((_err: unknown): null => null)
   if (!resp.ok || json?.error) throw new Error(json?.error?.message || `Sostituzione allegato fallita (HTTP ${resp.status}).`)
@@ -10193,7 +10261,12 @@ function GiiPaymentDocumentsPanel (props: {
   const data = props.data || {}
   const role = String(props.role || '').trim().toUpperCase()
   const editableAccess = !readGiiConsultationRole((window as any).__giiUserRole) && (role === 'IA' || role === 'ADMIN')
-  const canMutate = !!props.canEdit && editableAccess && !props.disabled
+  const paymentSimulation = readGiiSupportRole((window as any).__giiUserRole) === 'IA'
+  const paymentSimulationScope = paymentSimulation ? supportScope() : ''
+  const canMutate = !!props.canEdit && (editableAccess || !!paymentSimulationScope) && !props.disabled
+  const paymentLocalId = React.useRef(1900000000)
+  const paymentBlobUrls = React.useRef<string[]>([])
+  React.useEffect(() => () => { for (const url of paymentBlobUrls.current) { try { URL.revokeObjectURL(url) } catch {} }; paymentBlobUrls.current = [] }, [paymentSimulationScope, String(pickAttrCI(data, ['GlobalID', 'globalid']) || '')])
   const practiceGlobalId = String(pickAttrCI(data, ['GlobalID', 'globalid']) || '').trim()
   const practiceMode = getPaymentMode(data, props.fields)
   const total = Math.max(0, parseNumberInput(pickAttrCI(data, ['pagamento_importo_totale'])) || 0)
@@ -10304,6 +10377,18 @@ function GiiPaymentDocumentsPanel (props: {
     try {
       const profile = readUserProfile()
       const rows = buildGiiPaymentPlanAttributes(practiceGlobalId, practiceMode, total, n, profile.username)
+      if (paymentSimulation) {
+        if (paymentSimulationScope !== supportScope()) return
+        const localRows: GiiPaymentPosition[] = rows.map(attributes => ({ objectId: paymentLocalId.current++, globalId: '', attributes: { ...attributes }, attachments: [] }))
+        setPositions(localRows)
+        buildDrafts(localRows)
+        setRateInput(String(n))
+        publishState(localRows)
+        syncPracticeSummary(localRows)
+        props.onPendingDirtyChange?.(true)
+        setInfo('Piano predisposto in simulazione.')
+        return
+      }
       if (positions.length) await replaceGiiPaymentPositions(positions, rows)
       else await addGiiPaymentPositions(rows)
       rateTouchedRef.current = false
@@ -10323,7 +10408,7 @@ function GiiPaymentDocumentsPanel (props: {
       setBusy(false)
       setConfirmPlanRateCount(null)
     }
-  }, [busy, canMutate, positions, practiceGlobalId, practiceMode, reload, syncPracticeSummary, total])
+  }, [busy, canMutate, positions, practiceGlobalId, practiceMode, reload, syncPracticeSummary, total, paymentSimulation, paymentSimulationScope, buildDrafts, publishState, props.onPendingDirtyChange])
 
   const applyPlan = React.useCallback(async () => {
     if (!practiceGlobalId || !canMutate || busy) return
@@ -10374,6 +10459,17 @@ function GiiPaymentDocumentsPanel (props: {
         aggiornato_da: profile.username || null
       }
       if (!(Number(attrs.importo_dovuto) > 0)) throw new Error(`${giiPaymentPositionLabel(row.attributes)}: indicare un importo dovuto maggiore di zero.`)
+      if (paymentSimulation) {
+        if (paymentSimulationScope !== supportScope()) return
+        const localRows = positions.map(item => item.objectId === row.objectId ? { ...item, attributes: { ...item.attributes, ...attrs } } : item)
+        setPositions(localRows)
+        buildDrafts(localRows)
+        publishState(localRows)
+        syncPracticeSummary(localRows)
+        props.onPendingDirtyChange?.(true)
+        setInfo('Posizione aggiornata in simulazione.')
+        return
+      }
       await updateGiiPaymentPosition(row.objectId, attrs)
       const updated = await reload()
       syncPracticeSummary(updated)
@@ -10384,9 +10480,10 @@ function GiiPaymentDocumentsPanel (props: {
     } finally {
       setBusy(false)
     }
-  }, [busy, canMutate, drafts, practiceGlobalId, reload, syncPracticeSummary])
+  }, [busy, canMutate, drafts, practiceGlobalId, reload, syncPracticeSummary, positions, paymentSimulation, paymentSimulationScope, buildDrafts, publishState, props.onPendingDirtyChange])
 
   const executePagoPaBatch = React.useCallback(async (plan: GiiPagoPaBatchPlanItem[], options?: { throwOnError?: boolean }) => {
+    if (paymentSimulation || readGiiConsultationRole((window as any).__giiUserRole)) return
     if (!plan.length || !practiceGlobalId || !canMutate || busy) return
     setBusy(true)
     setError(null)
@@ -10396,7 +10493,7 @@ function GiiPaymentDocumentsPanel (props: {
     let newObjectIds: number[] = []
     try {
       const temporaryAttrs = plan.map(item => ({ ...item.attributes, stato_pagamento: 'ANNULLATO' }))
-      const addResult = await layer.applyEdits({ addFeatures: temporaryAttrs.map(attributes => ({ attributes })) }, { rollbackOnFailureEnabled: true })
+      const addResult = await applyAmmEdits(layer, { addFeatures: temporaryAttrs.map(attributes => ({ attributes })) }, { rollbackOnFailureEnabled: true })
       throwPaymentEditFailure(addResult, 'Creazione delle posizioni pagoPA non riuscita')
       const addRows = Array.isArray(addResult?.addFeatureResults) ? addResult.addFeatureResults : (Array.isArray(addResult?.addResults) ? addResult.addResults : [])
       newObjectIds = addRows.map((row: any) => Number(row?.objectId)).filter((oid: number) => Number.isFinite(oid) && oid > 0)
@@ -10410,7 +10507,7 @@ function GiiPaymentDocumentsPanel (props: {
       }
 
       const oldDeleteFeatures = await giiPaymentDeleteGraphics(layer, positions.map(row => row.objectId))
-      const finalResult = await layer.applyEdits({
+      const finalResult = await applyAmmEdits(layer, {
         updateFeatures: newObjectIds.map(oid => ({ attributes: { [oidField]: oid, stato_pagamento: 'DA_PAGARE', aggiornato_il: Date.now(), aggiornato_da: readUserProfile().username || null } })),
         deleteFeatures: oldDeleteFeatures
       }, { rollbackOnFailureEnabled: true })
@@ -10429,7 +10526,7 @@ function GiiPaymentDocumentsPanel (props: {
       if (newObjectIds.length) {
         try {
           const cleanupGraphics = await giiPaymentDeleteGraphics(layer, newObjectIds)
-          await layer.applyEdits({ deleteFeatures: cleanupGraphics }, { rollbackOnFailureEnabled: true })
+          await applyAmmEdits(layer, { deleteFeatures: cleanupGraphics }, { rollbackOnFailureEnabled: true })
         } catch {}
       }
       setError(e?.message || String(e))
@@ -10461,6 +10558,7 @@ function GiiPaymentDocumentsPanel (props: {
   }, [props.onPendingDirtyChange, publishState, syncPracticeSummary])
 
   const resetPendingPagoPaChanges = React.useCallback(() => {
+    if (paymentSimulation) void reload()
     setPendingPagoPaBatch(null)
     setStagedPagoPaBatch(null)
     setInfo(null)
@@ -10468,7 +10566,7 @@ function GiiPaymentDocumentsPanel (props: {
     setInputKey(k => k + 1)
     props.onPendingDirtyChange?.(false)
     publishState(positions)
-  }, [positions, props.onPendingDirtyChange, publishState])
+  }, [positions, props.onPendingDirtyChange, publishState, paymentSimulation, reload])
 
   const commitPendingPagoPaChanges = React.useCallback(async () => {
     const plan = stagedPagoPaBatch
@@ -10549,6 +10647,19 @@ function GiiPaymentDocumentsPanel (props: {
       const draft = drafts[row.objectId] || row.attributes || {}
       const mode = String(pickAttrCI(draft, ['modalita_pagamento']) || '').trim().toUpperCase()
       if (!mode) throw new Error(`${giiPaymentPositionLabel(row.attributes)}: indicare prima la modalità di pagamento.`)
+      if (paymentSimulation) {
+        if (paymentSimulationScope !== supportScope()) return
+        const url = URL.createObjectURL(file)
+        paymentBlobUrls.current.push(url)
+        const att: AmmAttachmentInfo = { id: paymentLocalId.current++, name: file.name, size: file.size, url, contentType: file.type, keywords: giiPaymentDocumentKeywords(row, mode) }
+        const localRows = positions.map(item => item.objectId === row.objectId ? { ...item, attachments: [att] } : item)
+        setPositions(localRows)
+        syncPracticeSummary(localRows)
+        publishState(localRows)
+        props.onPendingDirtyChange?.(true)
+        setInfo('Documento acquisito nella sola simulazione.')
+        return
+      }
       const layer = await getGiiPaymentLayer(true)
       const before = await queryAmmAttachments(layer, row.objectId, GII_VIEW_EDIT_PAGAMENTI_URL)
       const ids = await addAmmAttachments(layer, row.objectId, [file], GII_VIEW_EDIT_PAGAMENTI_URL, giiPaymentDocumentKeywords(row, mode))
@@ -10570,7 +10681,7 @@ function GiiPaymentDocumentsPanel (props: {
     } finally {
       setBusy(false)
     }
-  }, [busy, canMutate, drafts, practiceGlobalId, reload, syncPracticeSummary])
+  }, [busy, canMutate, drafts, practiceGlobalId, reload, syncPracticeSummary, positions, paymentSimulation, paymentSimulationScope, buildDrafts, publishState, props.onPendingDirtyChange])
 
   const confirmDeletePositionDocument = React.useCallback(async () => {
     const target = deleteDocumentTarget
@@ -10579,6 +10690,16 @@ function GiiPaymentDocumentsPanel (props: {
     setError(null)
     setInfo(null)
     try {
+      if (paymentSimulation) {
+        if (paymentSimulationScope !== supportScope()) return
+        const localRows = positions.map(item => item.objectId === target.row.objectId ? { ...item, attachments: item.attachments.filter(att => att.id !== target.att.id) } : item)
+        setPositions(localRows)
+        syncPracticeSummary(localRows)
+        publishState(localRows)
+        props.onPendingDirtyChange?.(true)
+        setInfo('Documento eliminato nella sola simulazione.')
+        return
+      }
       const layer = await getGiiPaymentLayer(true)
       await deleteAmmAttachment(layer, target.row.objectId, Number(target.att.id), GII_VIEW_EDIT_PAGAMENTI_URL)
 
@@ -10617,7 +10738,7 @@ function GiiPaymentDocumentsPanel (props: {
       setBusy(false)
       setDeleteDocumentTarget(null)
     }
-  }, [busy, canMutate, deleteDocumentTarget, practiceGlobalId, practiceMode, reload, syncPracticeSummary])
+  }, [busy, canMutate, deleteDocumentTarget, practiceGlobalId, practiceMode, reload, syncPracticeSummary, positions, paymentSimulation, paymentSimulationScope, publishState, props.onPendingDirtyChange])
 
   const deletePositionDocument = React.useCallback((row: GiiPaymentPosition, att: AmmAttachmentInfo) => {
     if (!row?.objectId || !att?.id || !canMutate || busy) return
@@ -13535,6 +13656,7 @@ function encodeMimeHeader (value: any): string {
 }
 
 async function downloadEmailDraftWithAttachments (opts: { from: string, to: string, cc?: string[], subject: string, body: string, attachments: EmailDraftAttachment[], fileName: string }): Promise<void> {
+  if (readGiiConsultationRole((window as any).__giiUserRole)) return
   const from = sanitizeEmailHeaderText(opts.from)
   const to = sanitizeEmailHeaderText(opts.to)
   const subject = sanitizeEmailHeaderText(opts.subject)
@@ -14849,6 +14971,19 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   const [verificationActionBarTarget, setVerificationActionBarTarget] = React.useState<HTMLDivElement | null>(null)
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const [pageVisible, setPageVisible] = React.useState(false)
+  React.useEffect(() => {
+    if (!supportMode) return
+    const store = getAppStore()
+    let previous = String(store?.getState()?.appRuntimeInfo?.currentPageId || '')
+    const reset = () => { clearAmmSupportAttachments() }
+    const unsubscribe = store?.subscribe?.(() => {
+      const next = String(store?.getState()?.appRuntimeInfo?.currentPageId || '')
+      if (previous === 'page_55' && next !== previous) reset()
+      previous = next
+    })
+    window.addEventListener('gii-practice-context-reset', reset)
+    return () => { unsubscribe?.(); window.removeEventListener('gii-practice-context-reset', reset); reset() }
+  }, [supportMode])
 
   React.useEffect(() => {
     const check = () => {
@@ -15121,13 +15256,20 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     // vale solo per la pratica per cui è stata generata.
     setPersistentAnteprimaOid(prev => prev != null && prev !== currentOid ? null : prev)
   }, [activeAmmSection, oid])
+  React.useEffect(() => {
+    if (supportMode && !pageVisible) {
+      setDraft({ ...(data || {}) })
+      setInitialDraft({ ...(data || {}) })
+      setPendingAmmAttachmentRotations({})
+    }
+  }, [supportMode, pageVisible, data])
   const roleAllowed = supportMode || isAllowedAdminRole(profile.role)
   const title = buildPracticeTitle(cfg, data || {}, oid)
   const titleParts = buildPracticeTitleParts(data || {}, oid)
   const headerTitleParts = titleParts
   const showHeaderProcedureNote = activeAmmSection !== 'anteprima'
   const hasDsForSave = !!configuredDs
-  const roleCanEditData = !supportMode && ['IA', 'ADMIN'].includes(currentRole)
+  const roleCanEditData = supportMode ? presentationRole === 'IA' : ['IA', 'ADMIN'].includes(currentRole)
   const draftOid = pickOidFromData(draft || {}, active?.idFieldName || 'OBJECTID')
   const draftBelongsToSelection = oid != null && draftOid != null && Number(draftOid) === Number(oid)
   const editStateData = draftBelongsToSelection && Object.keys(draft || {}).length ? draft : (data || {})
@@ -15143,14 +15285,14 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   // "Prendi in carico", che riporta stato_IA a 2.
   const dataEditBlockedByWorkflow = currentRole === 'IA' && !iaIsCurrentOperativeAssignee
   const dataEditBlockedByOtherUser = roleCanEditData && assignedToOtherUser
-  const readOnlyBannerBaseMessage = supportMode ? 'Supporto amministrativo — istruttoria in sola lettura.' : dataEditBlockedByRole
+  const readOnlyBannerBaseMessage = supportMode ? 'Supporto amministrativo — simulazione locale, nessuna modifica sarà registrata.' : dataEditBlockedByRole
     ? 'Modifica dati non consentita per il tuo ruolo.'
     : (dataEditBlockedByOtherUser
         ? 'Modifica dati non abilitata. La pratica risulta in carico presso un altro utente.'
         : (dataEditBlockedByWorkflow ? 'Modifica dati non abilitata. La pratica non è attualmente in carico all’Istruttore amministrativo.' : ''))
   const dataEditBlocked = dataEditBlockedByOtherUser || dataEditBlockedByWorkflow
   const showContextualSectionInfo = roleAllowed && roleCanEditData && !dataEditBlockedByRole && !dataEditBlocked
-  const canEdit = !supportMode && roleAllowed && roleCanEditData && hasDsForSave && !dataEditBlocked
+  const canEdit = supportMode ? hasSelection && presentationRole === 'IA' && isGiiSupLayerUrl(active?.layerUrl) : roleAllowed && roleCanEditData && hasDsForSave && !dataEditBlocked
   const canRepairAdoptedDetermination = !supportMode && roleAllowed && roleCanEditData && hasDsForSave
   const adoptedDeterminationRepairRef = React.useRef('')
   React.useEffect(() => {
@@ -15176,7 +15318,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         const stateField = realFieldName(fields, 'determinazione_stato')
         if (!stateField) return
         const updateAttrs = filterAttrsForLayer({ [idName]: Number(oid), [stateField]: 'ADOTTATA' }, fields)
-        const result = await layer.applyEdits({ updateFeatures: [{ attributes: updateAttrs }] })
+        const result = await applyAmmEdits(layer, { updateFeatures: [{ attributes: updateAttrs }] })
         const upd = result?.updateFeatureResults?.[0] || result?.updateResults?.[0] || null
         if (cancelled || upd?.error) return
         setDraft(prev => ({ ...(prev || {}), [stateField]: 'ADOTTATA' }))
@@ -15201,14 +15343,15 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         return
       }
       const f = await readLayerFields(ds)
-      if (!cancelled) setLayerFields(f)
+      if (!cancelled) setLayerFields(supportMode ? f.map(field => ({ ...field, editable: !/oid|globalid|geometry/i.test(field.type || '') })) : f)
     }
     load()
     return () => { cancelled = true }
-  }, [active?.ds, active?.layerUrl])
+  }, [active?.ds, active?.layerUrl, supportMode])
 
   React.useEffect(() => {
     const base = data || {}
+    if (supportMode) clearAmmSupportAttachments()
     const requestedSection = getRequestedAmmSection()
     const nextSection = requestedSection || AMM_DEFAULT_SECTION
     setDraft({ ...base })
@@ -15262,7 +15405,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     if (!supportMode) return { ...(draft || data || {}), ...automaticValues }
     // Read the verified server row as the source of truth. Display calculated
     // values for consultation without fabricating a new operator or timestamp.
-    const base = { ...(data || {}) }
+    const base = { ...(data || {}), ...(draft || {}) }
     if (!hasSelection || sanzioniConsultive.loading || sanzioniConsultive.error || !sanzioniConsultive.groups.length) return base
     const calculated = buildAutomaticSanzioneCalculation(sanzioniConsultive.groups || [], base, layerFields, profile, base)
     const automaticAtto = buildAutomaticAttoAmministrativo({ ...base, ...calculated })
@@ -15317,9 +15460,9 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [readOnlyBannerMessage, showReadOnlyBanner, clearReadOnlyBannerTimers])
 
   const onFieldChange = React.useCallback((name: string, value: any) => {
-    if (supportMode) return
+    if (supportMode && (presentationRole !== 'IA' || !supportScope())) return
     setDraft(prev => ({ ...(prev || {}), [name]: value }))
-  }, [supportMode])
+  }, [supportMode, presentationRole])
 
   const pendingAttrs = React.useMemo(() => changedAttrs(layerFields, initialDraft, draft), [layerFields, initialDraft, draft])
   const generalIsDirty = Object.keys(pendingAttrs).length > 0
@@ -15327,7 +15470,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     !sameDraftValue(pickAttrCI(initialDraft, ['determinazione_numero']), pickAttrCI(draft, ['determinazione_numero']), 'determinazione_numero') ||
     !sameDraftValue(pickAttrCI(initialDraft, ['determinazione_data']), pickAttrCI(draft, ['determinazione_data']), 'determinazione_data')
   const hasPendingAmmAttachmentRotations = Object.values(pendingAmmAttachmentRotations).some(value => (((Math.round(Number(value || 0) / 90) * 90) % 360 + 360) % 360) !== 0)
-  const isDirty = !supportMode && (generalIsDirty || determinationIsDirty || hasPendingAmmAttachmentRotations || paymentPendingDirty)
+  const isDirty = (generalIsDirty || determinationIsDirty || hasPendingAmmAttachmentRotations || paymentPendingDirty)
 
   const logLayerRef = React.useRef<any | null>(null)
   const attivitaLayerRef = React.useRef<any | null>(null)
@@ -15482,7 +15625,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         riepilogo_ciclo: ''
       }, (logLayer.fields || []).map((f: any) => ({ name: String(f.name), type: String(f.type || ''), alias: String(f.alias || f.name), domain: f.domain || null, editable: f.editable !== false })))
       try {
-        const addRes = await logLayer.applyEdits({ addFeatures: [{ attributes: addAttrs }] })
+        const addRes = await applyAmmEdits(logLayer, { addFeatures: [{ attributes: addAttrs }] })
         const add = addRes?.addFeatureResults?.[0] || addRes?.addResults?.[0] || null
         if (add?.error) throw new Error(add.error.message || JSON.stringify(add.error))
       } catch (e) {
@@ -15510,7 +15653,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       valori_dopo_json: num > 0 ? JSON.stringify(merged.newMap) : ''
     }, logFields)
     try {
-      const updRes = await logLayer.applyEdits({ updateFeatures: [{ attributes: updAttrs }] })
+      const updRes = await applyAmmEdits(logLayer, { updateFeatures: [{ attributes: updAttrs }] })
       const upd = updRes?.updateFeatureResults?.[0] || updRes?.updateResults?.[0] || null
       if (upd?.error) throw new Error(upd.error.message || JSON.stringify(upd.error))
       try { window.dispatchEvent(new CustomEvent('gii-log-eventi-cicli-changed', { detail: { source: 'gii-editing-amm', oid, role: roleForLog, ts: Date.now() } })) } catch {}
@@ -15607,10 +15750,10 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
           ...baseAttrs,
           [String(logLayer.objectIdField || 'OBJECTID')]: getLogObjectIdValue(existingAttrs, logLayer)
         }
-        res = await logLayer.applyEdits({ updateFeatures: [{ attributes: updateAttrs }] })
+        res = await applyAmmEdits(logLayer, { updateFeatures: [{ attributes: updateAttrs }] })
         editResult = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
       } else {
-        res = await logLayer.applyEdits({ addFeatures: [{ attributes: baseAttrs }] })
+        res = await applyAmmEdits(logLayer, { addFeatures: [{ attributes: baseAttrs }] })
         editResult = res?.addFeatureResults?.[0] || res?.addResults?.[0] || null
       }
       if (editResult?.error) throw new Error(editResult.error.message || JSON.stringify(editResult.error))
@@ -15696,7 +15839,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
           valori_prima_json: mergedNum > 0 ? JSON.stringify(merged.oldMap) : '',
           valori_dopo_json: mergedNum > 0 ? JSON.stringify(merged.newMap) : ''
         }, logFields)
-        const res = await logLayer.applyEdits({ updateFeatures: [{ attributes: updateAttrs }] })
+        const res = await applyAmmEdits(logLayer, { updateFeatures: [{ attributes: updateAttrs }] })
         const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
         if (upd?.error) throw new Error(upd.error.message || JSON.stringify(upd.error))
       } else {
@@ -15707,7 +15850,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
           dt_apertura: Number(pickAttrCI(nextAttrs, ['dt_presa_in_carico_IA', 'dt_stato_IA'])) || now,
           session_id: `ia-bozza-${now}-${Math.random().toString(36).slice(2, 8)}`
         }, logFields)
-        const res = await logLayer.applyEdits({ addFeatures: [{ attributes: addAttrs }] })
+        const res = await applyAmmEdits(logLayer, { addFeatures: [{ attributes: addAttrs }] })
         const add = res?.addFeatureResults?.[0] || res?.addResults?.[0] || null
         if (add?.error) throw new Error(add.error.message || JSON.stringify(add.error))
       }
@@ -15791,7 +15934,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
           valori_prima_json: mergedNum > 0 ? JSON.stringify(merged.oldMap) : '',
           valori_dopo_json: mergedNum > 0 ? JSON.stringify(merged.newMap) : ''
         }, logFields)
-        const res = await logLayer.applyEdits({ updateFeatures: [{ attributes: updateAttrs }] })
+        const res = await applyAmmEdits(logLayer, { updateFeatures: [{ attributes: updateAttrs }] })
         const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
         if (upd?.error) throw new Error(upd.error.message || JSON.stringify(upd.error))
       } else {
@@ -15802,7 +15945,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
           dt_apertura: Number(pickAttrCI(prevAttrs, ['dt_presa_in_carico_IA', 'dt_stato_IA'])) || now,
           session_id: `ia-atto-${now}-${Math.random().toString(36).slice(2, 8)}`
         }, logFields)
-        const res = await logLayer.applyEdits({ addFeatures: [{ attributes: addAttrs }] })
+        const res = await applyAmmEdits(logLayer, { addFeatures: [{ attributes: addAttrs }] })
         const add = res?.addFeatureResults?.[0] || res?.addResults?.[0] || null
         if (add?.error) throw new Error(add.error.message || JSON.stringify(add.error))
       }
@@ -15849,7 +15992,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         .map((f: any) => pickAttrCI(f?.attributes || {}, [oidField, 'OBJECTID', 'ObjectID', 'ObjectId', 'objectId', 'objectid']))
         .filter((v: any) => v != null)
         .map((objectId: any) => ({ objectId }))
-      if (deletes.length) await layer.applyEdits({ deleteFeatures: deletes })
+      if (deletes.length) await applyAmmEdits(layer, { deleteFeatures: deletes })
     } catch (e) {
       console.warn('[GII_ATTIVITA_CORRENTI] Errore eliminazione attività corrente amministrativa:', e)
     }
@@ -15914,9 +16057,9 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       }
       if (existingOid != null) {
         const oidField = String(layer.objectIdField || 'OBJECTID')
-        await layer.applyEdits({ updateFeatures: [{ attributes: { ...cleanAttrs, [oidField]: existingOid } }] })
+        await applyAmmEdits(layer, { updateFeatures: [{ attributes: { ...cleanAttrs, [oidField]: existingOid } }] })
       } else {
-        await layer.applyEdits({ addFeatures: [{ attributes: cleanAttrs }] })
+        await applyAmmEdits(layer, { addFeatures: [{ attributes: cleanAttrs }] })
       }
       try { window.dispatchEvent(new CustomEvent('gii-alerts-refresh', { detail: { source: 'gii-editing-amm-non-conformita-rimando-ria', key, oid, ts: now } })) } catch {}
     } catch (e) {
@@ -15987,9 +16130,9 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       }
       if (existingOid != null) {
         const oidField = String(layer.objectIdField || 'OBJECTID')
-        await layer.applyEdits({ updateFeatures: [{ attributes: { ...cleanAttrs, [oidField]: existingOid } }] })
+        await applyAmmEdits(layer, { updateFeatures: [{ attributes: { ...cleanAttrs, [oidField]: existingOid } }] })
       } else {
-        await layer.applyEdits({ addFeatures: [{ attributes: cleanAttrs }] })
+        await applyAmmEdits(layer, { addFeatures: [{ attributes: cleanAttrs }] })
       }
       try { window.dispatchEvent(new CustomEvent('gii-alerts-refresh', { detail: { source: 'gii-editing-amm-bozza-ria', key, oid, ts: now } })) } catch {}
     } catch (e) {
@@ -16060,9 +16203,9 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       }
       if (existingOid != null) {
         const oidField = String(layer.objectIdField || 'OBJECTID')
-        await layer.applyEdits({ updateFeatures: [{ attributes: { ...cleanAttrs, [oidField]: existingOid } }] })
+        await applyAmmEdits(layer, { updateFeatures: [{ attributes: { ...cleanAttrs, [oidField]: existingOid } }] })
       } else {
-        await layer.applyEdits({ addFeatures: [{ attributes: cleanAttrs }] })
+        await applyAmmEdits(layer, { addFeatures: [{ attributes: cleanAttrs }] })
       }
       try { window.dispatchEvent(new CustomEvent('gii-alerts-refresh', { detail: { source: 'gii-editing-amm-atto-ria', key, oid, ts: now } })) } catch {}
     } catch (e) {
@@ -16070,7 +16213,20 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     }
   }, [data, deleteCurrentAmmActivitiesForRole, getAttivitaLayer, oid, profile.fullName, profile.username])
 
+  const simulationOriginScope = supportMode ? supportScope() : ''
+  const finishAmmSimulation = (attrs: Record<string, any> = {}, text = 'Operazione confermata in simulazione. Nessuna modifica registrata.') => {
+    if (!supportMode || !simulationOriginScope || simulationOriginScope !== supportScope()) return
+    setDraft(prev => ({ ...(prev || {}), ...attrs }))
+    setLiveRefreshVersion(v => v + 1)
+    setDialog({ kind: 'ok', title: 'Simulazione', text })
+  }
+
   const handleApponiAttestazioneIa = React.useCallback(async (noteInput: string) => {
+    if (supportMode) {
+      if (!canEdit || isDeterminazioneAdottata(viewData)) return
+      finishAmmSimulation({ esito_IA: 2, dt_esito_IA: Date.now(), note_IA: null, determinazione_stato: 'BOZZA', stato_RIA: 4, esito_RIA: null, protocollo_fascicolo_numero: null, protocollo_fascicolo_data: null })
+      return
+    }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di registrare l’esito.' })
       return
@@ -16157,7 +16313,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
 
       const cleanAttrs = filterAttrsForLayer(attrs, fields)
       if (!operationContextIsCurrent()) return
-      const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+      const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
       const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
       const err = upd?.error
       const ok = !err && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -16193,6 +16349,11 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [active, automaticValues, canEdit, configuredDs, configuredDsState, deleteCurrentAmmActivitiesForRole, hasSelection, initialDraft, draft, layerFields, oid, profile.fullName, profile.role, profile.username, recordIaEvaluationEvent, refreshDs, upsertAmmCycleAudit])
 
   const handleRegistraNonConformitaIa = React.useCallback(async (targetsRaw: readonly string[], motivationRaw: string) => {
+    if (supportMode) {
+      if (!canEdit || !targetsRaw.length || !motivationRaw.trim()) return
+      finishAmmSimulation({ esito_IA: 1, dt_esito_IA: Date.now(), note_IA: buildAdministrativeRimandoNote(targetsRaw, motivationRaw), determinazione_stato: null, stato_IA: 3, stato_RIA: 1 })
+      return
+    }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid)) || !active?.ds) return
     if (String(profile.role || '').toUpperCase() !== 'IA' || !canEdit) return
     const operationContextStamp = getGiiPracticeContextStamp()
@@ -16252,7 +16413,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         if (liveAttrs && Object.keys(liveAttrs).length) prevRecordAttrs = liveAttrs
       } catch {}
       const cleanAttrs = filterAttrsForLayer(attrs, fields)
-      const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+      const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
       const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
       if (upd?.error) throw new Error(upd.error.message || JSON.stringify(upd.error))
       const nextRecordAttrs = { ...prevRecordAttrs, ...cleanAttrs }
@@ -16300,6 +16461,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [])
 
   const handleReset = () => {
+    if (supportMode) { clearAmmSupportAttachments(); setLiveRefreshVersion(v => v + 1) }
     try { paymentPendingActionsRef.current?.reset() } catch {}
     setPaymentPendingDirty(false)
     setDraft({ ...(initialDraft || {}) })
@@ -16446,7 +16608,8 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     try {
       const { blob, fileName } = await buildBozzaDeterminazioneDocxBlob(base, layerFields, profile)
       if (!operationContextIsCurrent()) return
-      downloadBlobFile(blob, fileName)
+      downloadBlobFile(blob, supportMode ? 'SIMULAZIONE_' + fileName : fileName)
+      if (supportMode) { finishAmmSimulation({ determinazione_stato: 'BOZZA', dt_bozza_determinazione: Date.now(), bozza_determinazione_da: 'SIMULAZIONE' }, 'Bozza Word generata per la simulazione. Nessuna modifica registrata.'); return }
 
       const layer = await resolveLayerForEdit(active.ds, active.layerUrl || (configuredDsState as any)?.layerUrl || getDataSourceUrl(configuredDs))
       if (!layer?.applyEdits) throw new Error('Configurazione non disponibile. Contattare l’amministratore.')
@@ -16488,7 +16651,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       const cleanAttrs = filterAttrsForLayer({ [idName]: Number(oid), ...attrs }, fields)
       if (Object.keys(cleanAttrs).some(k => k !== idName)) {
         if (!operationContextIsCurrent()) return
-        const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+        const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
         const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
         const err = upd?.error
         const ok = !err && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -16598,6 +16761,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       }
 
       if (!operationContextIsCurrent()) return true
+      if (supportMode) { finishAmmSimulation({}, 'PDF eliminato dalla sola simulazione.'); return true }
       setDialog({
         kind: 'ok',
         title: 'Bozza PDF eliminata',
@@ -16656,6 +16820,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       setConfirmTransmitBozza(true)
       return
     }
+    if (supportMode) { finishAmmSimulation({ determinazione_stato: 'TRASMESSA_RIA', stato_IA: 4, stato_RIA: 1 }); return }
 
     const operationContextStamp = getGiiPracticeContextStamp()
     setSaving(true)
@@ -16770,7 +16935,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
 
       const cleanAttrs = filterAttrsForLayer(attrs, fields)
       if (!isGiiPracticeContextStampCurrent(operationContextStamp)) return
-      const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+      const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
       const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
       const err = upd?.error
       const ok = !err && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -16824,6 +16989,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [active, configuredDs, configuredDsState, oid])
 
   const handlePrepareEmailProtocollo = React.useCallback(async () => {
+    if (supportMode) { if (canEdit) finishAmmSimulation({}, 'Conferma simulata. Nessun invio, documento ufficiale o modifica registrata.'); return }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di preparare l’e-mail.' })
       return
@@ -16928,6 +17094,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [active, buildBozzaDeterminazioneSource, canEdit, getEmailAttachmentContext, hasSelection, initialDraft, layerFields, oid, profile, props.id])
 
   const handlePrepareEmailDirettore = React.useCallback(async () => {
+    if (supportMode) { if (canEdit) finishAmmSimulation({ determinazione_stato: TRASMESSA_FIRMA_DA_STATE }, 'Conferma simulata. Nessun invio, documento ufficiale o modifica registrata.'); return }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di preparare l’e-mail.' })
       return
@@ -17022,7 +17189,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       if (trasmessaFirmaIlField) updateValues[trasmessaFirmaIlField] = transmissionNow
       if (trasmessaFirmaDaField) updateValues[trasmessaFirmaDaField] = transmissionBy || null
       const updateAttrs = filterAttrsForLayer(updateValues, editFields)
-      const editResult = await layer.applyEdits({ updateFeatures: [{ attributes: updateAttrs }] })
+      const editResult = await applyAmmEdits(layer, { updateFeatures: [{ attributes: updateAttrs }] })
       const upd = editResult?.updateFeatureResults?.[0] || editResult?.updateResults?.[0] || null
       const updErr = upd?.error
       const updOk = !updErr && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -17051,6 +17218,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [active, buildBozzaDeterminazioneSource, canEdit, getEmailAttachmentContext, hasSelection, initialDraft, layerFields, oid, profile, props.id])
 
   const handleGenerateAttoContestazioneWord = React.useCallback(async () => {
+    if (supportMode) { if (canEdit) finishAmmSimulation({}, 'Generazione dell’Atto simulata. Nessun documento ufficiale o modifica registrata.'); return }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di generare la bozza Word dell’Atto.' })
       return
@@ -17059,7 +17227,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       setDialog({ kind: 'warn', title: 'Operazione non consentita', text: 'Operazione non consentita per il profilo corrente.' })
       return
     }
-    if (isDirty) {
+    if (isDirty && !supportMode) {
       setDialog({ kind: 'warn', title: 'Modifiche non salvate', text: 'Salvare o annullare le modifiche prima di proseguire.' })
       return
     }
@@ -17155,7 +17323,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
 
       const cleanAttrs = filterAttrsForLayer(attrs, fields)
       if (Object.keys(cleanAttrs).some(k => k !== idName)) {
-        const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+        const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
         const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
         const err = upd?.error
         const ok = !err && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -17198,6 +17366,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [active, canEdit, configuredDs, configuredDsState, currentRole, hasSelection, initialDraft, isDirty, layerFields, oid, profile.fullName, profile.username, props.id, refreshDs, upsertAmmCycleAudit])
 
   const handleTransmitAttoContestazioneRia = React.useCallback(async () => {
+    if (supportMode) { if (canEdit) finishAmmSimulation({ stato_IA: 4, stato_RIA: 1, dt_stato_RIA: Date.now(), esito_RIA: null, GII_a: 'RIA', GII_trasm: 1 }, 'Conferma simulata. Nessun invio, documento ufficiale o modifica registrata.'); return }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di trasmettere l’Atto.' })
       return
@@ -17206,7 +17375,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       setDialog({ kind: 'warn', title: 'Operazione non consentita', text: 'Operazione non consentita per il profilo corrente.' })
       return
     }
-    if (isDirty) {
+    if (isDirty && !supportMode) {
       setDialog({ kind: 'warn', title: 'Modifiche non salvate', text: 'Salvare o annullare le modifiche presenti nella scheda prima di trasmettere l’Atto.' })
       return
     }
@@ -17283,7 +17452,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       put('GII_arch', 0)
 
       const cleanAttrs = filterAttrsForLayer(attrs, fields)
-      const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+      const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
       const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
       const err = upd?.error
       const ok = !err && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -17331,6 +17500,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [active, canEdit, closeIaAttoContestazioneCycle, configuredDs, configuredDsState, createRiaAttoContestazioneActivity, currentRole, hasSelection, initialDraft, isDirty, layerFields, oid, profile.username, props.id, refreshDs, upsertAmmCycleAudit])
 
   const handlePrepareEmailAttoDirettore = React.useCallback(async () => {
+    if (supportMode) { if (canEdit) finishAmmSimulation({}, 'Conferma simulata. Nessun invio, documento ufficiale o modifica registrata.'); return }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di predisporre l’e-mail dell’Atto di accertamento.' })
       return
@@ -17339,7 +17509,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       setDialog({ kind: 'warn', title: 'Operazione non consentita', text: 'Operazione non consentita per il profilo corrente.' })
       return
     }
-    if (isDirty) {
+    if (isDirty && !supportMode) {
       setDialog({ kind: 'warn', title: 'Modifiche non salvate', text: 'Salvare o annullare le modifiche presenti nella scheda prima di predisporre l’e-mail.' })
       return
     }
@@ -17409,6 +17579,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
 
 
   const handlePrepareEmailAttoProtocollo = React.useCallback(async () => {
+    if (supportMode) { if (canEdit) finishAmmSimulation({}, 'Conferma simulata. Nessun invio, documento ufficiale o modifica registrata.'); return }
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di predisporre l’e-mail al protocollo.' })
       return
@@ -17417,7 +17588,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       setDialog({ kind: 'warn', title: 'Operazione non consentita', text: 'Operazione non consentita per il profilo corrente.' })
       return
     }
-    if (isDirty) {
+    if (isDirty && !supportMode) {
       setDialog({ kind: 'warn', title: 'Modifiche non salvate', text: 'Salvare le modifiche presenti nella scheda prima di predisporre l’e-mail al protocollo.' })
       return
     }
@@ -17639,6 +17810,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }, [activeAmmSection, initialDraft, layerFields])
 
   const handleSave = async () => {
+    if (supportMode || readGiiConsultationRole((window as any).__giiUserRole)) return
     if (!hasSelection || oid == null || !Number.isFinite(Number(oid))) {
       setDialog({ kind: 'warn', title: 'Nessuna istruttoria selezionata', text: 'Selezionare un’istruttoria prima di salvare.' })
       return
@@ -17863,7 +18035,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         }
         const cleanAttrs = filterAttrsForLayer({ [idName]: Number(oid), ...attrs }, fields)
         if (!operationContextIsCurrent()) return
-        const res = await layer.applyEdits({ updateFeatures: [{ attributes: cleanAttrs }] })
+        const res = await applyAmmEdits(layer, { updateFeatures: [{ attributes: cleanAttrs }] })
         const upd = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
         const err = upd?.error
         const ok = !err && (upd?.success === true || upd?.objectId != null || upd?.success == null)
@@ -17930,7 +18102,8 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
   }
 
   const handleCloseAdmin = React.useCallback(() => {
-    if (saving || isDirty) return
+    if (saving || (isDirty && !supportMode)) return
+    if (supportMode) { clearAmmSupportAttachments(); setDraft({ ...(data || {}) }); setInitialDraft({ ...(data || {}) }) }
     // Chiusura della pratica: come in editing-tec, lo stato legato alla pratica non sopravvive.
     setPersistentAnteprimaOid(null)
     setActiveAmmSection(AMM_DEFAULT_SECTION)
@@ -17944,7 +18117,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
       }
     } catch {}
     try { window.history.back() } catch {}
-  }, [saving, isDirty])
+  }, [saving, isDirty, supportMode, data])
 
   const adminStyle = React.useMemo<Record<string, any>>(() => {
     const merged: Record<string, any> = { ...ADMIN_STYLE_DEFAULTS, ...cfg }
@@ -18087,16 +18260,16 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     flex: ammToolbarSquareButtonSize != null ? `0 0 ${ammToolbarSquareButtonSize}px` : '0 0 auto',
     visibility: ammToolbarSquareButtonSize != null ? 'visible' : 'hidden'
   }
-  const saveDisabled = saving || !isDirty || !canEdit
+  const saveDisabled = supportMode || saving || !isDirty || !canEdit
   const cancelDisabled = saving || !isDirty
-  const closeDisabled = saving || isDirty
+  const closeDisabled = saving || (!supportMode && isDirty)
   const toolbarDeterminationState = determinationWorkflowState({ ...(initialDraft || {}), ...(draft || {}) })
   const protocolDraftComplete = hasAdminValue(pickAttrCI(draft, ['protocollo_fascicolo_numero'])) && hasAdminValue(pickAttrCI(draft, ['protocollo_fascicolo_data']))
   const protocolSavedComplete = hasAdminValue(pickAttrCI(initialDraft, ['protocollo_fascicolo_numero'])) && hasAdminValue(pickAttrCI(initialDraft, ['protocollo_fascicolo_data']))
   const determinationToolbarNumberText = String(pickAttrCI(draft, ['determinazione_numero']) ?? '').trim()
   const determinationToolbarDateMs = dateMsOrNull(pickAttrCI(draft, ['determinazione_data']))
   const determinationToolbarComplete = /^\d+$/.test(determinationToolbarNumberText) && determinationToolbarDateMs != null
-  const iaVistoGuidePending = currentRole === 'IA' && canEdit && isIaVistoActionPending(viewData || {})
+  const iaVistoGuidePending = presentationRole === 'IA' && canEdit && isIaVistoActionPending(viewData || {})
   // La guida di salvataggio appartiene esclusivamente all'Iter approvativo.
   // Dopo la separazione Iter/Notifica non deve "trapelare" sulla scheda Notifica.
   const iterToolbarGuideActive = activeAmmSection === 'verifica_istruttoria'
@@ -18212,6 +18385,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
 
   return (
     <AdminStyleCtx.Provider value={adminStyle}>
+    <GiiSupportLocalDraftContext.Provider value={supportMode && presentationRole === 'IA'}>
     <div ref={rootRef} data-gii-editing-amm-root='1' style={wrapperStyle}>
       {useDs.map((uds: any, idx: number) => {
         const dsKey = String(uds?.dataSourceId || uds?.mainDataSourceId || `ds_${idx}`)
@@ -18420,7 +18594,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
                 Annulla
               </button>
               <button type='button' disabled={closeDisabled} onClick={handleCloseAdmin}
-                title={isDirty ? 'Salvare o annullare le modifiche prima di chiudere.' : undefined}
+                title={!supportMode && isDirty ? 'Salvare o annullare le modifiche prima di chiudere.' : undefined}
                 style={{
                   ...editBtnBase,
                   border: closeDisabled ? 'none' : '1px solid rgba(0,0,0,0.24)',
@@ -18562,7 +18736,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
                     data={viewData || {}}
                     savedData={initialDraft || {}}
                     fields={layerFields}
-                    canEdit={canEdit && (currentRole === 'IA' || currentRole === 'ADMIN')}
+                    canEdit={canEdit && (presentationRole === 'IA' || presentationRole === 'ADMIN')}
                     role={presentationRole}
                     showIaInfo={presentationRole === 'IA' && (canEdit || supportMode)}
                     saving={saving}
@@ -18763,8 +18937,9 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         </div>
       )}
 
-      <DirtyNavigationLockOverlay active={pageVisible && hasSelection} targetRef={rootRef} />
+      <DirtyNavigationLockOverlay active={!supportMode && pageVisible && hasSelection} targetRef={rootRef} />
     </div>
+    </GiiSupportLocalDraftContext.Provider>
     </AdminStyleCtx.Provider>
   )
 }

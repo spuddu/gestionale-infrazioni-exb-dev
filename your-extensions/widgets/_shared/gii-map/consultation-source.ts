@@ -1,27 +1,28 @@
 /** Use the original AGOL WebMap unchanged. Only its infractions source is
- * resolved in memory against the pre-existing Query-only view for MON/SUP. */
-export type GiiMapProfile = 'WORKFLOW' | 'MON' | 'SUP'
+ * resolved in memory against the restricted Query-only view for MON. SUP uses the original source. */
+export type GiiMapProfile = 'WORKFLOW' | 'MON'
 export const GII_ORIGINAL_WEBMAP_ID = '1627aecea95c40818e6c61ceade8fbae'
 const SERVICE_ROOT = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/'
 const BASE_SERVICE = 'GII_INFRAZIONI_VIEW_ALL'
 const MAP_HINT_KEY = 'GII_MAP_PROFILE_165'
 export const GII_MAP_VIEWS = {
-  MON: { url: SERVICE_ROOT + 'GII_VIEW_MON/FeatureServer/0', itemId: '697538ff1a00413a9284b1b8751bc181' },
-  SUP: { url: SERVICE_ROOT + 'GII_VIEW_SUP/FeatureServer/0', itemId: '4b9ed1a3d9904d57adfd44cec85bc451' }
+  MON: { url: SERVICE_ROOT + 'GII_VIEW_MON/FeatureServer/0', itemId: '697538ff1a00413a9284b1b8751bc181' }
 } as const
 export type GiiMapHint = { profile: GiiMapProfile; username: string; fields: string[] }
 
 export function toGiiMapProfile(mode: unknown): GiiMapProfile {
   const s = String(mode || '').trim().toUpperCase()
   if (s === 'MON') return 'MON'
-  if (s === 'SUP' || /^SUP_(IT|CS|RIT|DT|IA|RIA|TEC|AMM)$/.test(s)) return 'SUP'
   return 'WORKFLOW'
 }
 export function readGiiMapHint(): GiiMapHint {
   try {
     const o = JSON.parse(window.sessionStorage.getItem(MAP_HINT_KEY) || 'null')
-    if (o && ['MON','SUP','WORKFLOW'].includes(o.profile)) {
-      return { profile: o.profile, username: String(o.username || ''), fields: Array.isArray(o.fields) ? o.fields.filter((x: any) => typeof x === 'string') : [] }
+    if (o && ['MON', 'SUP', 'WORKFLOW'].includes(o.profile)) {
+      // Migrazione della precedente indicazione cartografica SUP, senza
+      // cambiare la modalità di accesso/il ruolo effettivo dell'account.
+      const profile = toGiiMapProfile(o.profile)
+      return { profile, username: String(o.username || ''), fields: profile === 'MON' && Array.isArray(o.fields) ? o.fields.filter((x: any) => typeof x === 'string') : [] }
     }
   } catch {}
   return { profile: 'WORKFLOW', username: '', fields: [] }
@@ -38,11 +39,11 @@ export function isGiiOriginalMapService(url: unknown): boolean {
   return new RegExp('^https://services2\\.arcgis\\.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/' + BASE_SERVICE + '/FeatureServer(?:/0)?/?(?:[?#].*)?$', 'i').test(raw)
 }
 export function isGiiConsultationMapService(url: unknown): boolean {
-  return /^https:\/\/services2\.arcgis\.com\/vH5RykSdaAwiEGOJ\/arcgis\/rest\/services\/GII_VIEW_(MON|SUP)\/FeatureServer(?:\/0)?\/?(?:[?#].*)?$/i.test(String(url || '').trim())
+  return /^https:\/\/services2\.arcgis\.com\/vH5RykSdaAwiEGOJ\/arcgis\/rest\/services\/GII_VIEW_MON\/FeatureServer(?:\/0)?\/?(?:[?#].*)?$/i.test(String(url || '').trim())
 }
 export function giiMapServiceForProfile(url: string, profile: GiiMapProfile): string {
   if (profile === 'WORKFLOW' || !isGiiOriginalMapService(url)) return url
-  return GII_MAP_VIEWS[profile].url
+  return GII_MAP_VIEWS.MON.url
 }
 export function isOriginalWebMapDataUrl(url: unknown): boolean {
   return /^https:\/\/(?:cbsm-hub\.maps\.arcgis\.com|(?:www\.)?arcgis\.com)\/sharing\/rest\/content\/items\/1627aecea95c40818e6c61ceade8fbae\/data\/?(?:\?.*)?$/i.test(String(url || ''))
@@ -53,7 +54,7 @@ export function resolveGiiWebMapData(data: any, profile: GiiMapProfile, allowedF
   if (profile === 'WORKFLOW' || !data || !Array.isArray(data.operationalLayers)) return data
   const allowed = new Set(allowedFields.map(f => f.toLowerCase()))
   const hasField = (f: any) => !allowed.size || allowed.has(String(f || '').toLowerCase())
-  const target = GII_MAP_VIEWS[profile]
+  const target = GII_MAP_VIEWS.MON
   const rewrite = (layer: any): any => {
     if (!layer || typeof layer !== 'object') return layer
     let l = layer

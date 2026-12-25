@@ -5,8 +5,8 @@ import { createPortal } from 'react-dom'
 import { JimuMapViewComponent, type JimuMapView } from 'jimu-arcgis'
 import type { IMConfig } from '../config'
 import { defaultConfig, type MapSearchConfig, type SearchFieldConfig } from '../config'
-import { readGiiConsultationRole } from '../../../_shared/gii-access/read-only'
-import { giiMapServiceForProfile, isGiiOriginalMapService, isGiiConsultationMapService, GII_MAP_VIEWS } from '../../../_shared/gii-map/consultation-source'
+import { GII_SUP_LAYER_URL, readGiiConsultationRole } from '../../../_shared/gii-access/read-only'
+import { isGiiOriginalMapService, isGiiConsultationMapService, GII_MAP_VIEWS } from '../../../_shared/gii-map/consultation-source'
 import { buildIaAssignmentWhereClause } from '../../../_shared/gii-access/ia-assignment'
 import { buildReqPointSqlWhereClause, REQ_POINT_VIEW_FLAG_FIELDS } from '../../../_shared/gii-anteprime/req-point'
 
@@ -574,13 +574,14 @@ function findMapLayer(view: any, search: MapSearchConfig): any {
 async function getConfiguredLayer(mapView: any, search: MapSearchConfig): Promise<any> {
   const role = readGiiConsultationRole((window as any).__giiUserRole)
   if (role && isGiiOriginalMapService(search.layerUrl)) {
-    const target = GII_MAP_VIEWS[role].url
+    // Per SUP il target coincide con la sorgente originale: nessuna sostituzione.
+    const target = role === 'MON' ? GII_MAP_VIEWS.MON.url : GII_SUP_LAYER_URL
     const mapLayer = collectMapLayers(mapView).find((l: any) => sameUrl(l?.url, target, '0') || sameUrl(l?.sourceJSON?.url, target, '0'))
     if (mapLayer) {
       try { await mapLayer.load?.() } catch {}
       if (Array.isArray(mapLayer.fields) && mapLayer.fields.length) return mapLayer
     }
-    return getLayer(giiMapServiceForProfile(search.layerUrl, role), '0')
+    return getLayer(target, '0')
   }
 
   // Opzione della ricerca: interroga il servizio senza il filtro della copia nella mappa

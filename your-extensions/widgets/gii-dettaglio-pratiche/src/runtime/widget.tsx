@@ -2,7 +2,7 @@
 /** @jsxFrag React.Fragment */
 import { React, jsx, ReactRedux, type IMState, type AllWidgetProps, DataSourceComponent, DataSourceManager, getAppStore } from 'jimu-core'
 import { Button } from 'jimu-ui'
-import { giiLogReadUrl, readGiiSupportRole } from '../../../_shared/gii-access/read-only'
+import { GII_SUP_LAYER_URL, isGiiSupLayerUrl, giiLogReadUrl, readGiiSupportRole } from '../../../_shared/gii-access/read-only'
 import { createPortal } from 'react-dom'
 import type { IMConfig, TabConfig } from '../config'
 import { defaultConfig, DETAIL_DEFAULT_TAB_FIELDS, DETAIL_NEVER_SHOW_FIELDS, DETAIL_GENERAL_FIELDS } from '../config'
@@ -6186,7 +6186,7 @@ const queryFields = React.useMemo(() => {
       setDetailAccessState('checking')
       return
     }
-    if (currentDetailRole === 'MON' || (currentDetailRole === 'SUP' && !/\/GII_VIEW_SUP\/FeatureServer\/0$/i.test(selection.layerUrl))) {
+    if (currentDetailRole === 'MON' || (currentDetailRole === 'SUP' && !isGiiSupLayerUrl(selection.layerUrl))) {
       setForcedActive(null); setDetailAccessState('denied'); return
     }
     setDetailAccessState(currentUserIsIa ? 'checking' : 'allowed')
@@ -6295,7 +6295,7 @@ const queryFields = React.useMemo(() => {
     initialViewMapWidgetIds: ((cfg as any).useMapWidgetIds?.asMutable ? (cfg as any).useMapWidgetIds.asMutable() : ((cfg as any).useMapWidgetIds || [])).map((x: any) => String(x || '')),
     webMapDataSourceId: String((cfg as any).mapWebMapDataSourceId || ''),
     mapLayerTitle: String((cfg as any).mapLayerTitle || ''),
-    mapLayerUrl: currentDetailRole === 'SUP' ? 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_SUP/FeatureServer/0' : String((cfg as any).mapLayerUrl || ''),
+    mapLayerUrl: currentDetailRole === 'SUP' ? GII_SUP_LAYER_URL : String((cfg as any).mapLayerUrl || ''),
     mapLayerId: String((cfg as any).mapLayerId || ''),
     mapLayerLayerId: String((cfg as any).mapLayerLayerId || '')
   }), [

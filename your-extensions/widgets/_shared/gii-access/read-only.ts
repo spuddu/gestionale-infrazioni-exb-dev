@@ -79,7 +79,9 @@ export const GII_SUP_CREATE_PAGE = 'page_56'
 export const GII_NS_BROWSER_PAGE = 'page_38'
 export const GII_SUP_TECH_PAGE = 'page_54'
 export const GII_SUP_AMM_PAGE = 'page_55'
-export const GII_SUP_LAYER_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_VIEW_SUP/FeatureServer/0'
+// SUP usa la stessa vista Query della cartografia operativa. Il ruolo e le
+// bozze di simulazione restano separati dalla modalità operativa.
+export const GII_SUP_LAYER_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_INFRAZIONI_VIEW_ALL/FeatureServer/0'
 export function isGiiSupLayerUrl(value: unknown): boolean {
   return String(value ?? '').trim().replace(/\/+$/, '').toLowerCase() === GII_SUP_LAYER_URL.toLowerCase()
 }

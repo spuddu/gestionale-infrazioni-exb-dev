@@ -3757,7 +3757,7 @@ function ActionsPanel (props: {
   const canOpenEditPage = supportPreview ? hasSel && !loading && pending === null && canShowEdit && isGiiSupLayerUrl(active?.key) : canEdit || canOpenReadOnly
   const openInReadOnly = supportPreview || canOpenReadOnly
 
-  const editButtonTitle = supportPreview ? 'Apri la gestione della pratica in sola consultazione' : canEdit
+  const editButtonTitle = supportPreview ? 'Apri la gestione della pratica in simulazione' : canEdit
     ? (isAmmEditRole ? 'Apri la gestione amministrativa della pratica' : 'Apri la gestione tecnica della pratica')
     : (openInReadOnly
       ? (isAmmEditRole
@@ -3780,7 +3780,7 @@ function ActionsPanel (props: {
         dsId: supportPreview ? null : active?.state?.ds?.id ?? null,
         layerUrl: supportPreview ? GII_SUP_LAYER_URL : active?.state?.ds?.getDataSourceJson?.()?.url ?? active?.state?.ds?.dataSourceJson?.url ?? null,
         readOnly: openInReadOnly,
-        readOnlyMessage: supportPreview ? 'Supporto — istruttoria in sola lettura.' : openInReadOnly
+        readOnlyMessage: supportPreview ? 'Supporto — simulazione locale, nessuna modifica sarà registrata.' : openInReadOnly
           ? 'Pratica aperta in consultazione. Le modifiche sono consentite solo nei casi previsti dal ruolo e dallo stato istruttorio.'
           : '',
         operationalRole: supportPreview ? 'SUP' : roleCode,
@@ -5845,6 +5845,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmTakeInCharge = async () => {
+    if (supportPreview) { finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     setLoading(true)
@@ -5885,6 +5886,7 @@ function ActionsPanel (props: {
 
 
   const onConfirmAssegnaTi = async () => {
+    if (supportPreview) { if (!tiSelected) return; finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!tiSelected) return
@@ -5936,6 +5938,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmAssegnaIa = async () => {
+    if (supportPreview) { if (!iaSelected) return; finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!iaSelected) return
@@ -6042,6 +6045,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmRestituisciIa = async () => {
+    if (supportPreview) { finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     setLoading(true)
@@ -6088,6 +6092,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmIntegrazione = async () => {
+    if (supportPreview) { if (integrationTargetsInvalid || noteInvalid || integrationReasonInvalid) return; finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     if (integrationReasonInvalid || integrationTargetsInvalid || noteInvalid || (hasOtherMotivation && !noteDraftTrim)) return
@@ -6195,6 +6200,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmEsito = async (esito: number, label: string, esitoOpts?: { eventoOverride?: string, settoreIndicato?: string }) => {
+    if (supportPreview) { finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setLoading(true)
     setMsg(null)
@@ -6611,6 +6617,7 @@ function ActionsPanel (props: {
   // aggiunti durante l'istruttoria, riporta il punto nella posizione di partenza e consegna
   // la rilevazione, da prendere in carico, al Capo Settore del Settore di destinazione.
   const onConfirmTrasferisciSettore = async () => {
+    if (supportPreview) { finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setLoading(true)
     setMsg(null)
@@ -6796,6 +6803,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmRespinta = async () => {
+    if (supportPreview) { if (!reasonTrim || (noteIsRequired && !noteDraftTrim)) return; finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!reasonTrim) return
@@ -6829,6 +6837,7 @@ function ActionsPanel (props: {
   }
 
   const onConfirmElimina = async () => {
+    if (supportPreview) { if (!noteTrim) return; finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setConfirmAttempted(true)
     if (!noteTrim) return  // nota obbligatoria (Matrice_TI caso 1/b)
@@ -7301,8 +7310,21 @@ function ActionsPanel (props: {
     setIncompleteNotaSpeseWarning([])
   }
 
+  function finishSupportWorkflow (): void {
+    if (!supportPreview || readGiiConsultationRole((window as any).__giiUserRole) !== 'SUP') return
+    setLoading(false)
+    setActionsMenuOpen(false)
+    setPending(null)
+    setConfirmAttempted(false)
+    setPendingIntegrationResponseContext(null)
+    setPendingInviaIaContext(null)
+    setZeroNotaSpeseWarning([])
+    setIncompleteNotaSpeseWarning([])
+    setMsg({ kind: 'ok', text: 'Simulazione completata. Nessuna modifica o trasmissione registrata.' })
+  }
+
   const canConfirmWorkflowAction = (() => {
-    if (supportPreview || !pending || loading || !selectedWorkflowMenuItem) return false
+    if (!pending || loading || !selectedWorkflowMenuItem) return false
     if (pending === 'ASSEGNA_IT') return !!tiSelected
     if (pending === 'ASSEGNA_IA') return !!iaSelected
     if (pending === 'INTEGRAZIONE' || pending === 'INTEGRAZIONE_IA' || pending === 'INTEGRAZIONE_TECNICA') return !integrationReasonInvalid && !integrationTargetsInvalid && !noteInvalid && (!hasOtherMotivation || !!noteDraftTrim)
@@ -7317,6 +7339,7 @@ function ActionsPanel (props: {
   })()
 
   const confirmApprovaWithNotaSpeseWarning = async () => {
+    if (supportPreview) { finishSupportWorkflow(); return }
     if (writesBlocked()) return
     setLoading(true)
     setMsg(null)
@@ -7344,9 +7367,10 @@ function ActionsPanel (props: {
   }
 
   const confirmWorkflowAction = async () => {
-    if (writesBlocked()) return
+    if (!supportPreview && writesBlocked()) return
     setConfirmAttempted(true)
     if (!canConfirmWorkflowAction || !pending) return
+    if (supportPreview) { finishSupportWorkflow(); return }
 
     // Snapshot del testo prima che applyEdits cambi lo stato della pratica.
     // Il popup deve descrivere una sola azione per tutta la durata del submit.
@@ -7794,14 +7818,14 @@ function ActionsPanel (props: {
               style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid rgba(0,0,0,0.18)', background: '#fff', color: '#374151', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
               Annulla
             </button>
-            {pending === 'TAKE' && <button type='button' onClick={onConfirmTakeInCharge} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'ASSEGNA_IT' && <button type='button' onClick={onConfirmAssegnaTi} disabled={supportPreview || (!tiSelected)} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview || !tiSelected ? 'not-allowed' : 'pointer', opacity: supportPreview || !tiSelected ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'ASSEGNA_IA' && <button type='button' onClick={onConfirmAssegnaIa} disabled={supportPreview || (!iaSelected)} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview || !iaSelected ? 'not-allowed' : 'pointer', opacity: supportPreview || !iaSelected ? 0.6 : 1 }}>Conferma</button>}
-            {(pending === 'INVIA_IA' || pending === 'RESTITUISCI_IA') && <button type='button' onClick={onConfirmRestituisciIa} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
-            {(pending === 'INTEGRAZIONE' || pending === 'INTEGRAZIONE_IA' || pending === 'INTEGRAZIONE_TECNICA') && <button type='button' onClick={onConfirmIntegrazione} disabled={supportPreview || (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid))} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview || (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)) ? 'not-allowed' : 'pointer', opacity: supportPreview || (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)) ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'APPROVA' && <button type='button' onClick={() => { void confirmApprovaWithNotaSpeseWarning() }} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'RESPINGI' && <button type='button' onClick={onConfirmRespinta} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
-            {pending === 'ELIMINA' && <button type='button' onClick={onConfirmElimina} disabled={supportPreview} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: supportPreview ? 'not-allowed' : 'pointer', opacity: supportPreview ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'TAKE' && <button type='button' onClick={onConfirmTakeInCharge} disabled={false} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', opacity: 1 }}>Conferma</button>}
+            {pending === 'ASSEGNA_IT' && <button type='button' onClick={onConfirmAssegnaTi} disabled={!tiSelected} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: !tiSelected ? 'not-allowed' : 'pointer', opacity: !tiSelected ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'ASSEGNA_IA' && <button type='button' onClick={onConfirmAssegnaIa} disabled={!iaSelected} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: !iaSelected ? 'not-allowed' : 'pointer', opacity: !iaSelected ? 0.6 : 1 }}>Conferma</button>}
+            {(pending === 'INVIA_IA' || pending === 'RESTITUISCI_IA') && <button type='button' onClick={onConfirmRestituisciIa} disabled={false} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', opacity: 1 }}>Conferma</button>}
+            {(pending === 'INTEGRAZIONE' || pending === 'INTEGRAZIONE_IA' || pending === 'INTEGRAZIONE_TECNICA') && <button type='button' onClick={onConfirmIntegrazione} disabled={(isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid))} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)) ? 'not-allowed' : 'pointer', opacity: (isRiaAutomaticNonConformity && (integrationTargetsInvalid || noteInvalid)) ? 0.6 : 1 }}>Conferma</button>}
+            {pending === 'APPROVA' && <button type='button' onClick={() => { void confirmApprovaWithNotaSpeseWarning() }} disabled={false} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', opacity: 1 }}>Conferma</button>}
+            {pending === 'RESPINGI' && <button type='button' onClick={onConfirmRespinta} disabled={false} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', opacity: 1 }}>Conferma</button>}
+            {pending === 'ELIMINA' && <button type='button' onClick={onConfirmElimina} disabled={false} style={{ padding: '8px 18px', borderRadius: 8, border: `1px solid ${theme.buttonBorder}`, background: theme.buttonBg, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', opacity: 1 }}>Conferma</button>}
           </div>
         )}
       </div>

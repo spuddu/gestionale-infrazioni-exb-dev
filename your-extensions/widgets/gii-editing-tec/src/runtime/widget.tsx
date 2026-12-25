@@ -10,6 +10,7 @@ import AnteprimaPanel, { clearGiiAnteprimaDocumentMemory } from '../../../_share
 import { NORMA3_REQ_POINT, parseNorma3Codes, computeReqPoint } from '../../../_shared/gii-anteprime/req-point'
 import GiiAttachmentViewer, { GII_ALLOWED_ATTACHMENT_UPLOAD_HINT, type GiiAttachmentViewerItem, filterGiiAttachmentsForTechnicalRoles } from '../../../_shared/gii-anteprime/allegati/gii-attachment-viewer'
 import { getGiiPracticeContextStamp, isGiiPracticeContextStampCurrent, isGiiPracticePayloadCurrent, isGiiPracticeSelectionContextCurrent, stampGiiPracticePayload, writeGiiPracticeSelectionContext, type GiiPracticeContextStamp } from '../../../_shared/gii-selection/practice-context'
+import { localSupportKey, readSupportDraft, writeSupportDraft, clearSupportDraft, clearSupportSimulation, beginSupportCart, takeSupportCart, supportScope } from '../../../_shared/gii-access/support-draft'
 import { isGiiSupLayerUrl, readGiiConsultationRole, readGiiSupportMode, readGiiSupportRole, giiLogReadUrl } from '../../../_shared/gii-access/read-only'
 import { GiiPageTitle } from '../../../_shared/gii-ui/page-title'
 
@@ -886,6 +887,7 @@ async function uploadFilesToFeatureAttachments (ds: any, oid: number, files: Fil
   if (typeof layer.addAttachment === 'function') {
     try {
       for (const file of files) {
+        if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
         const res = await layer.addAttachment(featureRef, file)
         const attId = Number(res?.attachmentId ?? res?.objectId ?? res?.id)
         out.push({
@@ -908,6 +910,7 @@ async function uploadFilesToFeatureAttachments (ds: any, oid: number, files: Fil
       fd.append('attachment', file)
       fd.append('f', 'json')
       if (token) fd.append('token', token)
+      if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
       const res = await fetch(`${layerUrl}/${oid}/addAttachment`, {
         method: 'POST',
         body: fd
@@ -950,6 +953,7 @@ async function updateFeatureAttachmentOnFeature (ds: any, oid: number, attachmen
 
   if (layer && typeof layer.updateAttachment === 'function') {
     try {
+      if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
       const res = await layer.updateAttachment(featureRef, Number(attachmentId), file)
       const err = (res as any)?.error
       if (!err) return
@@ -965,6 +969,7 @@ async function updateFeatureAttachmentOnFeature (ds: any, oid: number, attachmen
     fd.append('attachmentId', String(Number(attachmentId)))
     fd.append('attachment', file)
     if (token) fd.append('token', token)
+    if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
     const res = await fetch(`${layerUrl}/${oid}/updateAttachment`, { method: 'POST', body: fd })
     const j = await res.json().catch(() => ({}))
     const updRes = j?.updateAttachmentResult || j
@@ -997,6 +1002,7 @@ async function deleteFeatureAttachmentsFromFeature (ds: any, oid: number, attach
 
   if (layer && typeof layer.deleteAttachments === 'function') {
     try {
+      if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
       const res = await layer.deleteAttachments(featureRef, ids)
       const list = Array.isArray(res) ? res : (Array.isArray((res as any)?.deleteAttachmentResults) ? (res as any).deleteAttachmentResults : [])
       const okIds = list
@@ -1014,6 +1020,7 @@ async function deleteFeatureAttachmentsFromFeature (ds: any, oid: number, attach
     fd.append('f', 'json')
     fd.append('attachmentIds', ids.join(','))
     if (token) fd.append('token', token)
+    if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
     const res = await fetch(`${layerUrl}/${oid}/deleteAttachments`, { method: 'POST', body: fd })
     const j = await res.json().catch(() => ({}))
     const list = Array.isArray(j?.deleteAttachmentResults) ? j.deleteAttachmentResults : []
@@ -3892,6 +3899,7 @@ async function syncNotaSpeseDraftToTable (detailUrl: string, parentGlobalId: str
     payload.deleteFeatures = deleteIds.map((oid) => new Graphic({ attributes: { [oidField]: oid } }))
   }
   if (!payload.addFeatures && !payload.updateFeatures && !payload.deleteFeatures) return
+  if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
   const res = await fl.applyEdits(payload)
   const errs: string[] = []
   ;(res?.addFeatureResults || []).forEach((r: any) => { if (r?.error) errs.push(String(r.error.message || 'Errore add nota spese')) })
@@ -3947,6 +3955,7 @@ async function recomputeAndPersistNotaSpeseSummary (opts: {
   put('ns_importo_spese_generali', summary.importoSpeseGenerali)
   put('ns_totale_complessivo', summary.totaleComplessivo)
   put('ns_ricalcolata_il', Date.now())
+  if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
   const res = await fl.applyEdits({ updateFeatures: [{ attributes: attrs }] } as any)
   const r = res?.updateFeatureResults?.[0]
   if (r?.error) throw new Error(r.error.message || 'Aggiornamento totali nota spese non riuscito.')
@@ -4235,7 +4244,7 @@ function nsDraftStorageKey (oid: any, globalId: any): string {
 function nsReadDraftSnapshot (key: string): { rows: NsDetailRow[]; activeCasistica?: string } | null {
   if (!key) return null
   try {
-    const raw = sessionStorage.getItem(key)
+    const raw = key.startsWith('SUP:') ? readSupportDraft(key) : (readGiiConsultationRole((window as any).__giiUserRole) ? null : sessionStorage.getItem(key))
     if (!raw) return null
     const parsed = JSON.parse(raw)
     const rows = (Array.isArray(parsed?.rows) ? parsed.rows : []) as NsDetailRow[]
@@ -4248,17 +4257,25 @@ function nsReadDraftSnapshot (key: string): { rows: NsDetailRow[]; activeCasisti
 function nsWriteDraftSnapshot (key: string, rowsByCategory: Record<NsCategory, NsDetailRow[]>, activeCasistica: string): void {
   if (!key) return
   try {
-    sessionStorage.setItem(key, JSON.stringify({
+    const serialized = JSON.stringify({
       ts: Date.now(),
       activeCasistica: String(activeCasistica || '').trim(),
       rows: nsRowsByCategoryToFlat(rowsByCategory)
-    }))
+    })
+    if (key.startsWith('SUP:')) writeSupportDraft(key, serialized)
+    else if (!readGiiConsultationRole((window as any).__giiUserRole)) sessionStorage.setItem(key, serialized)
   } catch {}
+}
+
+type SupportNsOrigin = { casistica: string; riferimento: string; recupero: 'recuperabile' | 'non_recuperabile' }
+function readSupportNsOrigin (key: string): SupportNsOrigin | null {
+  try { const raw = readSupportDraft(key + ':origin'); return raw ? JSON.parse(raw) as SupportNsOrigin : null } catch { return null }
 }
 
 function nsClearDraftSnapshot (key: string): void {
   if (!key) return
-  try { sessionStorage.removeItem(key) } catch {}
+  if (key.startsWith('SUP:')) clearSupportDraft(key)
+  else if (!readGiiConsultationRole((window as any).__giiUserRole)) { try { sessionStorage.removeItem(key) } catch {} }
 }
 
 const LOG_EVENTI_CICLI_URL = 'https://services2.arcgis.com/vH5RykSdaAwiEGOJ/arcgis/rest/services/GII_LOG_EVENTI_CICLI/FeatureServer/0'
@@ -4613,12 +4630,14 @@ function NuovaPraticaForm (p: {
   const editIdFieldName = String(p.editIdFieldName || ds?.getIdField?.() || 'OBJECTID')
   const currentUserContext = p.userContext
   const currentUserContextKey = giiUserContextIdentityKey(currentUserContext)
-  const currentProfileRole = readGiiSupportRole((window as any).__giiUserRole) || normalizeRoleCode(currentUserContext.role)
+  const supportRole = readGiiSupportRole((window as any).__giiUserRole)
+  const supportSimulation = !!supportRole
+  const currentProfileRole = supportRole || normalizeRoleCode(currentUserContext.role)
   const isPureConsultationRole = mode === 'edit' && (currentProfileRole === 'CS' || currentProfileRole === 'DT' || currentUserContext.role === 'SUP')
-  const isReadOnly = mode === 'edit' && (p.readOnly === true || isPureConsultationRole)
+  const isReadOnly = mode === 'edit' && (supportSimulation ? !['IT', 'RIT'].includes(supportRole) : (p.readOnly === true || isPureConsultationRole))
   const supportCreatePreview = mode === 'create' && (cfg as any).supportCreatePreview === true && readGiiSupportRole((window as any).__giiUserRole) === 'IT'
-  const saveBlocked = isReadOnly || !!readGiiConsultationRole((window as any).__giiUserRole)
-  const showConsultationBanner = isReadOnly || supportCreatePreview
+  const saveBlocked = supportSimulation || isReadOnly || !!readGiiConsultationRole((window as any).__giiUserRole)
+  const showConsultationBanner = isReadOnly || supportSimulation
   const readOnlyBannerText = String(p.readOnlyMessage || 'Pratica aperta in consultazione. Le modifiche sono consentite solo nei casi previsti dal ruolo e dallo stato istruttorio.')
   const [readOnlyBannerMounted, setReadOnlyBannerMounted] = React.useState(false)
   const [readOnlyBannerOpen, setReadOnlyBannerOpen] = React.useState(false)
@@ -4682,7 +4701,7 @@ function NuovaPraticaForm (p: {
       </svg>
     </button>
   ) : null
-  const isRitAgrTecLimitedEdit = mode === 'edit' && !isReadOnly && isRitAgrTecContext(currentUserContext)
+  const isRitAgrTecLimitedEdit = mode === 'edit' && !isReadOnly && (supportRole === 'RIT' || isRitAgrTecContext(currentUserContext))
   const ritAgrTecEditableUiFields = React.useMemo(() => new Set(['grado', 'norma15_sel', 'occorrenza']), [])
   const ritAgrTecEditableDraftFields = React.useMemo(() => new Set(['gradi_violazioni', 'occorrenza']), [])
   const ritAgrTecEditableSaveFields = React.useMemo(() => new Set(['gradi_violazioni', 'occorrenza']), [])
@@ -5394,9 +5413,17 @@ function NuovaPraticaForm (p: {
     }
     if (mode === 'create') createStartedAtRef.current = Date.now()
     const nextBase = draftFromRecord(p.initialData || {})
-    setDraft(nextBase)
+    let nextLocal = nextBase
+    if (supportSimulation && mode === 'edit' && editOid != null) {
+      try {
+        const gid = String(pickAttrCI(p.initialData || {}, ['GlobalID', 'globalid', 'GLOBALID']) || '').trim()
+        const raw = readSupportDraft(localSupportKey(nsDraftStorageKey(editOid, gid)) + ':form')
+        if (raw) nextLocal = { ...nextBase, ...JSON.parse(raw) }
+      } catch {}
+    }
+    setDraft(nextLocal)
     setBaselineDraft(nextBase)
-    setArt15SelectedUi(draftHasArt15Selection(nextBase))
+    setArt15SelectedUi(draftHasArt15Selection(nextLocal))
     setAttrezzatureCauzioneUnitaria(0)
     setAttrezzatureCatalog([])
     setArt30RecuperoMode('recuperabile')
@@ -5455,8 +5482,8 @@ function NuovaPraticaForm (p: {
     return draftDirty || art15SelectionDirty || !!p.clickedPointWgs84 || hasPendingAttachments || hasPendingAttachmentDeletes || hasPendingAttachmentReplacements || hasPendingAttachmentRotations || noteSpeseDraftDirty
   }, [isReadOnly, draft, baselineDraft, art15SelectionDirty, isRitAgrTecLimitedEdit, p.clickedPointWgs84, hasPendingAttachments, hasPendingAttachmentDeletes, hasPendingAttachmentReplacements, hasPendingAttachmentRotations, noteSpeseDraftDirty])
   React.useEffect(() => {
-    p.onDirtyChange?.(supportCreatePreview ? false : isDirty)
-  }, [isDirty, p.onDirtyChange, supportCreatePreview])
+    p.onDirtyChange?.(supportSimulation ? false : isDirty)
+  }, [isDirty, p.onDirtyChange, supportSimulation])
 
   const set = (k: string, v: any) => {
     if (isReadOnly) return
@@ -5712,8 +5739,23 @@ const [activeNotaSpeseCasistica, setActiveNotaSpeseCasistica] = React.useState<s
   const recuperableTesseraMatricolaInputRef = React.useRef<HTMLInputElement | null>(null)
 const [noteSpeseRowsLoadedKey, setNoteSpeseRowsLoadedKey] = React.useState<string>('')
 const noteSpeseDraftStorageKey = React.useMemo(() => {
-  return mode === 'edit' && currentOid != null && currentGlobalId ? nsDraftStorageKey(currentOid, currentGlobalId) : ''
-}, [mode, currentOid, currentGlobalId])
+  const key = mode === 'edit' && currentOid != null && currentGlobalId ? nsDraftStorageKey(currentOid, currentGlobalId) : ''
+  return supportSimulation ? localSupportKey(key) : key
+}, [mode, currentOid, currentGlobalId, supportSimulation, supportScope()])
+
+React.useEffect(() => {
+  if (!supportSimulation) return
+  const store = getAppStore()
+  let previous = String(store?.getState()?.appRuntimeInfo?.currentPageId || '')
+  const reset = () => clearSupportSimulation()
+  window.addEventListener('gii-practice-context-reset', reset)
+  const unsubscribe = store?.subscribe?.(() => {
+    const next = String(store?.getState()?.appRuntimeInfo?.currentPageId || '')
+    if (previous !== next && ['page_54', 'page_56', 'page_38'].includes(previous) && !['page_54', 'page_56', 'page_38'].includes(next)) clearSupportSimulation()
+    previous = next
+  })
+  return () => { unsubscribe?.(); window.removeEventListener('gii-practice-context-reset', reset) }
+}, [supportSimulation])
 
 const noteSpeseCfg = React.useMemo(() => ({
   importPrezzariUrl: String((cfg as any).nsImportPrezzariUrl || (cfg as any).nsPrezzariUrl || '').trim(),
@@ -5766,11 +5808,13 @@ React.useEffect(() => {
 
 const noteSpeseExpectedCodesKeyForRestore = React.useMemo(() => getNotaSpeseCasistiche(draft).map(c => c.codice).sort().join('|'), [draft])
 
-const noteSpeseLoadUrl = (isReadOnly || isRitAgrTecLimitedEdit)
+const noteSpeseLoadUrl = (supportSimulation || isReadOnly || isRitAgrTecLimitedEdit)
   ? noteSpeseCfg.detailUrl
   : noteSpeseCfg.detailUrlWrite
 
 const loadNotaSpeseDraft = React.useCallback(async () => {
+  const localOrigin = supportSimulation ? supportScope() : ''
+  if (supportSimulation && !localOrigin) return
   if (mode !== 'edit' || currentOid == null || !currentGlobalId || noteSpeseMissing.length > 0) return
   setNoteSpeseBusy(true)
   try {
@@ -5778,12 +5822,13 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
       queryNotaSpeseRows(noteSpeseLoadUrl, currentGlobalId),
       getNsPercentuale(noteSpeseCfg.parametriUrl, noteSpeseCfg.parametroCode)
     ])
+    if (supportSimulation && localOrigin !== supportScope()) return
     const grouped = nsRowsFromFlat(rows)
-    const currentActiveAttrezzaturaRiferimentoId = String(activeAttrezzaturaRiferimentoIdRef.current || '').trim()
+    let currentActiveAttrezzaturaRiferimentoId = String(activeAttrezzaturaRiferimentoIdRef.current || '').trim()
     setNoteSpeseRowsBaseline(grouped)
     let draft = nsCloneRowsByCategory(grouped)
     const savedDraftSnapshot = (!isReadOnly && !isRitAgrTecLimitedEdit && noteSpeseDraftStorageKey) ? nsReadDraftSnapshot(noteSpeseDraftStorageKey) : null
-    const effectiveNotaSpeseCasistica = activeNotaSpeseCasistica || String(savedDraftSnapshot?.activeCasistica || '').trim()
+    let effectiveNotaSpeseCasistica = activeNotaSpeseCasistica || String(savedDraftSnapshot?.activeCasistica || '').trim()
     if (savedDraftSnapshot && Array.isArray(savedDraftSnapshot.rows)) {
       // La bozza locale può essere più vecchia dei dati server: se nel frattempo
       // sono state aggiunte righe per una casistica che la bozza non copriva
@@ -5795,7 +5840,7 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
       const casisticheOf = (list: NsDetailRow[]) => new Set(list.map(r => String(r.codice_casistica || '').trim()).filter(Boolean))
       const snapshotCasistiche = casisticheOf(snapshotFlat)
       const missingFromSnapshot = [...casisticheOf(serverFlat)].filter(c => !snapshotCasistiche.has(c))
-      const mergedFlat = missingFromSnapshot.length === 0
+      const mergedFlat = supportSimulation || missingFromSnapshot.length === 0
         ? snapshotFlat
         : [...snapshotFlat, ...serverFlat.filter(r => missingFromSnapshot.includes(String(r.codice_casistica || '').trim()))]
       draft = nsRowsFromFlat(mergedFlat)
@@ -5803,11 +5848,22 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
       if (!activeNotaSpeseCasistica && effectiveNotaSpeseCasistica && noteSpeseExpectedCodesForRestore.has(effectiveNotaSpeseCasistica)) setActiveNotaSpeseCasistica(effectiveNotaSpeseCasistica)
     }
     let raw: string | null = null
-    if (currentUserContext.role !== 'SUP') { try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {} }
+    if (supportSimulation) {
+      if (getAppStore()?.getState()?.appRuntimeInfo?.currentPageId === 'page_54') raw = takeSupportCart(noteSpeseDraftStorageKey)
+    } else if (!readGiiConsultationRole((window as any).__giiUserRole)) { try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {} }
     if (raw) {
-      try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {}
+      const transferOrigin = supportSimulation ? readSupportNsOrigin(noteSpeseDraftStorageKey) : null
+      if (transferOrigin) {
+        effectiveNotaSpeseCasistica = transferOrigin.casistica
+        currentActiveAttrezzaturaRiferimentoId = transferOrigin.riferimento
+        setActiveNotaSpeseCasistica(transferOrigin.casistica)
+        setArt30RecuperoMode(transferOrigin.recupero)
+        setActiveAttrezzaturaRiferimentoId(transferOrigin.riferimento)
+        clearSupportDraft(noteSpeseDraftStorageKey + ':origin')
+      }
+      if (!supportSimulation) { try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {} }
       const isArt30Effective = effectiveNotaSpeseCasistica === 'C104_ATTREZZATURE_DANNEGGIATE'
-      const requiresRiferimentoEffective = isArt30Effective && art30RecuperoMode !== 'non_recuperabile'
+      const requiresRiferimentoEffective = isArt30Effective && (transferOrigin?.recupero || art30RecuperoMode) !== 'non_recuperabile'
       if (!effectiveNotaSpeseCasistica) {
         setNoteSpeseMsg({ ok: false, text: 'Le voci del prezzario non sono state aggiunte: seleziona prima una nota spese collegata a una violazione.' })
       } else if (requiresRiferimentoEffective && !currentActiveAttrezzaturaRiferimentoId) {
@@ -5864,11 +5920,12 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
           added++
         })
         if (added > 0) {
-          setNoteSpeseMsg({ ok: true, text: `${added} ${added === 1 ? 'voce aggiunta' : 'voci aggiunte'} dal prezzario. Compila le quantità e salva.` })
+          setNoteSpeseMsg({ ok: true, text: `${added} ${added === 1 ? 'voce aggiunta' : 'voci aggiunte'} dal prezzario. ${supportSimulation ? 'Compila le quantità. Nessun dato sarà registrato.' : 'Compila le quantità e salva.'}` })
         }
       }
       }
     }
+    if (supportSimulation && raw) nsWriteDraftSnapshot(noteSpeseDraftStorageKey, draft, effectiveNotaSpeseCasistica)
     setNoteSpeseRowsDraft(draft)
     setNoteSpesePercent(perc)
     setNoteSpeseSummary(nsComputeSummaryFromRows(rows, perc))
@@ -5881,7 +5938,7 @@ const loadNotaSpeseDraft = React.useCallback(async () => {
   } finally {
     setNoteSpeseBusy(false)
   }
-}, [mode, currentOid, currentGlobalId, noteSpeseMissing.length, noteSpeseCfg, noteSpeseLoadUrl, activeNotaSpeseCasistica, art30RecuperoMode, noteSpeseDraftStorageKey, isReadOnly, isRitAgrTecLimitedEdit, noteSpeseExpectedCodesKeyForRestore])
+}, [mode, currentOid, currentGlobalId, noteSpeseMissing.length, noteSpeseCfg, noteSpeseLoadUrl, activeNotaSpeseCasistica, art30RecuperoMode, noteSpeseDraftStorageKey, isReadOnly, isRitAgrTecLimitedEdit, noteSpeseExpectedCodesKeyForRestore, supportSimulation])
 
 const refreshNotaSpeseSummary = React.useCallback(async () => {
   const rows = nsRowsByCategoryToFlat(noteSpeseRowsDraft)
@@ -5901,23 +5958,36 @@ React.useEffect(() => {
 }, [mode, currentOid, currentGlobalId, noteSpeseMissing.length, loadNotaSpeseDraft])
 
 React.useEffect(() => {
-  if (mode !== 'edit' || currentOid == null || !currentGlobalId || currentUserContext.role === 'SUP') return
+  if (mode !== 'edit' || currentOid == null || !currentGlobalId || (supportSimulation && (isReadOnly || isRitAgrTecLimitedEdit))) return
   const id = window.setInterval(() => {
     let raw: string | null = null
-    try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {}
+    if (supportSimulation) {
+      if (getAppStore()?.getState()?.appRuntimeInfo?.currentPageId !== 'page_54' || noteSpeseBusy || noteSpeseRowsLoadedKey !== `${Number(currentOid)}|${String(currentGlobalId || '').trim()}`) return
+      raw = takeSupportCart(noteSpeseDraftStorageKey)
+    } else if (!readGiiConsultationRole((window as any).__giiUserRole)) { try { raw = sessionStorage.getItem(GII_NS_CART_KEY) } catch {} }
     if (!raw) return
-    try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {}
-    if (!activeNotaSpeseCasistica) {
+    const origin = supportSimulation ? readSupportNsOrigin(noteSpeseDraftStorageKey) : null
+    const transferCasistica = origin?.casistica || activeNotaSpeseCasistica
+    const transferRiferimento = origin?.riferimento || activeAttrezzaturaRiferimentoId
+    const transferRecupero = origin?.recupero || art30RecuperoMode
+    if (origin) {
+      setActiveNotaSpeseCasistica(transferCasistica)
+      setArt30RecuperoMode(transferRecupero)
+      setActiveAttrezzaturaRiferimentoId(transferRiferimento)
+      clearSupportDraft(noteSpeseDraftStorageKey + ':origin')
+    }
+    if (!supportSimulation) { try { sessionStorage.removeItem(GII_NS_CART_KEY) } catch {} }
+    if (!transferCasistica) {
       setNoteSpeseMsg({ ok: false, text: 'Le voci del prezzario non sono state aggiunte: seleziona prima una nota spese collegata a una violazione.' })
       return
     }
-    const isArt30Active = activeNotaSpeseCasistica === 'C104_ATTREZZATURE_DANNEGGIATE'
-    const requiresRiferimentoActive = isArt30Active && art30RecuperoMode !== 'non_recuperabile'
-    if (requiresRiferimentoActive && !activeAttrezzaturaRiferimentoId) {
+    const isArt30Active = transferCasistica === 'C104_ATTREZZATURE_DANNEGGIATE'
+    const requiresRiferimentoActive = isArt30Active && transferRecupero !== 'non_recuperabile'
+    if (requiresRiferimentoActive && !transferRiferimento) {
       setNoteSpeseMsg({ ok: false, text: "Le voci del prezzario non sono state aggiunte: seleziona prima l'attrezzatura a cui si riferisce questa nota spese." })
       return
     }
-    const effectiveRiferimentoId = requiresRiferimentoActive ? activeAttrezzaturaRiferimentoId : ''
+    const effectiveRiferimentoId = requiresRiferimentoActive ? transferRiferimento : ''
     let cartItems: any[] = []
     try { cartItems = JSON.parse(raw) } catch { return }
     if (!Array.isArray(cartItems) || cartItems.length === 0) return
@@ -5927,7 +5997,7 @@ React.useEffect(() => {
     }
     setNoteSpeseRowsDraft((prev) => {
       const existingCodes = new Set<string>()
-      const activeCasisticaCode = String(activeNotaSpeseCasistica || '').trim()
+      const activeCasisticaCode = String(transferCasistica || '').trim()
       NS_CATEGORIES.forEach((cat) => {
         ;(prev[cat] || []).forEach((r) => {
           const codice = String(r.codice_voce_snapshot || '').trim()
@@ -5960,21 +6030,21 @@ React.useEffect(() => {
           quantita: isTesseraCartItem ? 1 : 0, importo_riga: isTesseraCartItem ? prezzoCart : 0,
           anno_prezzario_snapshot: nsSafeNum(item.anno_riferimento, 0) > 0 ? Math.trunc(nsSafeNum(item.anno_riferimento, 0)) : null,
           ordine: maxOrdine, note: '',
-          codice_casistica: activeNotaSpeseCasistica,
+          codice_casistica: transferCasistica,
           riferimento_attrezzatura_id: effectiveRiferimentoId || null
         })
         if (!isTesseraCartItem) existingCodes.add(codiceVoce)
         added++
       })
       if (added > 0) {
-        setNoteSpeseMsg({ ok: true, text: `${added} ${added === 1 ? 'voce aggiunta' : 'voci aggiunte'} dal prezzario. Compila le quantità e salva.` })
+        setNoteSpeseMsg({ ok: true, text: `${added} ${added === 1 ? 'voce aggiunta' : 'voci aggiunte'} dal prezzario. ${supportSimulation ? 'Compila le quantità. Nessun dato sarà registrato.' : 'Compila le quantità e salva.'}` })
         return draft
       }
       return prev
     })
   }, 500)
   return () => window.clearInterval(id)
-}, [mode, currentOid, currentGlobalId, activeNotaSpeseCasistica, activeAttrezzaturaRiferimentoId, art30RecuperoMode, currentUserContext.role])
+}, [mode, currentOid, currentGlobalId, activeNotaSpeseCasistica, activeAttrezzaturaRiferimentoId, art30RecuperoMode, currentUserContext.role, supportSimulation, isReadOnly, isRitAgrTecLimitedEdit, noteSpeseBusy, noteSpeseRowsLoadedKey, noteSpeseDraftStorageKey])
 
 React.useEffect(() => {
   setNoteSpeseSummary(nsComputeSummaryFromRows(nsRowsByCategoryToFlat(noteSpeseRowsDraft), noteSpesePercent))
@@ -6855,6 +6925,7 @@ React.useEffect(() => {
         riepilogo_ciclo: ''
       }, logLayer)
       try {
+        if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
         const addRes = await logLayer.applyEdits({ addFeatures: [{ attributes: addAttrs }] })
         const add = addRes?.addFeatureResults?.[0] || addRes?.addResults?.[0] || null
         if (add?.error) throw new Error(add.error.message || JSON.stringify(add.error))
@@ -6905,6 +6976,7 @@ React.useEffect(() => {
       valori_dopo_json: Object.keys(valoriDopoConAllegati).length > 0 ? JSON.stringify(valoriDopoConAllegati) : ''
     }, logLayer)
     try {
+      if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
       const updRes = await logLayer.applyEdits({ updateFeatures: [{ attributes: updAttrs }] })
       const upd = updRes?.updateFeatureResults?.[0] || updRes?.updateResults?.[0] || null
       if (upd?.error) throw new Error(upd.error.message || JSON.stringify(upd.error))
@@ -7043,7 +7115,10 @@ React.useEffect(() => {
     setNoteSpeseSummary(nsComputeSummaryFromRows(nsRowsByCategoryToFlat(noteSpeseRowsBaseline), noteSpesePercent))
     setNoteSpeseFormDirtyByCategory({ AT: false, PR: false, RU: false, SL: false, PF: false, RA: false })
     setNoteSpeseManagerResetKey(k => k + 1)
-    if (noteSpeseDraftStorageKey) nsClearDraftSnapshot(noteSpeseDraftStorageKey)
+    if (noteSpeseDraftStorageKey) {
+      nsClearDraftSnapshot(noteSpeseDraftStorageKey)
+      if (supportSimulation) clearSupportDraft(noteSpeseDraftStorageKey + ':form')
+    }
     setNoteSpeseMsg(null)
     setAttachmentFiles([])
     setAttachmentInputKey(k => k + 1)
@@ -7070,7 +7145,8 @@ React.useEffect(() => {
   }
 
   const handleCloseEdit = () => {
-    if (saving || (isDirty && !supportCreatePreview)) return
+    if (saving || (isDirty && !supportSimulation)) return
+    if (supportSimulation) clearSupportSimulation()
     p.onCloseEdit?.()
   }
 
@@ -7494,6 +7570,7 @@ React.useEffect(() => {
         const upd: any = { attributes: { ...cleanAttrs, [editIdFieldName]: editOid } }
         if (geom) upd.geometry = geom
         if (!isGiiPracticeContextStampCurrent(saveContextStamp)) { setSaving(false); return }
+        if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
         const res = await layer.applyEdits({ updateFeatures: [upd] })
         const updated = res?.updateFeatureResults?.[0] || res?.updateResults?.[0] || null
         const err = updated?.error
@@ -7553,6 +7630,7 @@ React.useEffect(() => {
       }
 
       if (!isGiiPracticeContextStampCurrent(saveContextStamp)) { setSaving(false); return }
+      if (readGiiConsultationRole((window as any).__giiUserRole)) throw new Error('Nessuna scrittura consentita in consultazione.')
       const res = await layer.applyEdits({ addFeatures: [{ attributes: cleanAttrs, geometry: geom }] })
       const added = res?.addFeatureResults?.[0] || res?.addResults?.[0] || null
       const err = added?.error
@@ -7921,7 +7999,7 @@ ${e?.message || String(e)}`
   }, [activeNotaSpeseRows, activeNotaSpeseCasistica])
   const activeNotaSpeseIncompleteRowsCount = activeNotaSpeseIncompleteBreakdown.matricola.length + activeNotaSpeseIncompleteBreakdown.quantita.length
   const supportCanBrowse = currentProfileRole === 'IT' && readGiiSupportRole((window as any).__giiUserRole) === 'IT' && mode === 'edit' && currentOid != null
-  const noteSpeseBrowseDisabled = supportCanBrowse ? noteSpeseBusy : isReadOnly || isRitAgrTecLimitedEdit || noteSpeseBusy || !!recuperableTesseraEdit || !activeNotaSpeseCasistica || noteSpeseCasistiche.length === 0 ||
+  const noteSpeseBrowseDisabled = isReadOnly || isRitAgrTecLimitedEdit || noteSpeseBusy || !!recuperableTesseraEdit || !activeNotaSpeseCasistica || noteSpeseCasistiche.length === 0 ||
     (activeNotaSpeseCasistica === 'C104_ATTREZZATURE_DANNEGGIATE' && art30RecuperoMode === 'recuperabile' && !activeAttrezzaturaRiferimentoId)
   // La combo seleziona soltanto quale nota spese consultare: resta attiva anche in sola consultazione.
   // Non va disabilitata quando c'e' una sola violazione selezionabile: se quella
@@ -8267,7 +8345,7 @@ ${e?.message || String(e)}`
       // Violazione — Art. 15
       case 'tipo_abuso': return { label: 'Tipo di abuso', el: <NpSel value={tipoAbuso} onChange={v => { set('tipo_abuso', v); set('norma15_parziale', ''); set('norma15_totale', '') }} options={CHOICES.tipo_abuso} disabled={saving || !art15Selected}/> }
       case 'norma15_sel': {
-        const canEdit = isRitAgrTecContext(currentUserContext) && hasTipoAbuso15 && !saving
+        const canEdit = (supportRole === 'RIT' || isRitAgrTecContext(currentUserContext)) && hasTipoAbuso15 && !saving
         const occurrencePending = canEdit && !String(g('occorrenza') || '').trim()
         return { label: 'Occorrenza', el: <NpSel value={g('occorrenza')} onChange={v => set('occorrenza', v)} options={CHOICES.occorrenza} disabled={!canEdit} attention={occurrencePending} attentionTitle='Occorrenza da valorizzare'/> }
       }
@@ -8294,7 +8372,7 @@ ${e?.message || String(e)}`
       case 'sup_irrigata_art17_2': return (norma1516 === 'Art17' && art17tipo === 'Art17.2') ? { label: 'Superficie irrigata (ha.a.ca)', el: <NpSurfaceText value={'0'} onChange={() => {}} disabled/> } : null
       // Violazione — Gravità
       case 'grado': {
-        const en = isRitAgrTecContext(currentUserContext) && ritGradoTriggerViolations
+        const en = (supportRole === 'RIT' || isRitAgrTecContext(currentUserContext)) && ritGradoTriggerViolations
         const el = !ritGradoTriggerViolations
           ? <NpSel value={''} onChange={() => {}} options={CHOICES.grado} disabled/>
           : (
@@ -9062,7 +9140,7 @@ ${e?.message || String(e)}`
                 const requiresPoint = NORMA3_REQ_POINT.has(o.v)
                 const hasGrade = RIT_GRADO_ART_CODES.includes(art as any)
                 const hasNotaSpese = getNotaSpeseCasisticaByArtCode(o.v) != null
-                const canEditGrade = !isReadOnly && isRitAgrTecContext(currentUserContext) && selected && hasGrade && !saving
+                const canEditGrade = !isReadOnly && (supportRole === 'RIT' || isRitAgrTecContext(currentUserContext)) && selected && hasGrade && !saving
                 const gradeValue = ritGradiViolazioniMap[art] || ''
                 const gradePending = canEditGrade && !gradeValue
                 const gradeNode = selected && hasGrade
@@ -9687,7 +9765,10 @@ ${e?.message || String(e)}`
                     const pg = resolvePageId('browser-nota-spese')
                     if (!pg) return
                     try {
-                      sessionStorage.removeItem(GII_NS_CART_KEY)
+                      if (!beginSupportCart(noteSpeseDraftStorageKey)) throw new Error('Simulazione non disponibile: riaprire la pratica.')
+                      nsWriteDraftSnapshot(noteSpeseDraftStorageKey, noteSpeseRowsDraft, activeNotaSpeseCasistica)
+                      writeSupportDraft(noteSpeseDraftStorageKey + ':form', JSON.stringify(draft))
+                      writeSupportDraft(noteSpeseDraftStorageKey + ':origin', JSON.stringify({ casistica: activeNotaSpeseCasistica, riferimento: activeAttrezzaturaRiferimentoId, recupero: art30RecuperoMode }))
                       if (isArt30NotaSpeseCasistica && art30RecuperoMode === 'non_recuperabile') {
                         sessionStorage.setItem('GII_NS_FORCE_SOURCE', 'ATTREZZATURE')
                         sessionStorage.removeItem('GII_NS_EXCLUDE_SOURCE')
@@ -9785,14 +9866,14 @@ ${e?.message || String(e)}`
               Annulla
             </button>
             {mode === 'edit' && (
-              <button type='button' disabled={saving || isDirty || !!recuperableTesseraEdit} onClick={handleCloseEdit}
-                title={recuperableTesseraEdit ? 'Aggiorna o annulla prima i dati della tessera.' : (isDirty ? 'Salvare o annullare le modifiche prima di chiudere.' : undefined)}
+              <button type='button' disabled={saving || (!supportSimulation && isDirty) || !!recuperableTesseraEdit} onClick={handleCloseEdit}
+                title={recuperableTesseraEdit ? 'Aggiorna o annulla prima i dati della tessera.' : (!supportSimulation && isDirty ? 'Salvare o annullare le modifiche prima di chiudere.' : undefined)}
                 style={{
                   ...btnBase,
-                  border: (saving || isDirty || !!recuperableTesseraEdit) ? 'none' : '1px solid rgba(0,0,0,0.24)',
-                  background: (saving || isDirty || !!recuperableTesseraEdit) ? '#e5e7eb' : '#1d4ed8',
-                  color: (saving || isDirty || !!recuperableTesseraEdit) ? '#9ca3af' : '#fff',
-                  cursor: (saving || isDirty || !!recuperableTesseraEdit) ? 'not-allowed' : 'pointer'
+                  border: (saving || (!supportSimulation && isDirty) || !!recuperableTesseraEdit) ? 'none' : '1px solid rgba(0,0,0,0.24)',
+                  background: (saving || (!supportSimulation && isDirty) || !!recuperableTesseraEdit) ? '#e5e7eb' : '#1d4ed8',
+                  color: (saving || (!supportSimulation && isDirty) || !!recuperableTesseraEdit) ? '#9ca3af' : '#fff',
+                  cursor: (saving || (!supportSimulation && isDirty) || !!recuperableTesseraEdit) ? 'not-allowed' : 'pointer'
                 }}>
                 Chiudi
               </button>
@@ -12387,7 +12468,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
     technicalEditAvailability === false ||
     (technicalEditAvailability == null && effectiveIntent?.readOnly === true)
   )
-  const readOnlyEditMessage = supportCreatePreview ? 'Supporto IT — simulazione locale, nessuna pratica sarà registrata.' : supportMode ? 'Supporto tecnico — istruttoria in sola lettura.' : technicalReadOnlyReason === 'role'
+  const readOnlyEditMessage = supportCreatePreview ? 'Supporto IT — simulazione locale, nessuna pratica sarà registrata.' : supportMode ? 'Supporto tecnico — simulazione locale, nessuna modifica sarà registrata.' : technicalReadOnlyReason === 'role'
     ? 'Modifica dati non consentita per il tuo ruolo.'
     : (technicalReadOnlyReason === 'otherUser'
       ? 'Modifica dati non abilitata. La pratica risulta in carico presso un altro utente.'
@@ -12757,7 +12838,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
               </div>
             </div>
           ) : anyDs ? (
-            <GiiSupportLocalDraftContext.Provider value={supportCreatePreview}>
+            <GiiSupportLocalDraftContext.Provider value={supportMode && ['IT', 'RIT'].includes(readGiiSupportRole((window as any).__giiUserRole))}>
             <NuovaPraticaForm
               key={`${inCreateMode ? `create:${selectedCreateItAssignment?.key || (createAsAdmin ? 'ADMIN' : 'single')}` : `edit:${editOid ?? ''}`}|ctx:${practiceContextRevision}${supportCreatePreview ? `|preview:${pageVisitCount}` : ''}`}
               ds={anyDs}
@@ -12822,7 +12903,7 @@ function OperationalEditorWidget (props: AllWidgetProps<IMConfig>) {
         </div>
 
       </div>
-      <DirtyNavigationLockOverlay active={pageVisible && (((!inCreateMode && !!effectiveIntent) || formDirty))} targetRef={rootRef} />
+      <DirtyNavigationLockOverlay active={!supportMode && pageVisible && (((!inCreateMode && !!effectiveIntent) || formDirty))} targetRef={rootRef} />
     </div>
   )
 }
